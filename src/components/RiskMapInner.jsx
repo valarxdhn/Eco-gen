@@ -1,0 +1,166 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+
+function clusterPins(pins, zoom) {
+  if (pins.length <= 40 || zoom >= 13) {
+    return pins.map((p) => ({ type: "single", pin: p }));
+  }
+  const gridDeg = zoom <= 8 ? 0.25 : zoom <= 10 ? 0.08 : 0.025;
+  const buckets = new Map();
+  for (const p of pins) {
+    const key = `${Math.floor(p.lat / gridDeg)}:${Math.floor(p.lng / gridDeg)}`;
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(p);
+  }
+  const result = [];
+  for (const group of buckets.values()) {
+    if (group.length === 1) {
+      result.push({ type: "single", pin: group[0] });
+    } else {
+      const lat = group.reduce((s, g) => s + g.lat, 0) / group.length;
+      const lng = group.reduce((s, g) => s + g.lng, 0) / group.length;
+      result.push({ type: "cluster", lat, lng, count: group.length, items: group });
+    }
+  }
+  return result;
+}
+
+export function RiskMapInner({ pins = [], selectedPin, onSelectPin }) {
+  const containerRef = useRef(null);
+  const mapRef = useRef(null);
+  const layerRef = useRef(null);
+  const [zoomLevel, setZoomLevel] = useState(9);
+  const [tileStatus, setTileStatus] = useState("loading");
+  const tileLoadedRef = useRef(false);
+
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = L.map(containerRef.current, {
+      center: [13.0, 75.5],
+      zoom: 9,
+      zoomAnimation: false,
+      fadeAnimation: false,
+      markerZoomAnimation: false,
+    });
+
+    const tileLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 19,
+    });
+
+    tileLayer.on("tileload", () => {
+      tileLoadedRef.current = true;
+      setTileStatus("ready");
+    });
+
+    tileLayer.on("tileerror", () => {
+      if (!tileLoadedRef.current) {
+        setTileStatus("error");
+      }
+    });
+
+    tileLayer.addTo(map);
+
+    map.on("zoomend", () => {
+      setZoomLevel(map.getZoom());
+    });
+
+    layerRef.current = L.layerGroup().addTo(map);
+    mapRef.current = map;
+
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            map.invalidateSize({ animate: false });
+          })
+        : null;
+    if (resizeObserver && containerRef.current) {
+      resizeObserver.observe(containerRef.current);
+    }
+
+    return () => {
+      if (resizeObserver) resizeObserver.disconnect();
+      map.remove();
+      mapRef.current = null;
+      layerRef.current = null;
+      tileLoadedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!layerRef.current || !mapRef.current) return;
+    layerRef.current.clearLayers();
+
+    const clustered = clusterPins(pins, zoomLevel);
+    const bounds = [];
+
+    for (const item of clustered) {
+      if (item.type === "cluster") {
+        const marker = L.marker([item.lat, item.lng], {
+          icon: L.divIcon({
+            className: "",
+            html: `<div style="background:#101C2C;color:#DDF4F5;border:2px solid #16B8B0;border-radius:9999px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">${item.count}</div>`,
+            iconSize: [30, 30],
+            iconAnchor: [15, 15],
+          }),
+        });
+        marker.on("click", () => {
+          mapRef.current.setView([item.lat, item.lng], Math.min(14, zoomLevel + 2), {
+            animate: false,
+          });
+        });
+        marker.bindTooltip(`${item.count} features in cluster (click to zoom)`, {
+          direction: "top",
+        });
+        marker.addTo(layerRef.current);
+        bounds.push([item.lat, item.lng]);
+      } else {
+        const pin = item.pin;
+        const marker = L.circleMarker([pin.lat, pin.lng], {
+          radius: selectedPin?.id === pin.id ? 9 : 7,
+          color: pin.strokeColor,
+          weight: 2,
+          fillColor: pin.fillColor,
+          fillOpacity: 0.9,
+        });
+        marker.on("click", () => {
+          onSelectPin(pin);
+        });
+        marker.bindTooltip(pin.title, { direction: "top" });
+        marker.addTo(layerRef.current);
+        bounds.push([pin.lat, pin.lng]);
+      }
+    }
+
+    if (bounds.length > 0 && zoomLevel === 9) {
+      mapRef.current.fitBounds(bounds, { padding: [36, 36], maxZoom: 13, animate: false });
+    }
+  }, [pins, selectedPin, onSelectPin, zoomLevel]);
+
+  return (
+    <div className="relative">
+      <div
+        ref={containerRef}
+        className="h-[460px] w-full rounded-lg border border-[#D5E0E8] bg-[#EBF1F5]"
+        aria-label="Water monitoring, OSM infrastructure, and community spatial map"
+      />
+      {tileStatus === "loading" && (
+        <div className="pointer-events-none absolute top-3 right-3 z-[400] rounded border border-[#D5E0E8] bg-white/95 px-2.5 py-1 text-xs text-[#3D566B]">
+          Loading OpenStreetMap tiles...
+        </div>
+      )}
+      {tileStatus === "error" && (
+        <div
+          role="status"
+          className="absolute bottom-3 left-3 right-3 z-[400] rounded border border-amber-700 bg-amber-50/95 px-3 py-2 text-xs text-amber-950"
+        >
+          Map tiles unavailable — OpenStreetMap tile server did not respond. Vector markers remain interactive.
+        </div>
+      )}
+    </div>
+  );
+}

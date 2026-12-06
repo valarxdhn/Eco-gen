@@ -1,0 +1,410 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { FileText } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ReportStatusBadge } from "@/components/StatusBadges";
+import { useLanguage } from "@/context/LanguageContext";
+
+const CATEGORIES = [
+  "Unusual water colour",
+  "Unusual smell",
+  "Visible particles",
+  "Water supply concerns",
+  "Other environmental concerns",
+];
+
+const OFFLINE_QUEUE_KEY = "ecogene_offline_reports_v1";
+
+function readOfflineQueue() {
+  try {
+    const raw = localStorage.getItem(OFFLINE_QUEUE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeOfflineQueue(items) {
+  try {
+    localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(items));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function ReportsClient() {
+  const { lang, t } = useLanguage();
+  const [reports, setReports] = useState([]);
+  const [offlineQueue, setOfflineQueue] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState(null);
+  const [successMsg, setSuccessMsg] = useState(null);
+
+  const [title, setTitle] = useState("");
+  const [area, setArea] = useState("");
+  const [concernDate, setConcernDate] = useState("");
+  const [category, setCategory] = useState(CATEGORIES[0]);
+  const [description, setDescription] = useState("");
+  const [imageFile, setImageFile] = useState(null);
+  const [website, setWebsite] = useState("");
+
+  const loadReports = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/reports");
+      if (!res.ok) throw new Error("Failed to load community reports.");
+      const json = await res.json();
+      setReports(json.reports || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const syncOfflineReports = useCallback(async () => {
+    const queued = readOfflineQueue();
+    if (queued.length === 0) return;
+
+    const remaining = [];
+    let syncedCount = 0;
+    for (const item of queued) {
+      try {
+        const res = await fetch("/api/reports", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(item),
+        });
+        if (res.ok) {
+          syncedCount++;
+        } else {
+          remaining.push(item);
+        }
+      } catch {
+        remaining.push(item);
+      }
+    }
+    writeOfflineQueue(remaining);
+    setOfflineQueue(remaining);
+    if (syncedCount > 0) {
+      setSuccessMsg(`${syncedCount} offline report(s) synced.`);
+      loadReports();
+    }
+  }, [loadReports]);
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setOfflineQueue(readOfflineQueue());
+      loadReports();
+      if (typeof navigator !== "undefined" && navigator.onLine) {
+        syncOfflineReports();
+      }
+    }, 0);
+
+    const onOnline = () => {
+      syncOfflineReports();
+    };
+    window.addEventListener("online", onOnline);
+    return () => {
+      clearTimeout(id);
+      window.removeEventListener("online", onOnline);
+    };
+  }, [loadReports, syncOfflineReports]);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setSubmitting(true);
+    setError(null);
+    setSuccessMsg(null);
+
+    const jsonPayload = {
+      title,
+      area,
+      concern_date: concernDate,
+      category,
+      description,
+      language_code: lang,
+      website,
+    };
+
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      const nextQueue = [...readOfflineQueue(), jsonPayload];
+      writeOfflineQueue(nextQueue);
+      setOfflineQueue(nextQueue);
+      setTitle("");
+      setArea("");
+      setDescription("");
+      setImageFile(null);
+      setSuccessMsg(t.reports.savedOffline);
+      setSubmitting(false);
+      return;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append("title", title);
+      formData.append("area", area);
+      formData.append("concern_date", concernDate);
+      formData.append("category", category);
+      formData.append("description", description);
+      formData.append("language_code", lang);
+      formData.append("website", website);
+      if (imageFile) {
+        formData.append("image", imageFile);
+      }
+
+      const res = await fetch("/api/reports", { method: "POST", body: formData });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.error || "Failed to submit report.");
+      }
+
+      setTitle("");
+      setArea("");
+      setDescription("");
+      setImageFile(null);
+      setSuccessMsg(t.reports.successOnline);
+      await loadReports();
+    } catch (err) {
+      // Network failure fallback -> queue offline
+      if (err instanceof TypeError) {
+        const nextQueue = [...readOfflineQueue(), jsonPayload];
+        writeOfflineQueue(nextQueue);
+        setOfflineQueue(nextQueue);
+        setSuccessMsg(t.reports.savedOffline);
+      } else {
+        setError(err.message);
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-[#101C2C]">
+            {t.reports.title}
+          </h1>
+          <p className="mt-1 text-sm text-[#3D566B]">{t.reports.subtitle}</p>
+        </div>
+
+        <Link
+          href="/brief"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#52718A] bg-white px-3 text-xs font-semibold text-[#101C2C]"
+        >
+          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+          Export Situation Brief (PDF)
+        </Link>
+      </div>
+
+      {offlineQueue.length > 0 && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-600 bg-amber-50 px-4 py-2.5 text-xs text-amber-900"
+        >
+          <span>
+            <strong>{offlineQueue.length}</strong> {t.reports.offlinePendingBanner}
+          </span>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={syncOfflineReports}
+            className="border-amber-700 text-xs text-amber-900"
+          >
+            {t.reports.syncNow}
+          </Button>
+        </div>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-5">
+        <section className="lg:col-span-2 rounded-lg border border-[#D5E0E8] bg-white p-5 shadow-xs">
+          <h2 className="text-base font-semibold text-[#101C2C] mb-4">
+            {t.reports.formTitle}
+          </h2>
+
+          {error && (
+            <div role="alert" className="mb-3 rounded-md border border-red-700 bg-red-50 p-3 text-xs text-red-900">
+              {error}
+            </div>
+          )}
+          {successMsg && (
+            <div role="status" className="mb-3 rounded-md border border-[#16B8B0] bg-[#DDF4F5] p-3 text-xs font-medium text-[#101C2C]">
+              {successMsg}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <input
+              type="text"
+              name="website"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              className="hidden"
+              aria-hidden="true"
+            />
+
+            <div>
+              <label htmlFor="rep-title" className="block text-xs font-semibold text-[#101C2C] mb-1">
+                {t.reports.fieldTitle}
+              </label>
+              <input
+                id="rep-title"
+                type="text"
+                required
+                minLength={4}
+                maxLength={120}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder={t.reports.fieldTitlePlaceholder}
+                className="w-full rounded-md border border-[#C6D5E0] bg-white px-3 py-2 text-sm text-[#101C2C]"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="rep-area" className="block text-xs font-semibold text-[#101C2C] mb-1">
+                {t.reports.fieldArea}
+              </label>
+              <input
+                id="rep-area"
+                type="text"
+                required
+                minLength={3}
+                maxLength={160}
+                value={area}
+                onChange={(e) => setArea(e.target.value)}
+                placeholder={t.reports.fieldAreaPlaceholder}
+                className="w-full rounded-md border border-[#C6D5E0] bg-white px-3 py-2 text-sm text-[#101C2C]"
+              />
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="rep-date" className="block text-xs font-semibold text-[#101C2C] mb-1">
+                  {t.reports.fieldDate}
+                </label>
+                <input
+                  id="rep-date"
+                  type="date"
+                  required
+                  value={concernDate}
+                  onChange={(e) => setConcernDate(e.target.value)}
+                  className="w-full rounded-md border border-[#C6D5E0] bg-white px-3 py-2 text-sm text-[#101C2C]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="rep-cat" className="block text-xs font-semibold text-[#101C2C] mb-1">
+                  {t.reports.fieldCategory}
+                </label>
+                <select
+                  id="rep-cat"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full rounded-md border border-[#C6D5E0] bg-white px-3 py-2 text-sm text-[#101C2C]"
+                >
+                  {CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {t.reports.categories[c] || c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="rep-desc" className="block text-xs font-semibold text-[#101C2C] mb-1">
+                {t.reports.fieldDescription}
+              </label>
+              <textarea
+                id="rep-desc"
+                required
+                minLength={10}
+                maxLength={2000}
+                rows={4}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder={t.reports.fieldDescriptionPlaceholder}
+                className="w-full rounded-md border border-[#C6D5E0] bg-white px-3 py-2 text-sm text-[#101C2C]"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="rep-img" className="block text-xs font-semibold text-[#101C2C] mb-1">
+                {t.reports.fieldImage}
+              </label>
+              <input
+                id="rep-img"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+                className="w-full text-xs text-[#3D566B]"
+              />
+            </div>
+
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="w-full bg-[#101C2C] text-[#F5F7FA]"
+            >
+              {submitting ? t.reports.submittingBtn : t.reports.submitBtn}
+            </Button>
+          </form>
+        </section>
+
+        <section className="lg:col-span-3 rounded-lg border border-[#D5E0E8] bg-white p-5 shadow-xs">
+          <h2 className="text-base font-semibold text-[#101C2C] mb-4">
+            {t.reports.listTitle} ({reports.length})
+          </h2>
+
+          {loading ? (
+            <p className="text-sm text-[#3D566B]">Loading...</p>
+          ) : reports.length === 0 ? (
+            <p className="text-sm text-[#3D566B]">{t.dashboard.noReports}</p>
+          ) : (
+            <ul className="space-y-3">
+              {reports.map((rep) => (
+                <li
+                  key={rep.id}
+                  className="rounded-md border border-[#D5E0E8] bg-[#F5F7FA] p-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-[#101C2C]">{rep.title}</h3>
+                    <div className="flex items-center gap-1.5">
+                      {rep.language_code && (
+                        <span className="rounded border border-[#52718A]/40 bg-white px-1.5 py-0.5 text-[10px] font-mono uppercase text-[#3D566B]">
+                          {rep.language_code}
+                        </span>
+                      )}
+                      <ReportStatusBadge status={rep.status} />
+                    </div>
+                  </div>
+                  <div className="mt-1 text-xs text-[#3D566B]">
+                    {rep.area} · {t.reports.categories[rep.category] || rep.category} ·{" "}
+                    {rep.concern_date}
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-[#101C2C]">
+                    {rep.description}
+                  </p>
+                  {rep.review_notes && (
+                    <div className="mt-2 rounded border border-[#16B8B0]/40 bg-[#DDF4F5]/60 px-2.5 py-1.5 text-xs text-[#101C2C]">
+                      <strong>Moderator:</strong> {rep.review_notes}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

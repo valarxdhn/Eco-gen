@@ -1,26 +1,86 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "shadcn/tailwind.css";
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, var(--font-kannada), var(--font-devanagari), sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-heading: var(--font-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --background: #F5F7FA;
+  --foreground: #101C2C;
+  --card: #FFFFFF;
+  --card-foreground: #101C2C;
+  --popover: #FFFFFF;
+  --popover-foreground: #101C2C;
+  --primary: #101C2C;
+  --primary-foreground: #F5F7FA;
+  --secondary: #DDF4F5;
+  --secondary-foreground: #101C2C;
+  --muted: #EBF1F5;
+  --muted-foreground: #3D566B;
+  --accent: #16B8B0;
+  --accent-foreground: #101C2C;
+  --destructive: #B91C1C;
+  --border: #D5E0E8;
+  --input: #C6D5E0;
+  --ring: #16B8B0;
+  --radius: 0.5rem;
+
+  /* EcoGene Watch Scientific Palette */
+  --eg-navy: #101C2C;
+  --eg-teal: #16B8B0;
+  --eg-teal-dark: #0E7C76;
+  --eg-ice: #DDF4F5;
+  --eg-cloud: #F5F7FA;
+  --eg-slate: #52718A;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    animation: none !important;
+    transition: none !important;
+  }
+  body {
+    background-color: #F5F7FA;
+    color: #101C2C;
+    font-family: var(--font-sans);
+    line-height: 1.55;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media print {
+  .no-print,
+  aside,
+  header,
+  footer {
+    display: none !important;
+  }
+  body {
+    background-color: #FFFFFF !important;
+  }
 }

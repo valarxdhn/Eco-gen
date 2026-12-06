@@ -1,0 +1,9 @@
+{
+  "name": "EcoGene Watch",
+  "short_name": "EcoGene",
+  "description": "Community water quality monitoring and environmental risk reporting platform.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F7FA",
+  "theme_color": "#101C2C"
+}

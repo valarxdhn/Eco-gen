@@ -1,0 +1,49 @@
+import { NextResponse } from "next/server";
+import { listOsmInfrastructure, matchOsmWithWqmis } from "@/lib/osmService";
+import { classifyDatabaseError } from "@/lib/supabase";
+
+export async function GET(request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const state = searchParams.get("state") || undefined;
+    const district = searchParams.get("district") || undefined;
+    const infrastructureType = searchParams.get("type") || undefined;
+    const limit = Number(searchParams.get("limit")) || 500;
+
+    const infrastructure = await listOsmInfrastructure({
+      state,
+      district,
+      infrastructureType,
+      limit,
+    });
+
+    let wqmisCorrelation = { matchedPairs: [], unmatchedWqmis: [], osmCount: infrastructure.length };
+    try {
+      wqmisCorrelation = await matchOsmWithWqmis({ state, district });
+    } catch {
+      // Keep OSM infrastructure functional even if WQMIS correlation table is unavailable
+    }
+
+    return NextResponse.json({
+      success: true,
+      infrastructure,
+      total: infrastructure.length,
+      message:
+        infrastructure.length === 0
+          ? "No OSM water infrastructure records stored yet."
+          : undefined,
+      wqmisCorrelation,
+    });
+  } catch (err) {
+    console.error("[/api/osm/infrastructure] error:", err);
+    const classified = classifyDatabaseError(err);
+    return NextResponse.json(
+      {
+        success: false,
+        errorCode: classified.errorCode,
+        error: classified.message,
+      },
+      { status: classified.status }
+    );
+  }
+}

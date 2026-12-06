@@ -1,0 +1,52 @@
+function escapeCsvCell(value) {
+  const str = value === null || value === undefined ? "" : String(value);
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+/**
+ * Build a CSV export string for Live ESP32 and/or Official Government water records
+ * with units, source/device ID, UTC ISO-8601 timestamps, and explicit attribution.
+ *
+ * @param {Array<Object>} rows
+ * @returns {string}
+ */
+export function buildReadingsCsv(rows = []) {
+  const disclaimer =
+    "# EcoGene Watch Preliminary Monitoring & Reference Export — Not a replacement for certified laboratory testing.";
+  const headers = [
+    "source_or_device_id",
+    "recorded_at_utc",
+    "turbidity_ntu",
+    "turbidity_unit",
+    "tds_ppm",
+    "tds_unit",
+    "data_source",
+    "agency_or_location",
+  ];
+
+  const csvRows = rows.map((r) => {
+    const isGov = r.data_source === "OFFICIAL_GOV_DATA" || Boolean(r.source_agency);
+    const ts = r.recorded_at || r.sample_date;
+    return [
+      isGov ? r.resource_id || r.source_agency : r.device_id,
+      ts ? new Date(ts).toISOString() : "",
+      r.turbidity_ntu ?? "",
+      "NTU",
+      r.tds_ppm ?? "",
+      "ppm",
+      isGov ? "OFFICIAL_GOV_DATA" : "LIVE_ESP32",
+      isGov
+        ? `${r.source_agency} — ${r.station_name}${r.state ? `, ${r.state}` : ""}`
+        : r.device_id,
+    ];
+  });
+
+  return [
+    disclaimer,
+    headers.join(","),
+    ...csvRows.map((row) => row.map(escapeCsvCell).join(",")),
+  ].join("\n");
+}

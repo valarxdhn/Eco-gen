@@ -1,0 +1,227 @@
+import crypto from "node:crypto";
+import { requireAdminSupabaseClient, isSupabaseConfigured, isDemoDataMode } from "./supabase.js";
+import { getDemoStore, saveDemoStore } from "./demoStore.js";
+import { listWqmisRecords } from "./wqmisService.js";
+import { demoInfrastructure } from "../data/demo/index.js";
+
+export async function upsertOsmInfrastructure(records = []) {
+  if (isDemoDataMode()) {
+    let importedCount = 0;
+    let updatedCount = 0;
+    for (const record of records) {
+      const idx = demoInfrastructure.findIndex(
+        (item) => item.osm_type === record.osm_type && Number(item.osm_id) === Number(record.osm_id)
+      );
+      if (idx >= 0) {
+        demoInfrastructure[idx] = {
+          ...demoInfrastructure[idx],
+          ...record,
+          last_updated_at: new Date().toISOString(),
+          is_demo: true,
+          source_type: "demo",
+          verification_status: "simulated",
+        };
+        updatedCount++;
+      } else {
+        demoInfrastructure.unshift({
+          ...record,
+          id: `osm-demo-${record.osm_type}-${record.osm_id}`,
+          source: "Demo infrastructure dataset — not OpenStreetMap",
+          is_demo: true,
+          source_type: "demo",
+          verification_status: "simulated",
+        });
+        importedCount++;
+      }
+    }
+    return {
+      importedCount,
+      updatedCount,
+      totalStored: demoInfrastructure.length,
+      demoActivity: true,
+      message: "Demo infrastructure is not written to Supabase or OSM.",
+    };
+  }
+  if (!Array.isArray(records) || records.length === 0) {
+    return { importedCount: 0, updatedCount: 0, totalStored: 0 };
+  }
+
+  const nowIso = new Date().toISOString();
+  let importedCount = 0;
+  let updatedCount = 0;
+
+  if (isSupabaseConfigured()) {
+    const admin = requireAdminSupabaseClient();
+    const batch = records.map((r) => ({
+      id: crypto.randomUUID(),
+      osm_id: Number(r.osm_id),
+      osm_type: r.osm_type,
+      name: r.name || "",
+      infrastructure_type: r.infrastructure_type,
+      latitude: Number(r.latitude),
+      longitude: Number(r.longitude),
+      village: r.village || "",
+      gram_panchayat: r.gram_panchayat || "",
+      block: r.block || "",
+      district: r.district || "",
+      state: r.state || "",
+      osm_tags: r.osm_tags || {},
+      source: r.source || "OpenStreetMap (Overpass API)",
+      retrieved_at: r.retrieved_at || nowIso,
+      last_updated_at: nowIso,
+    }));
+
+    // Chunk upserts in batches of 500 for large datasets
+    for (let i = 0; i < batch.length; i += 500) {
+      const slice = batch.slice(i, i + 500);
+      const { data, error } = await admin
+        .from("osm_water_infrastructure")
+        .upsert(slice, { onConflict: "osm_type,osm_id" })
+        .select("id");
+      if (error) throw error;
+      importedCount += data ? data.length : slice.length;
+    }
+
+    const { count } = await admin
+      .from("osm_water_infrastructure")
+      .select("id", { count: "exact", head: true });
+    return { importedCount, updatedCount: 0, totalStored: count || importedCount };
+  }
+
+  const store = getDemoStore();
+  if (!store.osmInfrastructure) store.osmInfrastructure = [];
+
+  for (const r of records) {
+    const idx = store.osmInfrastructure.findIndex(
+      (x) => x.osm_type === r.osm_type && Number(x.osm_id) === Number(r.osm_id)
+    );
+    if (idx !== -1) {
+      store.osmInfrastructure[idx] = {
+        ...store.osmInfrastructure[idx],
+        ...r,
+        last_updated_at: nowIso,
+      };
+      updatedCount++;
+    } else {
+      store.osmInfrastructure.unshift({
+        id: crypto.randomUUID(),
+        ...r,
+        last_updated_at: nowIso,
+      });
+      importedCount++;
+    }
+  }
+
+  saveDemoStore();
+  return {
+    importedCount,
+    updatedCount,
+    totalStored: store.osmInfrastructure.length,
+  };
+}
+
+export async function listOsmInfrastructure({
+  state,
+  district,
+  infrastructureType,
+  limit = 500,
+} = {}) {
+  if (isDemoDataMode()) {
+    let rows = [...demoInfrastructure];
+    if (state) rows = rows.filter((r) => r.state?.toLowerCase().includes(state.toLowerCase()));
+    if (district) rows = rows.filter((r) => r.district?.toLowerCase().includes(district.toLowerCase()));
+    if (infrastructureType) rows = rows.filter((r) => r.infrastructure_type === infrastructureType);
+    return rows.slice(0, Math.min(2000, Number(limit) || 500));
+  }
+  let rows = [];
+
+  if (isSupabaseConfigured()) {
+    const admin = requireAdminSupabaseClient();
+    let query = admin
+      .from("osm_water_infrastructure")
+      .select("*")
+      .order("retrieved_at", { ascending: false })
+      .limit(Math.min(2000, Number(limit) || 500));
+
+    if (state) query = query.ilike("state", `%${state}%`);
+    if (district) query = query.ilike("district", `%${district}%`);
+    if (infrastructureType) query = query.eq("infrastructure_type", infrastructureType);
+
+    const { data, error } = await query;
+    if (error) throw error;
+    rows = data || [];
+  } else {
+    rows = [...(getDemoStore().osmInfrastructure || [])];
+    if (state) rows = rows.filter((r) => (r.state || "").toLowerCase().includes(state.toLowerCase()));
+    if (district) {
+      rows = rows.filter((r) =>
+        (r.district || "").toLowerCase().includes(district.toLowerCase())
+      );
+    }
+    if (infrastructureType) {
+      rows = rows.filter((r) => r.infrastructure_type === infrastructureType);
+    }
+    rows = rows.slice(0, Math.min(2000, Number(limit) || 500));
+  }
+
+  return rows;
+}
+
+/**
+ * Connect OSM infrastructure with JJM-WQMIS records strictly by exact village_code
+ * or verified village + district name. Never assumes a nearby well is the source
+ * of a lab sample, and separates unmatched WQMIS records.
+ */
+export async function matchOsmWithWqmis({ state, district } = {}) {
+  const [osmRows, wqmisRes] = await Promise.all([
+    listOsmInfrastructure({ state, district, limit: 500 }),
+    listWqmisRecords({ state, district, limit: 200 }),
+  ]);
+
+  const wqmisRows = wqmisRes.records || [];
+  const matchedPairs = [];
+  const unmatchedWqmis = [];
+
+  for (const wq of wqmisRows) {
+    const wqCode = (wq.village_code || "").trim().toLowerCase();
+    const wqVil = (wq.village || "").trim().toLowerCase();
+    const wqDist = (wq.district || "").trim().toLowerCase();
+
+    const matchedInfra = osmRows.filter((osm) => {
+      const osmCode = String(osm.osm_tags?.["lgd:code"] || osm.osm_tags?.village_code || "")
+        .trim()
+        .toLowerCase();
+      if (wqCode && osmCode && wqCode === osmCode) return true;
+
+      const osmVil = (osm.village || osm.name || "").trim().toLowerCase();
+      const osmDist = (osm.district || "").trim().toLowerCase();
+      return Boolean(wqVil && osmVil && osmVil.includes(wqVil) && (!wqDist || !osmDist || wqDist === osmDist));
+    });
+
+    if (matchedInfra.length > 0) {
+      matchedPairs.push({
+        wqmisId: wq.id,
+        village: wq.village,
+        district: wq.district,
+        testing_date: wq.testing_date,
+        contamination_status: wq.contamination_status,
+        matchedInfraCount: matchedInfra.length,
+        note: "Village-level geographic association only — does not confirm the mapped feature was the sampled source.",
+      });
+    } else {
+      unmatchedWqmis.push({
+        wqmisId: wq.id,
+        village: wq.village,
+        district: wq.district,
+        testing_date: wq.testing_date,
+        contamination_status: wq.contamination_status,
+      });
+    }
+  }
+
+  return {
+    osmCount: osmRows.length,
+    matchedPairs,
+    unmatchedWqmis,
+  };
+}
