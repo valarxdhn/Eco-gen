@@ -17,11 +17,11 @@ export function DevicesClient() {
     setError(null);
     try {
       const [dRes, rRes] = await Promise.all([
-        fetch("/api/devices"),
-        fetch("/api/readings?source=live&limit=50"),
+        fetch("/api/devices?scope=staff"),
+        fetch("/api/readings?source=live&scope=staff&limit=50"),
       ]);
-      if (!dRes.ok || !rRes.ok) throw new Error("Failed to load device registry.");
       const [dJson, rJson] = await Promise.all([dRes.json(), rRes.json()]);
+      if (!dRes.ok || !rRes.ok) throw new Error(dJson.error || rJson.error || "Failed to load device registry.");
       setDevices(dJson.devices || []);
       setReadings(rJson.readings || []);
     } catch (err) {

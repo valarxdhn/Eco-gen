@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { parseWqmisUpload } from "./wqmisFileParser.js";
+import { elapsedMs, logPerformance, startTimer } from "./performance.js";
 
 export const GovRecordNormalizedSchema = z.object({
   source_agency: z.string().min(1).max(120),
@@ -157,24 +159,43 @@ export function parseGovCsvText(csvText, { sourceAgency = "CPCB / NWIC / JJM WQM
   }
 
   const headers = parseCsvRow(lines[0]);
-  const records = [];
-  const errors = [];
-
+  const rows = [];
   for (let i = 1; i < lines.length; i++) {
     const values = parseCsvRow(lines[i]);
     const rowObj = {};
     headers.forEach((h, idx) => {
       rowObj[h] = values[idx] ?? "";
     });
-    const normalized = normalizeGovRow(rowObj, { sourceAgency });
-    if (normalized) {
-      records.push(normalized);
-    } else {
-      errors.push(`Row ${i + 1}: missing station, valid date, or turbidity/TDS value.`);
-    }
+    rows.push(rowObj);
   }
 
-  return { records, errors, totalRows: lines.length - 1 };
+  return parseGovRows(rows, { sourceAgency, totalRows: lines.length - 1 });
+}
+
+export function parseGovRows(rows, { sourceAgency = "CPCB / NWIC / JJM WQMIS", resourceId = "", totalRows = rows.length } = {}) {
+  if (rows.length > 25000) throw new Error("Import exceeds the 25,000 row limit.");
+  const records = [];
+  const errors = [];
+  rows.forEach((row, index) => {
+    const normalized = normalizeGovRow(row, { sourceAgency, resourceId });
+    if (normalized) records.push(normalized);
+    else errors.push(`Row ${index + 2}: missing station, valid date, or turbidity/TDS value.`);
+  });
+
+  return { records, errors, totalRows };
+}
+
+export function parseGovUpload(buffer, filename, { sourceAgency = "CPCB / NWIC / JJM WQMIS" } = {}) {
+  const lower = String(filename || "").toLowerCase();
+  if (!lower.endsWith(".csv") && !lower.endsWith(".xlsx")) {
+    throw new Error("Government imports accept CSV or XLSX files.");
+  }
+  const parsed = parseWqmisUpload(buffer, filename);
+  return {
+    format: parsed.format,
+    headers: parsed.headers,
+    ...parseGovRows(parsed.rows, { sourceAgency, totalRows: parsed.rows.length }),
+  };
 }
 
 /**
@@ -184,6 +205,7 @@ export async function fetchDataGovInRecords({
   resourceId,
   apiKey,
   limit = 50,
+  offset = 0,
   sourceAgency = "data.gov.in",
   stateFilter,
   districtFilter,
@@ -201,20 +223,38 @@ export async function fetchDataGovInRecords({
   url.searchParams.set("api-key", apiKey);
   url.searchParams.set("format", "json");
   url.searchParams.set("limit", String(Math.min(200, Math.max(1, limit))));
+  const pageOffset = Math.max(0, Math.trunc(Number(offset) || 0));
+  url.searchParams.set("offset", String(pageOffset));
   if (stateFilter) url.searchParams.set("filters[state_name]", stateFilter);
   if (districtFilter) url.searchParams.set("filters[district_name]", districtFilter);
 
-  const res = await fetch(url.toString(), {
-    headers: { Accept: "application/json" },
-    signal: AbortSignal.timeout(15000),
-  });
+  const requestStartedAt = startTimer();
+  let res;
+  try {
+    res = await fetch(url.toString(), {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(15000),
+    });
+    logPerformance("government_request", { route: "data.gov.in", http_status: res.status, status: res.ok ? "ok" : "error", duration_ms: elapsedMs(requestStartedAt) });
+  } catch (error) {
+    logPerformance("government_request", { route: "data.gov.in", status: "error", timeout: error?.name === "TimeoutError", duration_ms: elapsedMs(requestStartedAt) });
+    throw error;
+  }
 
   if (!res.ok) {
     throw new Error(`data.gov.in responded with HTTP ${res.status}`);
   }
 
-  const json = await res.json();
-  const rawRecords = Array.isArray(json.records) ? json.records : [];
+  let json;
+  try {
+    json = await res.json();
+  } catch {
+    throw new Error("data.gov.in returned an invalid JSON response.");
+  }
+  if (!json || !Array.isArray(json.records)) {
+    throw new Error("data.gov.in response did not contain a records array.");
+  }
+  const rawRecords = json.records;
   const normalized = [];
   let skippedCount = 0;
 
@@ -228,5 +268,9 @@ export async function fetchDataGovInRecords({
     records: normalized,
     skippedCount,
     rawTotal: rawRecords.length,
+    offset: pageOffset,
+    nextOffset: rawRecords.length === Math.min(200, Math.max(1, limit))
+      ? pageOffset + rawRecords.length
+      : null,
   };
 }

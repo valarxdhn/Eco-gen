@@ -4,10 +4,10 @@ import {
   DEMO_ADMIN_COOKIE,
   createDemoSessionToken,
   getStaffSession,
+  readStaffProfile,
 } from "@/lib/auth";
 import {
   createServerSupabaseClient,
-  isDemoModeEnabled,
   isSupabaseConfigured,
   getAppDataMode,
   isDemoDataMode,
@@ -26,7 +26,7 @@ export async function GET() {
     email: session ? session.email : null,
     mode: getAppDataMode(),
     demo: getAppDataMode() === "demo",
-  });
+  }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(request) {
@@ -73,45 +73,28 @@ export async function POST(request) {
     if (error || !data.user) {
       return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
     }
-    const session = await getStaffSession();
+    let session;
+    try {
+      session = await readStaffProfile(supabase, data.user);
+    } catch {
+      await supabase.auth.signOut();
+      return NextResponse.json({ error: "Could not verify staff access. Try again later." }, { status: 503 });
+    }
     if (!session) {
+      await supabase.auth.signOut();
       return NextResponse.json(
-        { error: "Account does not have Moderator or Admin privileges." },
+        { error: "Account does not have Staff or Administrator privileges." },
         { status: 403 }
       );
     }
     return NextResponse.json({ authenticated: true, ...session });
   }
 
-  // Zero-DB demo mode: check against ECOGENE_ADMIN_SECRET (default for local evaluation)
-  if (!isDemoModeEnabled()) {
-    return NextResponse.json(
-      {
-        error:
-          "EcoGene Watch has no configured Supabase database. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.",
-      },
-      { status: 503 }
-    );
-  }
-  const expectedSecret = process.env.ECOGENE_ADMIN_SECRET || "ecogene-admin-demo";
-  if (parsed.data.password !== expectedSecret) {
-    return NextResponse.json({ error: "Invalid administrator passphrase." }, { status: 401 });
-  }
-
-  const email = parsed.data.email || "admin@ecogene.local";
-  const token = createDemoSessionToken(email, "admin");
-  const res = NextResponse.json({ authenticated: true, email, role: "admin" });
-  res.cookies.set(DEMO_ADMIN_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 8,
-  });
-  return res;
+  return NextResponse.json({ error: "Staff sign-in is temporarily unavailable." }, { status: 503 });
 }
 
 export async function DELETE() {
-  if (isSupabaseConfigured()) {
+  if (!isDemoDataMode() && isSupabaseConfigured()) {
     const supabase = await createServerSupabaseClient();
     await supabase.auth.signOut();
   }

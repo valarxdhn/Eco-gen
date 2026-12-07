@@ -2,10 +2,17 @@ import { NextResponse } from "next/server";
 import { listGovRecords, listReadings } from "@/lib/dataService";
 import { classifyDatabaseError } from "@/lib/supabase";
 import { buildReadingsCsv } from "@/lib/csv";
+import { getStaffSession } from "@/lib/auth";
+import { isDemoDataMode } from "@/lib/supabase";
 
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
+    const internal = searchParams.get("scope") === "staff";
+    if (internal && !(await getStaffSession())) {
+      return NextResponse.json({ error: "Staff sign-in is required to view private telemetry." }, { status: 401 });
+    }
+    const canReadLive = internal || isDemoDataMode();
     const deviceId = searchParams.get("deviceId") || undefined;
     const source = searchParams.get("source") || "all"; // live | gov | all
     const preset = searchParams.get("preset") || undefined;
@@ -44,10 +51,11 @@ export async function GET(request) {
     let total = 0;
 
     if (source === "live") {
+      if (!canReadLive) return NextResponse.json({ readings: [], total: 0, access: "staff_only" });
       const liveRes = await listReadings({ deviceId, from, to, page, limit });
       combined = liveRes.readings;
       total = liveRes.total;
-    } else if (source === "gov") {
+    } else if (source === "gov" || !canReadLive) {
       const govRes = await listGovRecords({ from, to, page, limit });
       combined = govRes.records;
       total = govRes.total;
@@ -72,6 +80,7 @@ export async function GET(request) {
         status: 200,
         headers: {
           "Content-Type": "text/csv; charset=utf-8",
+          "Cache-Control": "private, no-store",
           "Content-Disposition": `attachment; filename="ecogene-water-data-${new Date()
             .toISOString()
             .slice(0, 10)}.csv"`,
@@ -94,7 +103,7 @@ export async function GET(request) {
         combined.length === 0
           ? "No telemetry readings available yet."
           : undefined,
-    });
+    }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (err) {
     console.error("[/api/readings] error:", err);
     const classified = classifyDatabaseError(err);

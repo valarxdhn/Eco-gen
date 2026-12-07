@@ -56,8 +56,8 @@ export function ReportsClient() {
     setLoading(true);
     try {
       const res = await fetch("/api/reports");
-      if (!res.ok) throw new Error("Failed to load community reports.");
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || "Failed to load community reports.");
       setReports(json.reports || []);
     } catch (err) {
       setError(err.message);
@@ -368,7 +368,7 @@ export function ReportsClient() {
           {loading ? (
             <p className="text-sm text-[#3D566B]">Loading...</p>
           ) : reports.length === 0 ? (
-            <p className="text-sm text-[#3D566B]">{t.dashboard.noReports}</p>
+            <p className="text-sm text-[#3D566B]">{error || "No approved community report summaries are published."}</p>
           ) : (
             <ul className="space-y-3">
               {reports.map((rep) => (

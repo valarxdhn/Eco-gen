@@ -12,24 +12,30 @@ export function LabRecordsClient() {
   const [govRecords, setGovRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [staffOnly, setStaffOnly] = useState(false);
 
   const loadRecords = useCallback(async () => {
     setLoading(true);
     setError(null);
-    try {
-      const [res, govRes] = await Promise.all([
-        fetch("/api/lab-records"),
-        fetch("/api/gov-data?limit=50"),
-      ]);
-      if (!res.ok || !govRes.ok) throw new Error("Failed to load laboratory & official data.");
-      const [json, govJson] = await Promise.all([res.json(), govRes.json()]);
-      setRecords(json.records || []);
-      setGovRecords(govJson.records || []);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+    const read = async (url) => {
+      const response = await fetch(url);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "The request could not be completed.");
+      return data;
+    };
+    const results = await Promise.allSettled([
+      read("/api/gov-data?limit=50").then((json) => setGovRecords(json.records || [])),
+      (async () => {
+        const session = await read("/api/auth/session").catch(() => null);
+        const json = await read(session?.authenticated ? "/api/lab-records?scope=staff" : "/api/lab-records");
+        setRecords(json.records || []);
+        setStaffOnly(json.access === "staff_only");
+      })(),
+    ]);
+    setError(results.flatMap((result, index) => result.status === "rejected"
+      ? [`${index === 0 ? "Official records" : "Laboratory records"}: ${result.reason.message}`]
+      : []).join(" "));
+    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -102,7 +108,8 @@ export function LabRecordsClient() {
               {records.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-6 text-center text-[#3D566B]">
-                    {loading ? "Loading laboratory records..." : "No laboratory records yet."}
+                    {staffOnly ? "Staff sign-in is required to view private laboratory records."
+                      : loading ? "Loading laboratory records..." : error ? "Laboratory results are unavailable." : "No laboratory records yet."}
                   </td>
                 </tr>
               ) : (

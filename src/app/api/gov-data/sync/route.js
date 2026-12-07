@@ -60,6 +60,7 @@ export async function POST(request) {
       resourceId: parsed.data.resource_id,
       apiKey,
       limit: parsed.data.limit,
+      offset: parsed.data.offset,
       sourceAgency: parsed.data.source_agency,
       stateFilter: parsed.data.state_filter,
       districtFilter: parsed.data.district_filter,
@@ -84,6 +85,8 @@ export async function POST(request) {
     return NextResponse.json({
       ok: true,
       rawTotal: fetched.rawTotal,
+      offset: fetched.offset,
+      nextOffset: fetched.nextOffset,
       skippedCount: fetched.skippedCount,
       ...persisted,
     });

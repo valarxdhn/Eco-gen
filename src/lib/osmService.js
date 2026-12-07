@@ -135,7 +135,7 @@ export async function listOsmInfrastructure({
   }
   let rows = [];
 
-  if (isSupabaseConfigured()) {
+  {
     const admin = requireAdminSupabaseClient();
     let query = admin
       .from("osm_water_infrastructure")
@@ -150,18 +150,6 @@ export async function listOsmInfrastructure({
     const { data, error } = await query;
     if (error) throw error;
     rows = data || [];
-  } else {
-    rows = [...(getDemoStore().osmInfrastructure || [])];
-    if (state) rows = rows.filter((r) => (r.state || "").toLowerCase().includes(state.toLowerCase()));
-    if (district) {
-      rows = rows.filter((r) =>
-        (r.district || "").toLowerCase().includes(district.toLowerCase())
-      );
-    }
-    if (infrastructureType) {
-      rows = rows.filter((r) => r.infrastructure_type === infrastructureType);
-    }
-    rows = rows.slice(0, Math.min(2000, Number(limit) || 500));
   }
 
   return rows;
@@ -175,7 +163,7 @@ export async function listOsmInfrastructure({
 export async function matchOsmWithWqmis({ state, district } = {}) {
   const [osmRows, wqmisRes] = await Promise.all([
     listOsmInfrastructure({ state, district, limit: 500 }),
-    listWqmisRecords({ state, district, limit: 200 }),
+    listWqmisRecords({ state, district, limit: 200, publicOnly: true }),
   ]);
 
   const wqmisRows = wqmisRes.records || [];

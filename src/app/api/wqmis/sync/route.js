@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getStaffSession, recordAuditLog } from "@/lib/auth";
-import { isDemoDataMode } from "@/lib/supabase";
+import { isDemoDataMode, isSupabaseConfigured, requireAdminSupabaseClient } from "@/lib/supabase";
 import { collectWqmisReport } from "@/lib/wqmisCollector";
 import {
   recordWqmisSyncHistory,
@@ -9,10 +9,13 @@ import {
 } from "@/lib/wqmisService";
 
 const SyncSchema = z.object({
-  reportType: z.enum(["WQ1", "WQ2", "WQ3", "WQ4", "WQ5", "WQ6"]).default("WQ4"),
+  reportType: z.enum(["WQ2", "WQ4", "WQ5"]).default("WQ2"),
   financialYear: z.string().min(4).max(15).default("2025-2026"),
   state: z.string().min(2).max(80).default("Karnataka"),
   district: z.string().max(80).optional().default(""),
+  pType: z.enum(["6", "7", "8"]).default("7"),
+  maxVillages: z.number().int().min(1).max(50).default(10),
+  maxSamples: z.number().int().min(1).max(500).default(100),
   mode: z.enum(["manual", "scheduled"]).default("manual"),
 });
 
@@ -53,14 +56,32 @@ export async function POST(request) {
     return NextResponse.json({ error: "Invalid sync parameters" }, { status: 400 });
   }
 
-  const { reportType, financialYear, state, district, mode } = parsed.data;
+  const { reportType, financialYear, state, district, pType, maxVillages, maxSamples, mode } = parsed.data;
 
   try {
+    let existingRecordIds = null;
+    if (isSupabaseConfigured()) {
+      const admin = requireAdminSupabaseClient();
+      const { data: existingRows } = await admin
+        .from("wqmis_normalized_records")
+        .select("source_record_id")
+        .eq("source", "JJM_WQMIS")
+        .eq("report_type", reportType)
+        .limit(5000);
+      if (Array.isArray(existingRows) && existingRows.length > 0) {
+        existingRecordIds = new Set(existingRows.map((row) => row.source_record_id));
+      }
+    }
+
     const collected = await collectWqmisReport({
       reportType,
       financialYear,
       state,
       district,
+      pType,
+      maxVillages,
+      maxSamples,
+      existingRecordIds,
     });
     const persisted = await upsertWqmisRecords(
       collected.records,

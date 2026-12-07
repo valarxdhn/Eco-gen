@@ -36,6 +36,9 @@ export function AdminClient() {
   const [govStateFilter, setGovStateFilter] = useState("");
   const [csvAgency, setCsvAgency] = useState("CPCB / NWIC / JJM WQMIS");
   const [csvFile, setCsvFile] = useState(null);
+  const [csvPreview, setCsvPreview] = useState(null);
+  const [csvImporting, setCsvImporting] = useState(false);
+  const [governmentLabSyncing, setGovernmentLabSyncing] = useState(false);
 
   // JJM WQMIS Sync & Bulk Excel/CSV Importer state
   const [wqmisState, setWqmisState] = useState("Karnataka");
@@ -74,9 +77,9 @@ export function AdminClient() {
     if (!sJson.authenticated) return;
 
     const [dRes, rRes, lRes, cfgRes, aRes, wRes] = await Promise.all([
-      fetch("/api/devices"),
-      fetch("/api/reports"),
-      fetch("/api/lab-records"),
+      fetch("/api/devices?scope=staff"),
+      fetch("/api/reports?scope=staff"),
+      fetch("/api/lab-records?scope=staff"),
       fetch("/api/settings"),
       fetch("/api/audit-logs"),
       fetch("/api/wqmis/history"),
@@ -282,24 +285,73 @@ export function AdminClient() {
     loadAll();
   }
 
-  async function handleCsvImport(e) {
+  async function handleGovernmentLabSync(e) {
     e.preventDefault();
+    setGovernmentLabSyncing(true);
+    setStatusMsg(null);
+    try {
+      const res = await fetch("/api/government-laboratories/sync", { method: "POST" });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Government laboratory sync failed.");
+      setStatusMsg(`JJM laboratory infrastructure sync: ${json.stateRecordCount} State/UT records; ${json.totalLaboratories.toLocaleString("en-IN")} reported laboratories; ${json.insertedCount} inserted, ${json.updatedCount} updated, ${json.duplicateCount} unchanged, ${json.rejectedCount} rejected.`);
+      loadAll();
+    } catch (error) {
+      setStatusMsg(error.message || "Government laboratory sync failed.");
+    } finally {
+      setGovernmentLabSyncing(false);
+    }
+  }
+
+  function csvFileIdentity(file) {
+    return file ? `${file.name}|${file.size}|${file.lastModified}` : "";
+  }
+
+  async function handleCsvPreview() {
     if (!csvFile) return;
     setStatusMsg(null);
     const fd = new FormData();
+    fd.append("action", "preview");
     fd.append("source_agency", csvAgency);
     fd.append("file", csvFile);
-    const res = await fetch("/api/gov-data/import", { method: "POST", body: fd });
-    const json = await res.json();
-    if (!res.ok) {
-      setStatusMsg(json.error || "CSV import failed.");
+    try {
+      const res = await fetch("/api/gov-data/import", { method: "POST", body: fd });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Government file preview failed.");
+      setCsvPreview({ ...json, fileIdentity: csvFileIdentity(csvFile) });
+    } catch (err) {
+      setCsvPreview(null);
+      setStatusMsg(err.message || "Government file preview failed.");
+    }
+  }
+
+  async function handleCsvImport(e) {
+    e.preventDefault();
+    if (!csvFile) return;
+    if (!csvPreview || csvPreview.fileIdentity !== csvFileIdentity(csvFile)) {
+      setStatusMsg("Preview this exact file before importing it.");
       return;
     }
-    setCsvFile(null);
-    setStatusMsg(
-      `Imported ${json.insertedCount} official record(s) from ${json.source_agency} (${json.duplicateCount} duplicates, ${json.skippedRows} skipped).`
-    );
-    loadAll();
+    setStatusMsg(null);
+    setCsvImporting(true);
+    const fd = new FormData();
+    fd.append("action", "commit");
+    fd.append("source_agency", csvAgency);
+    fd.append("file", csvFile);
+    try {
+      const res = await fetch("/api/gov-data/import", { method: "POST", body: fd });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Government file import failed.");
+      setCsvFile(null);
+      setCsvPreview(null);
+      setStatusMsg(
+        `Imported ${json.insertedCount} ${json.format?.toUpperCase() || "CSV"} record(s) from ${json.source_agency} (${json.duplicateCount} duplicates, ${json.skippedRows} skipped).`
+      );
+      loadAll();
+    } catch (err) {
+      setStatusMsg(err.message || "Government file import failed.");
+    } finally {
+      setCsvImporting(false);
+    }
   }
 
   async function handleCreateDevice(e) {
@@ -371,12 +423,17 @@ export function AdminClient() {
     }
   }
 
-  async function handleModerateReport(id, status, review_notes) {
-    await fetch("/api/reports", {
+  async function handleModerateReport(id, status, review_notes, publicly_approved) {
+    const res = await fetch("/api/reports", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, status, review_notes }),
+      body: JSON.stringify({ id, status, review_notes, publicly_approved }),
     });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setStatusMsg(data.error || "Could not update the community report.");
+      return;
+    }
     loadAll();
   }
 
@@ -664,7 +721,7 @@ export function AdminClient() {
               JJM WQMIS Synchronization &amp; Bulk Excel / CSV Importer
             </h2>
             <p className="text-xs text-[#3D566B]">
-              Synchronize directly from ejalshakti.gov.in/WQMIS (WQ1–WQ6) or bulk-import
+              Download the official WQ4 parameter-wise lab CSV/Excel report and upload it below. WQ1–WQ3, WQ5, and WQ6 are infrastructure, management, or village summaries and are not imported as sample records.
               downloaded WQMIS Excel (.xlsx / .xls) &amp; CSV reports with column mapping
               and preview.
             </p>
@@ -724,12 +781,7 @@ export function AdminClient() {
                 onChange={(e) => setWqmisReportType(e.target.value)}
                 className="rounded border border-[#C6D5E0] bg-white px-2.5 py-1.5"
               >
-                <option value="WQ1">WQ1 — PWS Infra</option>
-                <option value="WQ2">WQ2 — Remedial Action</option>
-                <option value="WQ3">WQ3 — Lab Management</option>
                 <option value="WQ4">WQ4 — Parameter Lab Testing</option>
-                <option value="WQ5">WQ5 — FTK Testing</option>
-                <option value="WQ6">WQ6 — Contaminant Villages</option>
               </select>
             </div>
             <Button
@@ -858,6 +910,14 @@ export function AdminClient() {
           </p>
         </div>
 
+        <form onSubmit={handleGovernmentLabSync} className="rounded-md border border-[#16B8B0] bg-[#DDF4F5] p-4 space-y-2.5 text-xs">
+          <h3 className="font-bold text-[#101C2C]">JJM Government Water Testing Laboratory Infrastructure</h3>
+          <p className="text-[#3D566B]">State/UT aggregate counts reported as on 04 February 2026. This is infrastructure data, not sample-level water-quality results. The resource ID is fixed to the verified data.gov.in dataset.</p>
+          <Button type="submit" disabled={governmentLabSyncing} className="bg-[#16B8B0] text-[#101C2C] font-semibold text-xs">
+            {governmentLabSyncing ? "Synchronizing laboratory dataset…" : "Sync JJM laboratory infrastructure"}
+          </Button>
+        </form>
+
         <div className="grid gap-4 lg:grid-cols-2">
           <form onSubmit={handleGovSync} className="rounded-md border border-[#D5E0E8] bg-[#F5F7FA] p-4 space-y-2.5 text-xs">
             <h3 className="font-bold text-[#101C2C]">1. Sync from data.gov.in API</h3>
@@ -880,7 +940,7 @@ export function AdminClient() {
           </form>
 
           <form onSubmit={handleCsvImport} className="rounded-md border border-[#D5E0E8] bg-[#F5F7FA] p-4 space-y-2.5 text-xs">
-            <h3 className="font-bold text-[#101C2C]">2. Import Official CPCB / JJM CSV</h3>
+            <h3 className="font-bold text-[#101C2C]">2. Import Official CPCB / JJM CSV or XLSX</h3>
             <input
               required
               placeholder="Source Agency (e.g., CPCB, NWIC, JJM WQMIS)"
@@ -891,13 +951,24 @@ export function AdminClient() {
             <input
               required
               type="file"
-              accept=".csv,text/csv"
-              onChange={(e) => setCsvFile(e.target.files?.[0] || null)}
+              accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              onChange={(e) => { setCsvFile(e.target.files?.[0] || null); setCsvPreview(null); }}
               className="w-full text-xs"
             />
-            <Button type="submit" className="bg-[#101C2C] text-[#F5F7FA] text-xs">
-              Import Official CSV
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" disabled={!csvFile || csvImporting} onClick={handleCsvPreview} className="bg-white text-[#101C2C] text-xs">
+                Preview and validate
+              </Button>
+              <Button type="submit" disabled={!csvFile || !csvPreview || csvPreview.fileIdentity !== csvFileIdentity(csvFile) || csvImporting} className="bg-[#101C2C] text-[#F5F7FA] text-xs">
+                {csvImporting ? "Importing…" : "Import validated data"}
+              </Button>
+            </div>
+            {csvPreview && csvPreview.fileIdentity === csvFileIdentity(csvFile) && (
+              <div className="rounded border border-[#C6D5E0] bg-white p-3 text-xs" role="status">
+                <strong>{csvPreview.validRows} valid of {csvPreview.totalRows} rows</strong>; {csvPreview.skippedRows} skipped.
+                {csvPreview.warnings?.length > 0 && <ul className="mt-1 list-disc pl-5">{csvPreview.warnings.slice(0, 5).map((warning, index) => <li key={index}>{warning}</li>)}</ul>}
+              </div>
+            )}
           </form>
         </div>
       </section>
@@ -1093,7 +1164,7 @@ export function AdminClient() {
                   <strong className="text-[#101C2C]">{rep.title}</strong>
                   <ReportStatusBadge status={rep.status} />
                 </div>
-                <div className="flex flex-wrap gap-1.5">
+                {session.role === "admin" && <div className="flex flex-wrap gap-1.5">
                   <Button
                     type="button"
                     size="sm"
@@ -1123,7 +1194,13 @@ export function AdminClient() {
                   >
                     Resolve
                   </Button>
-                </div>
+                  {rep.status === "resolved" && (
+                    <Button type="button" size="sm" variant="outline"
+                      onClick={() => handleModerateReport(rep.id, rep.status, undefined, !rep.publicly_approved)}>
+                      {rep.publicly_approved ? "Unpublish" : "Publish category and month"}
+                    </Button>
+                  )}
+                </div>}
               </li>
             ))}
           </ul>

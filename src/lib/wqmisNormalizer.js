@@ -111,19 +111,20 @@ function toNullableDate(val) {
 }
 
 function deriveContaminationStatus(norm, rawStatus) {
-  if (rawStatus) {
-    const lower = String(rawStatus).toLowerCase();
-    if (lower.includes("contamin") || lower.includes("unsafe") || lower.includes("fail")) {
-      return "contaminated";
-    }
-    if (lower.includes("safe") || lower.includes("within") || lower.includes("pass")) {
-      return "safe";
-    }
+  const completeParameterPanel = [
+    norm.ph, norm.tds, norm.turbidity, norm.fluoride, norm.nitrate,
+    norm.arsenic, norm.iron, norm.chloride, norm.residual_chlorine,
+  ].every((value) => value !== null) && Boolean(norm.bacteriological_result);
+  const lowerStatus = String(rawStatus || "").toLowerCase();
+  const saysSafe = lowerStatus.includes("safe") || lowerStatus.includes("within") || lowerStatus.includes("pass");
+  if (lowerStatus.includes("contamin") || lowerStatus.includes("unsafe") || lowerStatus.includes("fail")) {
+    return "contaminated";
   }
 
   if (norm.bacteriological_result) {
     const bact = String(norm.bacteriological_result).toLowerCase();
-    if (bact.includes("positive") || bact.includes("present") || bact.includes("detected")) {
+    const explicitlyNegative = /\bnot\s+(?:detected|present|positive)\b|\bnegative\b|\babsent\b|\bnon[- ]?detectable\b/.test(bact);
+    if (!explicitlyNegative && /\b(?:positive|present|detected)\b/.test(bact)) {
       return "contaminated";
     }
   }
@@ -140,19 +141,10 @@ function deriveContaminationStatus(norm, rawStatus) {
 
   if (exceeded) return "contaminated";
 
-  // Only mark as safe when at least one official BIS parameter was tested and none exceeded limits
-  const hasAnyParam = [
-    norm.ph,
-    norm.tds,
-    norm.turbidity,
-    norm.fluoride,
-    norm.nitrate,
-    norm.arsenic,
-    norm.iron,
-    norm.chloride,
-  ].some((v) => v !== null);
+  if (completeParameterPanel && saysSafe) return "safe";
 
-  return hasAnyParam ? "safe" : "unknown";
+  // A partial or parameter-wise result cannot establish sample safety.
+  return "unknown";
 }
 
 function mapParameterNameToField(paramName) {
@@ -228,10 +220,14 @@ function buildBaseRecord(rawRow, { reportType, stateFallback, columnMapping }) {
 }
 
 function finalizeRecordId(normalized, extraSeed = "") {
-  const identitySeed =
-    normalized.sample_id
+  const locationIdentity = [normalized.state, normalized.district, normalized.block,
+    normalized.gram_panchayat, normalized.village_code || normalized.village].join("|");
+  const identitySeed = normalized.report_type === "WQ4"
+    ? [normalized.report_type, locationIdentity, normalized.sample_id || "no-sample-id",
+        normalized.testing_date || "no-test-date", normalized.laboratory_name || "no-lab"].join("|")
+    : normalized.sample_id
       ? `${normalized.report_type}|${normalized.sample_id}|${extraSeed}`
-      : `${normalized.report_type}|${normalized.state}|${normalized.district}|${normalized.village_code || normalized.village}|${normalized.testing_date || ""}|${extraSeed}|${JSON.stringify(
+      : `${normalized.report_type}|${locationIdentity}|${normalized.testing_date || ""}|${extraSeed}|${JSON.stringify(
           [normalized.ph, normalized.tds, normalized.turbidity, normalized.fluoride, normalized.iron]
         )}`;
 
@@ -259,8 +255,74 @@ export function parseWq4Row(rawRow, ctx = {}) {
     record[targetField] = observedVal;
   }
 
+  const hasMeasuredParameter = [
+    record.ph, record.tds, record.turbidity, record.fluoride, record.nitrate,
+    record.arsenic, record.iron, record.chloride, record.residual_chlorine,
+  ].some((value) => value !== null);
+  if (!hasMeasuredParameter) {
+    return { ok: false, error: "WQ4 row has no measured water-quality parameter." };
+  }
+  if (!record.sample_id && !record.testing_date) {
+    return { ok: false, error: "WQ4 row lacks a sample ID and test date." };
+  }
+
   record.contamination_status = deriveContaminationStatus(record, read("contamination_status"));
-  return { ok: true, record: finalizeRecordId(record, paramName ? String(paramName) : "") };
+  record._officialSafeClaim = String(read("contamination_status") || "");
+  return { ok: true, record: finalizeRecordId(record) };
+}
+
+/** Merge WQ4 long-format parameter rows into one measured sample per stable identity. */
+export function mergeWq4SampleRows(records = []) {
+  const grouped = new Map();
+  const measurementFields = ["ph", "tds", "turbidity", "fluoride", "nitrate", "arsenic", "iron", "chloride", "residual_chlorine"];
+  for (const record of records) {
+    const key = `${record.source}|${record.report_type}|${record.source_record_id}`;
+    const current = grouped.get(key);
+    if (!current) {
+      grouped.set(key, { ...record, _sourceRows: [record.raw_data], _officialSafeClaims: [record._officialSafeClaim || ""] });
+      continue;
+    }
+    for (const field of measurementFields) {
+      if (current[field] === null || current[field] === undefined) current[field] = record[field] ?? null;
+    }
+    if (!current.bacteriological_result && record.bacteriological_result) {
+      current.bacteriological_result = record.bacteriological_result;
+    }
+    if (record.contamination_status === "contaminated") current.contamination_status = "contaminated";
+    current._sourceRows.push(record.raw_data);
+    current._officialSafeClaims.push(record._officialSafeClaim || "");
+  }
+  return [...grouped.values()].map((record) => {
+    const rawRows = record._sourceRows;
+    const safeClaims = record._officialSafeClaims;
+    delete record._sourceRows;
+    delete record._officialSafeClaims;
+    delete record._officialSafeClaim;
+    const hasExceedance =
+      (record.ph !== null && (record.ph < 6.5 || record.ph > 8.5)) ||
+      (record.tds !== null && record.tds > BIS_LIMITS.tds.permissible) ||
+      (record.turbidity !== null && record.turbidity > BIS_LIMITS.turbidity.permissible) ||
+      (record.fluoride !== null && record.fluoride > BIS_LIMITS.fluoride.permissible) ||
+      (record.nitrate !== null && record.nitrate > BIS_LIMITS.nitrate.permissible) ||
+      (record.arsenic !== null && record.arsenic > BIS_LIMITS.arsenic.permissible) ||
+      (record.iron !== null && record.iron > BIS_LIMITS.iron.permissible) ||
+      (record.chloride !== null && record.chloride > BIS_LIMITS.chloride.permissible) ||
+      (record.residual_chlorine !== null && record.residual_chlorine > BIS_LIMITS.residual_chlorine.permissible);
+    const hasCompletePanel = measurementFields.every((field) => record[field] !== null && record[field] !== undefined) && Boolean(record.bacteriological_result);
+    const hasOfficialSafeResult = safeClaims.some((claim) => {
+      const status = String(claim || "").toLowerCase();
+      return status.includes("safe") || status.includes("within") || status.includes("pass");
+    }) || rawRows.some((row) => {
+      const status = String(row?.["Contamination Status"] ?? row?.status ?? row?.result ?? "").toLowerCase();
+      return status.includes("safe") || status.includes("within") || status.includes("pass");
+    });
+    if (record.contamination_status !== "contaminated" && hasExceedance) record.contamination_status = "contaminated";
+    else if (record.contamination_status !== "contaminated") {
+      record.contamination_status = hasCompletePanel && hasOfficialSafeResult ? "safe" : "unknown";
+    }
+    record.raw_data = { source_rows: rawRows };
+    return record;
+  });
 }
 
 /**
@@ -290,8 +352,6 @@ export function parseWq6Row(rawRow, ctx = {}) {
   const rawStatus = read("contamination_status");
   if (rawStatus) {
     record.contamination_status = deriveContaminationStatus(record, rawStatus);
-  } else if (contaminantCategory) {
-    record.contamination_status = "contaminated";
   } else {
     record.contamination_status = deriveContaminationStatus(record, null);
   }

@@ -57,3 +57,18 @@ export function validateUploadFile(file, allowedMimes, maxBytes) {
   }
   return { ok: true, safeName: sanitizeFilename(file.name) };
 }
+
+/** Check the bytes as well as the client supplied MIME label before Storage writes. */
+export async function validateUploadSignature(file) {
+  if (!file || typeof file.arrayBuffer !== "function") return false;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const starts = (...signature) => signature.every((byte, index) => bytes[index] === byte);
+  if (file.type === "application/pdf") return starts(0x25, 0x50, 0x44, 0x46, 0x2d);
+  if (file.type === "image/jpeg") return starts(0xff, 0xd8, 0xff);
+  if (file.type === "image/png") return starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+  if (file.type === "image/webp") {
+    return starts(0x52, 0x49, 0x46, 0x46) &&
+      String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+  }
+  return false;
+}

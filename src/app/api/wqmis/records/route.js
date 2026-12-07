@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 import { listWqmisRecords, listWqmisSyncHistory } from "@/lib/wqmisService";
+import { classifyDatabaseError } from "@/lib/supabase";
+import { publicWqmisSync } from "@/lib/publicDataPolicy";
 
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
     const data = await listWqmisRecords({
+        publicOnly: true,
         state: searchParams.get("state") || undefined,
         district: searchParams.get("district") || undefined,
         block: searchParams.get("block") || undefined,
@@ -21,7 +24,7 @@ export async function GET(request) {
     let lastSync = null;
     try {
       const history = await listWqmisSyncHistory(5);
-      lastSync = history[0] || null;
+      lastSync = publicWqmisSync(history.find((entry) => entry.status === "success" || entry.status === "partial"));
     } catch (historyErr) {
       console.warn(
         "[/api/wqmis/records] sync history unavailable:",
@@ -35,9 +38,7 @@ export async function GET(request) {
     });
   } catch (err) {
     console.error("[/api/wqmis/records] error:", err);
-    return NextResponse.json(
-      { error: err?.message || "Failed to load WQMIS records" },
-      { status: 500 }
-    );
+    const classified = classifyDatabaseError(err);
+    return NextResponse.json({ error: classified.message, errorCode: classified.errorCode }, { status: classified.status });
   }
 }

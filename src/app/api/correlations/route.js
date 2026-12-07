@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getStaffSession } from "@/lib/auth";
 import { findCorrelatedIncidents } from "@/lib/correlation";
 import {
   listAlerts,
@@ -8,6 +9,9 @@ import {
 } from "@/lib/dataService";
 
 export async function GET() {
+  if (!(await getStaffSession())) {
+    return NextResponse.json({ error: "Staff sign-in is required to view internal incident correlations." }, { status: 401 });
+  }
   try {
     const [reports, alerts, devices, labRecords] = await Promise.all([
       listReports(),
@@ -24,7 +28,7 @@ export async function GET() {
       windowHours: 48,
     });
 
-    return NextResponse.json({ correlations });
+    return NextResponse.json({ correlations }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (err) {
     console.error("[/api/correlations] error:", err);
     return NextResponse.json(

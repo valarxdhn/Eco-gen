@@ -3,11 +3,11 @@
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
--- 1. User Profiles for RBAC (Public Viewer vs. Moderator/Admin)
+-- 1. User Profiles for RBAC (viewer, staff, moderator, administrator)
 CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   email TEXT NOT NULL,
-  role TEXT NOT NULL DEFAULT 'viewer' CHECK (role IN ('viewer', 'moderator', 'admin')),
+  role TEXT NOT NULL DEFAULT 'viewer' CHECK (role IN ('viewer', 'staff', 'moderator', 'admin')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -19,7 +19,7 @@ SECURITY DEFINER
 AS $$
   SELECT EXISTS (
     SELECT 1 FROM public.profiles
-    WHERE id = auth.uid() AND role IN ('moderator', 'admin')
+    WHERE id = auth.uid() AND role IN ('staff', 'moderator', 'admin')
   );
 $$;
 
@@ -441,6 +441,7 @@ CREATE TABLE IF NOT EXISTS public.locations (
   block TEXT NOT NULL DEFAULT '',
   gram_panchayat TEXT NOT NULL DEFAULT '',
   village TEXT NOT NULL DEFAULT '',
+  station_name TEXT NOT NULL DEFAULT '',
   latitude DOUBLE PRECISION,
   longitude DOUBLE PRECISION,
   source TEXT NOT NULL DEFAULT 'JJM_WQMIS',
@@ -574,3 +575,147 @@ DROP POLICY IF EXISTS "Public read water infrastructure" ON public.water_infrast
 CREATE POLICY "Public read water infrastructure" ON public.water_infrastructure FOR SELECT USING (TRUE);
 DROP POLICY IF EXISTS "Staff manage water infrastructure" ON public.water_infrastructure;
 CREATE POLICY "Staff manage water infrastructure" ON public.water_infrastructure FOR ALL USING (public.is_staff()) WITH CHECK (public.is_staff());
+
+-- Final least-privilege overlay for the live application's 19 audited public tables.
+CREATE SCHEMA IF NOT EXISTS private;
+CREATE OR REPLACE FUNCTION public.is_staff()
+RETURNS BOOLEAN LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+  SELECT EXISTS (SELECT 1 FROM public.profiles
+    WHERE id = (SELECT auth.uid()) AND role IN ('staff', 'moderator', 'admin'));
+$$;
+REVOKE ALL ON FUNCTION public.is_staff() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_staff() TO authenticated;
+
+CREATE OR REPLACE FUNCTION private.is_staff()
+RETURNS BOOLEAN LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+  SELECT EXISTS (SELECT 1 FROM public.profiles
+    WHERE id = (SELECT auth.uid()) AND role IN ('staff', 'moderator', 'admin'));
+$$;
+CREATE OR REPLACE FUNCTION private.is_admin()
+RETURNS BOOLEAN LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+  SELECT EXISTS (SELECT 1 FROM public.profiles
+    WHERE id = (SELECT auth.uid()) AND role = 'admin');
+$$;
+REVOKE ALL ON SCHEMA private FROM PUBLIC, anon;
+GRANT USAGE ON SCHEMA private TO authenticated;
+REVOKE ALL ON FUNCTION private.is_staff() FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION private.is_admin() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.is_staff() TO authenticated;
+GRANT EXECUTE ON FUNCTION private.is_admin() TO authenticated;
+
+DO $$
+DECLARE tbl text; policy record;
+  audited_tables text[] := ARRAY[
+    'alerts','audit_logs','community_reports','devices','gov_water_records',
+    'iot_sensor_readings','lab_records','locations','osm_water_infrastructure',
+    'profiles','sensor_readings','sync_logs','threshold_settings',
+    'water_quality_parameters','water_quality_samples','wqmis_failed_imports',
+    'wqmis_normalized_records','wqmis_raw_records','wqmis_sync_history','water_infrastructure'
+  ];
+BEGIN
+  FOREACH tbl IN ARRAY audited_tables LOOP
+    FOR policy IN SELECT policyname FROM pg_policies
+      WHERE schemaname = 'public' AND tablename = tbl
+    LOOP EXECUTE format('DROP POLICY %I ON public.%I', policy.policyname, tbl); END LOOP;
+    IF tbl = 'profiles' THEN
+      EXECUTE 'CREATE POLICY "Users read own profile" ON public.profiles FOR SELECT TO authenticated USING (id = (SELECT auth.uid()))';
+    ELSE
+      EXECUTE format('CREATE POLICY %I ON public.%I FOR SELECT TO authenticated USING (private.is_staff())', 'Staff read ' || tbl, tbl);
+    END IF;
+    IF tbl <> 'audit_logs' THEN
+      EXECUTE format('CREATE POLICY %I ON public.%I FOR ALL TO authenticated USING (private.is_admin()) WITH CHECK (private.is_admin())', 'Admins manage ' || tbl, tbl);
+    ELSE
+      EXECUTE 'CREATE POLICY "Admins insert audit logs" ON public.audit_logs FOR INSERT TO authenticated WITH CHECK (private.is_admin())';
+    END IF;
+  END LOOP;
+END $$;
+
+REVOKE ALL PRIVILEGES ON TABLE
+  public.alerts, public.audit_logs, public.community_reports, public.devices,
+  public.gov_water_records, public.iot_sensor_readings, public.lab_records,
+  public.locations, public.osm_water_infrastructure, public.profiles,
+  public.sensor_readings, public.sync_logs, public.threshold_settings,
+  public.water_quality_parameters, public.water_quality_samples,
+  public.wqmis_failed_imports, public.wqmis_normalized_records,
+  public.wqmis_raw_records, public.wqmis_sync_history, public.water_infrastructure
+FROM anon;
+
+UPDATE storage.buckets SET public = false,
+  file_size_limit = CASE id WHEN 'lab-documents' THEN 5242880 WHEN 'community-report-images' THEN 3145728 ELSE file_size_limit END,
+  allowed_mime_types = CASE id
+    WHEN 'lab-documents' THEN ARRAY['application/pdf','image/jpeg','image/png']::text[]
+    WHEN 'community-report-images' THEN ARRAY['image/jpeg','image/png','image/webp']::text[]
+    ELSE allowed_mime_types END
+WHERE id IN ('lab-documents','community-report-images');
+DROP POLICY IF EXISTS "Staff manage lab documents" ON storage.objects;
+DROP POLICY IF EXISTS "Staff manage report images" ON storage.objects;
+CREATE POLICY "Staff read lab documents" ON storage.objects FOR SELECT TO authenticated
+  USING (bucket_id = 'lab-documents' AND private.is_staff());
+CREATE POLICY "Admins manage lab documents" ON storage.objects FOR ALL TO authenticated
+  USING (bucket_id = 'lab-documents' AND private.is_admin())
+  WITH CHECK (bucket_id = 'lab-documents' AND private.is_admin());
+CREATE POLICY "Staff read report images" ON storage.objects FOR SELECT TO authenticated
+  USING (bucket_id = 'community-report-images' AND private.is_staff());
+CREATE POLICY "Admins manage report images" ON storage.objects FOR ALL TO authenticated
+  USING (bucket_id = 'community-report-images' AND private.is_admin())
+  WITH CHECK (bucket_id = 'community-report-images' AND private.is_admin());
+
+-- Dataset-specific aggregate infrastructure records; these are not sample results.
+CREATE TABLE IF NOT EXISTS public.government_lab_syncs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  source TEXT NOT NULL DEFAULT 'data.gov.in',
+  resource_id TEXT NOT NULL,
+  dataset_title TEXT NOT NULL,
+  reporting_date DATE NOT NULL,
+  status TEXT NOT NULL DEFAULT 'running' CHECK (status IN ('running','success','partial','failed')),
+  api_total_records INTEGER NOT NULL DEFAULT 0 CHECK (api_total_records >= 0),
+  api_record_count INTEGER NOT NULL DEFAULT 0 CHECK (api_record_count >= 0),
+  state_record_count INTEGER NOT NULL DEFAULT 0 CHECK (state_record_count >= 0),
+  summary_rows_count INTEGER NOT NULL DEFAULT 0 CHECK (summary_rows_count >= 0),
+  rejected_count INTEGER NOT NULL DEFAULT 0 CHECK (rejected_count >= 0),
+  rejected_records JSONB NOT NULL DEFAULT '[]'::jsonb,
+  inserted_count INTEGER NOT NULL DEFAULT 0 CHECK (inserted_count >= 0),
+  updated_count INTEGER NOT NULL DEFAULT 0 CHECK (updated_count >= 0),
+  duplicate_count INTEGER NOT NULL DEFAULT 0 CHECK (duplicate_count >= 0),
+  total_laboratories INTEGER CHECK (total_laboratories >= 0),
+  total_accredited_laboratories INTEGER CHECK (total_accredited_laboratories >= 0),
+  started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  completed_at TIMESTAMPTZ,
+  dataset_metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+  raw_response JSONB NOT NULL DEFAULT '{}'::jsonb,
+  error_message TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_government_lab_syncs_status_completed ON public.government_lab_syncs (status, completed_at DESC);
+
+CREATE TABLE IF NOT EXISTS public.government_lab_statistics (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  sync_id UUID NOT NULL REFERENCES public.government_lab_syncs(id) ON DELETE RESTRICT,
+  source TEXT NOT NULL DEFAULT 'data.gov.in', resource_id TEXT NOT NULL, dataset_title TEXT NOT NULL,
+  reporting_date DATE NOT NULL, state_ut TEXT NOT NULL,
+  source_record_number INTEGER CHECK (source_record_number IS NULL OR source_record_number >= 0),
+  lab_state_count INTEGER CHECK (lab_state_count IS NULL OR lab_state_count >= 0),
+  lab_district_regional_count INTEGER CHECK (lab_district_regional_count IS NULL OR lab_district_regional_count >= 0),
+  lab_block_subdivision_mobile_count INTEGER CHECK (lab_block_subdivision_mobile_count IS NULL OR lab_block_subdivision_mobile_count >= 0),
+  lab_wtp_facility_count INTEGER CHECK (lab_wtp_facility_count IS NULL OR lab_wtp_facility_count >= 0),
+  lab_total_count INTEGER NOT NULL CHECK (lab_total_count >= 0),
+  accredited_state_count INTEGER CHECK (accredited_state_count IS NULL OR accredited_state_count >= 0),
+  accredited_district_regional_count INTEGER CHECK (accredited_district_regional_count IS NULL OR accredited_district_regional_count >= 0),
+  accredited_block_subdivision_mobile_count INTEGER CHECK (accredited_block_subdivision_mobile_count IS NULL OR accredited_block_subdivision_mobile_count >= 0),
+  accredited_wtp_facility_count INTEGER CHECK (accredited_wtp_facility_count IS NULL OR accredited_wtp_facility_count >= 0),
+  accredited_total_count INTEGER CHECK (accredited_total_count IS NULL OR accredited_total_count >= 0),
+  dataset_metadata JSONB NOT NULL DEFAULT '{}'::jsonb, raw_record JSONB NOT NULL,
+  imported_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT uq_government_lab_resource_date_state UNIQUE (resource_id, reporting_date, state_ut)
+);
+CREATE INDEX IF NOT EXISTS idx_government_lab_statistics_sync ON public.government_lab_statistics (sync_id);
+ALTER TABLE public.government_lab_syncs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.government_lab_statistics ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Staff read government lab syncs" ON public.government_lab_syncs;
+CREATE POLICY "Staff read government lab syncs" ON public.government_lab_syncs FOR SELECT TO authenticated USING (private.is_staff());
+DROP POLICY IF EXISTS "Admins manage government lab syncs" ON public.government_lab_syncs;
+CREATE POLICY "Admins manage government lab syncs" ON public.government_lab_syncs FOR ALL TO authenticated USING (private.is_admin()) WITH CHECK (private.is_admin());
+DROP POLICY IF EXISTS "Staff read government lab statistics" ON public.government_lab_statistics;
+CREATE POLICY "Staff read government lab statistics" ON public.government_lab_statistics FOR SELECT TO authenticated USING (private.is_staff());
+DROP POLICY IF EXISTS "Admins manage government lab statistics" ON public.government_lab_statistics;
+CREATE POLICY "Admins manage government lab statistics" ON public.government_lab_statistics FOR ALL TO authenticated USING (private.is_admin()) WITH CHECK (private.is_admin());
+REVOKE ALL PRIVILEGES ON TABLE public.government_lab_syncs, public.government_lab_statistics FROM anon;

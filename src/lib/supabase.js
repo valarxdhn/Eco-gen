@@ -8,8 +8,8 @@ function getSupabaseUrl() {
 
 function getSupabasePublicKey() {
   return (
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
     ""
   );
 }
@@ -35,9 +35,7 @@ export function getAppDataMode() {
     .toLowerCase();
 
   if (configured === "live") return "live";
-  if (configured === "demo") return "demo";
-
-  return process.env.NODE_ENV === "production" ? "live" : "demo";
+  return isDemoModeEnabled() ? "demo" : "live";
 }
 
 export function isDemoDataMode() {
@@ -52,35 +50,49 @@ export function getSupabaseConfigurationStatus() {
   return {
     urlConfigured: Boolean(url),
     publicKeyConfigured: Boolean(publicKey),
-    serviceRoleConfigured: Boolean(serviceRoleKey),
+    serviceRoleConfigured: isServerSupabaseKey(serviceRoleKey, url, publicKey),
     supabaseConfigured: Boolean(url && publicKey),
     demoModeEnabled: isDemoModeEnabled(),
   };
 }
 
+export function isServerSupabaseKey(key, url, publicKey) {
+  if (!key || !url || key === publicKey) return false;
+  if (key.startsWith("sb_secret_")) return key.length > "sb_secret_".length;
+  try {
+    const [, claims, signature] = key.split(".");
+    if (!signature) return false;
+    const payload = JSON.parse(Buffer.from(claims, "base64url").toString("utf8"));
+    const host = new URL(url).hostname;
+    return payload.role === "service_role" &&
+      (!host.endsWith(".supabase.co") || payload.ref === host.split(".")[0]);
+  } catch {
+    return false;
+  }
+}
+
 export function isSupabaseAdminConfigured() {
-  return Boolean(
-    isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY
-  );
+  return isServerSupabaseKey(process.env.SUPABASE_SERVICE_ROLE_KEY, getSupabaseUrl(), getSupabasePublicKey());
 }
 
 export function createAdminSupabaseClient() {
+  if (typeof window !== "undefined") throw new Error("Privileged Supabase access is server-only.");
   if (!isSupabaseAdminConfigured()) {
     return null;
   }
   return createClient(
     getSupabaseUrl(),
     process.env.SUPABASE_SERVICE_ROLE_KEY,
-    { auth: { persistSession: false } }
+    { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
   );
 }
 
 export function requireAdminSupabaseClient() {
   const client = createAdminSupabaseClient();
   if (!client) {
-    throw new Error(
-      "Supabase is partially configured: SUPABASE_SERVICE_ROLE_KEY is missing on the server."
-    );
+    throw Object.assign(new Error("Valid server database credentials are required."), {
+      code: "ECOGENE_SERVER_DB_CONFIG",
+    });
   }
   return client;
 }
@@ -132,15 +144,15 @@ export function classifyDatabaseError(err) {
       status: 503,
       errorCode: "missing_table",
       message:
-        "Required Supabase tables are not initialized. Apply supabase/migrations/20261206_ecogene_live_reconciliation.sql in the Supabase SQL Editor.",
+        "This data source is unavailable because its database table is missing.",
     };
   }
-  if (code === "42703" || code === "PGRST204" || lower.includes("column")) {
+  if (code === "42703" || code === "PGRST204") {
     return {
       status: 503,
       errorCode: "missing_column",
       message:
-        "The live Supabase schema is missing required columns. Review and apply supabase/migrations/20261206_ecogene_live_reconciliation.sql.",
+        "This data source is unavailable because its database schema is incomplete.",
     };
   }
   if (
@@ -149,22 +161,22 @@ export function classifyDatabaseError(err) {
     lower.includes("permission denied")
   ) {
     return {
-      status: 500,
-      errorCode: "rls_denied",
-      message: "Database row-level security policy denied access for this query.",
+      status: 503,
+      errorCode: lower.includes("row-level security") ? "rls_denied" : "database_access_unavailable",
+      message: "This section is temporarily unavailable because its database access failed.",
     };
   }
   if (
-    lower.includes("service_role_key is missing") ||
+    code === "ECOGENE_SERVER_DB_CONFIG" ||
     lower.includes("invalid api key") ||
     lower.includes("jwt") ||
     err?.status === 401 ||
     err?.status === 403
   ) {
     return {
-      status: 500,
+      status: 503,
       errorCode: "supabase_auth_error",
-      message: "Supabase authentication failed. Verify NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local.",
+      message: "This section is temporarily unavailable because its server database connection is not configured.",
     };
   }
   if (

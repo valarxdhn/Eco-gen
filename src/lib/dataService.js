@@ -14,6 +14,11 @@ import {
 import { computeEffectiveDeviceStatus } from "./deviceStatus.js";
 import { applyAlertCooldown, evaluateReadingAnomalies } from "./anomaly.js";
 import { dispatchCriticalNotification } from "./notifications.js";
+import { upsertRelationalGovBatch } from "./supabaseDataLayer.js";
+import { measureSupabaseRequest } from "./performance.js";
+import {
+  PUBLIC_ALERT_TYPES, PUBLIC_GOVERNMENT_PORTALS, PUBLIC_REPORT_CATEGORIES, publicAlert, publicReport,
+} from "./publicDataPolicy.js";
 
 function sanitizeDevice(device) {
   if (!device) return null;
@@ -28,8 +33,8 @@ export async function listDevices() {
   if (isDemoDataMode()) {
     return demoDevices.map(sanitizeDevice);
   }
-  if (isSupabaseConfigured()) {
-    const admin = createAdminSupabaseClient();
+  {
+    const admin = requireAdminSupabaseClient();
     const { data, error } = await admin
       .from("devices")
       .select(
@@ -39,23 +44,14 @@ export async function listDevices() {
     if (error) throw error;
     return (data || []).map(sanitizeDevice);
   }
-  return getDemoStore().devices.map(sanitizeDevice);
 }
 
 export async function getSettings() {
   if (isDemoDataMode()) return { ...demoSettings };
-  if (isSupabaseConfigured()) {
-    const admin = createAdminSupabaseClient();
-    if (admin) {
-      const { data } = await admin
-        .from("threshold_settings")
-        .select("*")
-        .eq("id", 1)
-        .single();
-      if (data) return data;
-    }
-  }
-  return getDemoStore().settings;
+  const { data, error } = await requireAdminSupabaseClient()
+    .from("threshold_settings").select("*").eq("id", 1).maybeSingle();
+  if (error) throw error;
+  return data;
 }
 
 export async function updateSettings(patch, actor) {
@@ -126,8 +122,8 @@ export async function listReadings({
   const safePage = Math.max(1, Number(page) || 1);
   const safeLimit = Math.min(500, Math.max(1, Number(limit) || 25));
 
-  if (isSupabaseConfigured()) {
-    const admin = createAdminSupabaseClient();
+  {
+    const admin = requireAdminSupabaseClient();
     let query = admin
       .from("sensor_readings")
       .select("*", { count: "exact" })
@@ -138,7 +134,9 @@ export async function listReadings({
     if (to) query = query.lte("recorded_at", to);
 
     const start = (safePage - 1) * safeLimit;
-    const { data, count, error } = await query.range(start, start + safeLimit - 1);
+    const { data, count, error } = await measureSupabaseRequest(
+      "sensor_readings", "select", query.range(start, start + safeLimit - 1)
+    );
     if (error) throw error;
     return {
       readings: (data || []).map((r) => ({ ...r, data_source: "LIVE_ESP32" })),
@@ -148,23 +146,6 @@ export async function listReadings({
     };
   }
 
-  let rows = [...getDemoStore().readings];
-  if (deviceId) rows = rows.filter((r) => r.device_id === deviceId);
-  if (from) rows = rows.filter((r) => Date.parse(r.recorded_at) >= Date.parse(from));
-  if (to) rows = rows.filter((r) => Date.parse(r.recorded_at) <= Date.parse(to));
-
-  rows.sort((a, b) => Date.parse(b.recorded_at) - Date.parse(a.recorded_at));
-  const total = rows.length;
-  const start = (safePage - 1) * safeLimit;
-  return {
-    readings: rows.slice(start, start + safeLimit).map((r) => ({
-      ...r,
-      data_source: "LIVE_ESP32",
-    })),
-    total,
-    page: safePage,
-    limit: safeLimit,
-  };
 }
 
 export async function listGovRecords({
@@ -193,11 +174,12 @@ export async function listGovRecords({
   const safePage = Math.max(1, Number(page) || 1);
   const safeLimit = Math.min(500, Math.max(1, Number(limit) || 25));
 
-  if (isSupabaseConfigured()) {
-    const admin = createAdminSupabaseClient();
+  {
+    const admin = requireAdminSupabaseClient();
     let query = admin
       .from("gov_water_records")
-      .select("*", { count: "exact" })
+      .select("id,source_agency,source_portal,resource_id,station_name,state,district,sample_date,turbidity_ntu,tds_ppm", { count: "exact" })
+      .in("source_portal", PUBLIC_GOVERNMENT_PORTALS)
       .order("sample_date", { ascending: false });
 
     if (agency) query = query.eq("source_agency", agency);
@@ -219,24 +201,6 @@ export async function listGovRecords({
     };
   }
 
-  let rows = [...getDemoStore().govRecords];
-  if (agency) rows = rows.filter((r) => r.source_agency === agency);
-  if (from) rows = rows.filter((r) => Date.parse(r.sample_date) >= Date.parse(from));
-  if (to) rows = rows.filter((r) => Date.parse(r.sample_date) <= Date.parse(to));
-
-  rows.sort((a, b) => Date.parse(b.sample_date) - Date.parse(a.sample_date));
-  const total = rows.length;
-  const start = (safePage - 1) * safeLimit;
-  return {
-    records: rows.slice(start, start + safeLimit).map((r) => ({
-      ...r,
-      recorded_at: r.sample_date,
-      data_source: "OFFICIAL_GOV_DATA",
-    })),
-    total,
-    page: safePage,
-    limit: safeLimit,
-  };
 }
 
 export async function upsertGovRecords(records, actor) {
@@ -272,21 +236,29 @@ export async function upsertGovRecords(records, actor) {
     }
 
     const batchSize = 500;
+    const relational = { locations: 0, samples: 0, parameters: 0 };
     for (let i = 0; i < uniqueRows.length; i += batchSize) {
       const batch = uniqueRows.slice(i, i + batchSize);
-      const { data, error } = await admin
-        .from("gov_water_records")
-        .upsert(batch, {
-          onConflict: "source_agency,station_name,sample_date",
-          ignoreDuplicates: true,
-        })
-        .select("id");
+      const { data, error } = await measureSupabaseRequest(
+        "gov_water_records",
+        "upsert",
+        admin.from("gov_water_records")
+          .upsert(batch, {
+            onConflict: "source_agency,station_name,sample_date",
+            ignoreDuplicates: true,
+          })
+          .select("id")
+      );
       if (error) throw error;
       const batchInserted = data ? data.length : 0;
       insertedCount += batchInserted;
       duplicateCount += batch.length - batchInserted;
+      const mirrored = await upsertRelationalGovBatch(admin, batch);
+      relational.locations += mirrored.locations;
+      relational.samples += mirrored.samples;
+      relational.parameters += mirrored.parameters;
     }
-    return { insertedCount, duplicateCount };
+    return { insertedCount, duplicateCount, relational };
   }
 
   const store = getDemoStore();
@@ -322,8 +294,8 @@ export async function listAlerts({ status, limit = 50 } = {}) {
     rows.sort((a, b) => Date.parse(b.recorded_at) - Date.parse(a.recorded_at));
     return rows.slice(0, limit);
   }
-  if (isSupabaseConfigured()) {
-    const admin = createAdminSupabaseClient();
+  {
+    const admin = requireAdminSupabaseClient();
     let query = admin
       .from("alerts")
       .select("*")
@@ -335,16 +307,25 @@ export async function listAlerts({ status, limit = 50 } = {}) {
     return data || [];
   }
 
-  let rows = [...getDemoStore().alerts];
-  if (status) rows = rows.filter((a) => a.status === status);
-  rows.sort((a, b) => Date.parse(b.recorded_at) - Date.parse(a.recorded_at));
-  return rows.slice(0, limit);
 }
 
-export async function updateAlertStatus(id, status, actor) {
+export async function listPublishedAlerts({ status, limit = 50 } = {}) {
+  if (isDemoDataMode()) return listAlerts({ status, limit });
+  let query = requireAdminSupabaseClient().from("alerts")
+    .select("id,alert_type,severity,status,recorded_at,publicly_approved")
+    .eq("publicly_approved", true).in("alert_type", PUBLIC_ALERT_TYPES)
+    .order("recorded_at", { ascending: false }).limit(limit);
+  if (status) query = query.eq("status", status);
+  const { data, error } = await query;
+  if (error) throw error;
+  return data.map(publicAlert).filter(Boolean);
+}
+
+export async function updateAlertStatus(id, status, actor, publiclyApproved) {
   const now = new Date().toISOString();
   const patch = {
     status,
+    ...(publiclyApproved !== undefined ? { publicly_approved: publiclyApproved } : {}),
     ...(status === "acknowledged" ? { acknowledged_by: actor, acknowledged_at: now } : {}),
     ...(status === "resolved" ? { resolved_at: now } : {}),
   };
@@ -381,8 +362,8 @@ export async function listReports({ status } = {}) {
     rows.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
     return rows;
   }
-  if (isSupabaseConfigured()) {
-    const admin = createAdminSupabaseClient();
+  {
+    const admin = requireAdminSupabaseClient();
     let query = admin
       .from("community_reports")
       .select("*")
@@ -393,10 +374,17 @@ export async function listReports({ status } = {}) {
     return data || [];
   }
 
-  let rows = [...getDemoStore().reports];
-  if (status) rows = rows.filter((r) => r.status === status);
-  rows.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
-  return rows;
+}
+
+export async function listPublishedReports({ status } = {}) {
+  if (isDemoDataMode()) return listReports({ status });
+  if (status && status !== "resolved") return [];
+  const { data, error } = await requireAdminSupabaseClient().from("community_reports")
+    .select("id,category,status,concern_date,publicly_approved")
+    .eq("publicly_approved", true).eq("status", "resolved").in("category", PUBLIC_REPORT_CATEGORIES)
+    .order("concern_date", { ascending: false }).limit(100);
+  if (error) throw error;
+  return data.map(publicReport).filter(Boolean);
 }
 
 export async function createReport(payload) {
@@ -423,25 +411,17 @@ export async function createReport(payload) {
     return demoRecord;
   }
 
-  if (isSupabaseConfigured()) {
-    const admin = createAdminSupabaseClient();
-    const { data, error } = await admin
-      .from("community_reports")
-      .insert(record)
-      .select()
-      .single();
-    if (error) throw error;
-    return data;
-  }
-
-  getDemoStore().reports.unshift(record);
-  saveDemoStore();
-  return record;
+  const { data, error } = await requireAdminSupabaseClient().from("community_reports")
+    .insert(record).select("id,status").single();
+  if (error) throw error;
+  return data;
 }
 
-export async function updateReportModeration(id, { status, review_notes }, actor) {
+export async function updateReportModeration(id, { status, review_notes, publicly_approved }, actor) {
   const patch = {
     status,
+    ...(status !== "resolved" ? { publicly_approved: false } :
+      publicly_approved !== undefined ? { publicly_approved } : {}),
     ...(review_notes !== undefined ? { review_notes } : {}),
     reviewed_by: actor,
     reviewed_at: new Date().toISOString(),
@@ -484,8 +464,8 @@ export async function listLabRecords() {
       (a, b) => Date.parse(b.tested_at) - Date.parse(a.tested_at)
     );
   }
-  if (isSupabaseConfigured()) {
-    const admin = createAdminSupabaseClient();
+  {
+    const admin = requireAdminSupabaseClient();
     const { data, error } = await admin
       .from("lab_records")
       .select("*")
@@ -494,9 +474,6 @@ export async function listLabRecords() {
     return data || [];
   }
 
-  return [...getDemoStore().labRecords].sort(
-    (a, b) => Date.parse(b.tested_at) - Date.parse(a.tested_at)
-  );
 }
 
 export async function createLabRecord(payload, actor) {

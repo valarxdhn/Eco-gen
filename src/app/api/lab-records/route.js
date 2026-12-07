@@ -4,23 +4,33 @@ import {
   ALLOWED_LAB_DOC_MIMES,
   MAX_LAB_DOC_BYTES,
   validateUploadFile,
+  validateUploadSignature,
 } from "@/lib/upload";
-import { getStaffSession, recordAuditLog } from "@/lib/auth";
+import { getAdminSession, getStaffSession, recordAuditLog } from "@/lib/auth";
 import {
   createLabRecord,
   listLabRecords,
   verifyLabRecord,
 } from "@/lib/dataService";
 import {
-  createAdminSupabaseClient,
-  isSupabaseConfigured,
+  requireAdminSupabaseClient,
+  isDemoDataMode,
   classifyDatabaseError,
 } from "@/lib/supabase";
 
-export async function GET() {
+export async function GET(request) {
   try {
+    if (!isDemoDataMode()) {
+      const { searchParams } = new URL(request.url);
+      if (searchParams.get("scope") !== "staff") {
+        return NextResponse.json({ records: [], access: "staff_only" });
+      }
+      if (!(await getStaffSession())) {
+        return NextResponse.json({ error: "Staff sign-in is required to view private laboratory records." }, { status: 401 });
+      }
+    }
     const records = await listLabRecords();
-    return NextResponse.json({ records });
+    return NextResponse.json({ records }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (err) {
     console.error("[/api/lab-records GET] error:", err);
     const classified = classifyDatabaseError(err);
@@ -60,6 +70,9 @@ export async function POST(request) {
       if (!check.ok) {
         return NextResponse.json({ error: check.error }, { status: 400 });
       }
+      if (!(await validateUploadSignature(file))) {
+        return NextResponse.json({ error: "Document content does not match its declared type." }, { status: 400 });
+      }
       uploadedDoc = { file, safeName: check.safeName };
     }
   } else {
@@ -84,8 +97,8 @@ export async function POST(request) {
   if (uploadedDoc) {
     const objectName = `lab/${Date.now()}-${uploadedDoc.safeName}`;
     document_mime = uploadedDoc.file.type;
-    if (isSupabaseConfigured()) {
-      const admin = createAdminSupabaseClient();
+    if (!isDemoDataMode()) {
+      const admin = requireAdminSupabaseClient();
       const buffer = Buffer.from(await uploadedDoc.file.arrayBuffer());
       const { error: uploadErr } = await admin.storage
         .from("lab-documents")
@@ -117,7 +130,7 @@ export async function POST(request) {
 }
 
 export async function PATCH(request) {
-  const session = await getStaffSession();
+  const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

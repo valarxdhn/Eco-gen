@@ -1,15 +1,24 @@
 import { NextResponse } from "next/server";
 import { ThresholdSettingsSchema } from "@/lib/schemas";
-import { getStaffSession, recordAuditLog } from "@/lib/auth";
+import { getAdminSession, recordAuditLog } from "@/lib/auth";
 import { getSettings, updateSettings } from "@/lib/dataService";
+import { classifyDatabaseError } from "@/lib/supabase";
 
 export async function GET() {
-  const settings = await getSettings();
-  return NextResponse.json({ settings });
+  try {
+    const settings = await getSettings();
+    const publicSettings = settings && Object.fromEntries(
+      Object.keys(ThresholdSettingsSchema.shape).map((key) => [key, settings[key]])
+    );
+    return NextResponse.json({ settings: publicSettings });
+  } catch (error) {
+    const classified = classifyDatabaseError(error);
+    return NextResponse.json({ error: classified.message }, { status: classified.status });
+  }
 }
 
 export async function PATCH(request) {
-  const session = await getStaffSession();
+  const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

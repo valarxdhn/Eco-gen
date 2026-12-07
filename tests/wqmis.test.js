@@ -6,10 +6,17 @@ import {
   parseWq4Row,
   parseWq5Row,
   parseWq6Row,
+  mergeWq4SampleRows,
 } from "../src/lib/wqmisNormalizer.js";
 import { parseWqmisUpload } from "../src/lib/wqmisFileParser.js";
 import { upsertWqmisRecords } from "../src/lib/wqmisService.js";
-import { enCriptedAES } from "../src/lib/wqmisCollector.js";
+import {
+  enCriptedAES,
+  parseWqmisParameterString,
+  parseWqmisLatLong,
+  parseWqmisDmyDate,
+  normalizeWq2SampleRow,
+} from "../src/lib/wqmisCollector.js";
 
 describe("WQMIS normalization & file parsing", () => {
   it("preserves NULL for missing parameters and never converts missing to zero", () => {
@@ -37,6 +44,41 @@ describe("WQMIS normalization & file parsing", () => {
     assert.equal(res.record.fluoride, 1.8);
     assert.equal(res.record.arsenic, null);
     assert.equal(res.record.contamination_status, "contaminated");
+  });
+
+  it("does not classify a row with a SAFE label but no measurements as safe", () => {
+    const result = normalizeWqmisRow(
+      { State: "Karnataka", District: "Mysuru", Village: "Hunsur", TDS: "280", Result: "Safe" },
+      { reportType: "WQ5" }
+    );
+    assert.equal(result.ok, true);
+    assert.equal(result.record.contamination_status, "unknown");
+  });
+
+  it("merges long-format WQ4 parameter rows by stable sample identity", () => {
+    const rows = [
+      { State: "Delhi", District: "North", Village: "Station A", "Sample ID": "S-42", "Sample Date": "2020-07-01", Parameter: "pH", "Observed Value": "7.1" },
+      { State: "Delhi", District: "North", Village: "Station A", "Sample ID": "S-42", "Sample Date": "2020-07-01", Parameter: "TDS", "Observed Value": "600" },
+    ].map((row) => normalizeWqmisRow(row, { reportType: "WQ4" }));
+    assert.ok(rows.every((row) => row.ok));
+    const merged = mergeWq4SampleRows(rows.map((row) => row.record));
+    assert.equal(merged.length, 1);
+    assert.equal(merged[0].ph, 7.1);
+    assert.equal(merged[0].tds, 600);
+    assert.equal(merged[0].turbidity, null);
+    assert.equal(merged[0].contamination_status, "unknown");
+    assert.equal(merged[0].raw_data.source_rows.length, 2);
+  });
+
+  it("requires a complete measured panel and official result before classifying safe", () => {
+    const result = normalizeWqmisRow({
+      State: "Karnataka", District: "Mysuru", Village: "Hunsur", Result: "Safe",
+      pH: "7.1", TDS: "280", Turbidity: "0.5", Fluoride: "0.4", Nitrate: "5",
+      Arsenic: "0.001", Iron: "0.1", Chloride: "40", "Residual Chlorine": "0.3",
+      "Bacteriological Result": "Not detected",
+    }, { reportType: "WQ5" });
+    assert.equal(result.ok, true);
+    assert.equal(result.record.contamination_status, "safe");
   });
 
   it("parses WQMIS ExportToExcel HTML-table .xls files", () => {
@@ -67,6 +109,10 @@ describe("WQMIS normalization & file parsing", () => {
     assert.equal(parsed.rows[0].District, "Hassan");
   });
 
+  it("rejects a truncated XLSX archive before workbook parsing", () => {
+    assert.throws(() => parseWqmisUpload(Buffer.from([0x50, 0x4b, 0x03, 0x04]), "broken.xlsx"), /archive is malformed/i);
+  });
+
   it("prevents duplicate WQMIS records on repeated upserts", async () => {
     const uniqueSample = `KA-UDP-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     const norm = normalizeWqmisRow(
@@ -81,7 +127,7 @@ describe("WQMIS normalization & file parsing", () => {
       { reportType: "WQ4" }
     );
     assert.equal(norm.ok, true);
-    assert.equal(norm.record.contamination_status, "safe");
+    assert.equal(norm.record.contamination_status, "unknown");
 
     const first = await upsertWqmisRecords([norm.record], []);
     assert.equal(first.importedCount, 1);
@@ -116,7 +162,7 @@ describe("WQMIS normalization & file parsing", () => {
     assert.equal(res.record.tds, 245);
     assert.equal(res.record.turbidity, 0.8);
     assert.equal(res.record.ph, 7.1);
-    assert.equal(res.record.contamination_status, "safe");
+    assert.equal(res.record.contamination_status, "unknown");
   });
 
   it("parses WQ4 long-format, WQ5 FTK, and WQ6 contaminant rows distinctly", () => {
@@ -154,10 +200,71 @@ describe("WQMIS normalization & file parsing", () => {
     assert.equal(wq6.ok, true);
     assert.equal(wq6.record.report_type, "WQ6");
     assert.equal(wq6.record.arsenic, null);
-    assert.equal(wq6.record.contamination_status, "contaminated");
+    assert.equal(wq6.record.contamination_status, "unknown");
 
     const encrypted = enCriptedAES("15");
     assert.equal(typeof encrypted, "string");
     assert.ok(encrypted.length > 8);
+  });
+
+  it("parses WQ2 ParameterName strings, Lat_Long, DD/MM/YYYY dates, and normalizes genuine sample rows", () => {
+    const params = parseWqmisParameterString(
+      " Colour (Hazen units) : 5.000, Turbidity (NTU) : 0.800, pH (NA) : 8.050, TDS (mg/l) : 530.000, Chloride (as Cl) (mg/l) : 94.610, Nitrate (as NO3) (mg/l) : 52.510"
+    );
+    assert.equal(params.length, 6);
+    assert.equal(params[2].name, "pH");
+    assert.equal(params[2].unit, "");
+    assert.equal(params[2].numericValue, 8.05);
+    assert.equal(params[4].name, "Chloride (as Cl)");
+    assert.equal(params[4].unit, "mg/l");
+    assert.equal(params[4].numericValue, 94.61);
+
+    assert.deepEqual(parseWqmisLatLong("15.659637/ 75.188776"), {
+      latitude: 15.659637,
+      longitude: 75.188776,
+    });
+    assert.deepEqual(parseWqmisLatLong("-/ -"), { latitude: null, longitude: null });
+    assert.equal(parseWqmisDmyDate("20/01/2026"), "2026-01-20");
+    assert.equal(parseWqmisDmyDate(""), null);
+
+    const norm = normalizeWq2SampleRow(
+      {
+        SampleId: "U707456S34444007",
+        HabitationName: "Daderakoppa",
+        sample_sourceName: "Public Standpost",
+        labname: "RDW&SD Water Quality Testing Lab Soundathi",
+        sample_collection_time: "20/01/2026",
+        s_report_approval_action_time: "21/01/2026",
+        Lat_Long: "15.659637/ 75.188776",
+        ParameterName: " Total Hardness (As CaCO3) (mg/l) : 761.000, Nitrate (as NO3) (mg/l) : 52.510",
+        remedial_action_date: "08/04/2026",
+        remedial_action_remarks: "MVS source switched",
+      },
+      {
+        DistrictName: "Belagavi",
+        BlockName: "Savadathi",
+        PanchayatName: "Hirekumbi",
+        VillageName: "Daderakoppa",
+        VillageId: 144319,
+      },
+      { state: "Karnataka", financialYear: "2025-2026", pType: "7" }
+    );
+    assert.equal(norm.ok, true);
+    assert.equal(norm.record.report_type, "WQ2");
+    assert.equal(norm.record.source_record_id, "wq2:U707456S34444007");
+    assert.equal(norm.record.sample_collection_date, "2026-01-20");
+    assert.equal(norm.record.testing_date, "2026-01-21");
+    assert.equal(norm.record.nitrate, 52.51);
+    assert.equal(norm.record.ph, null);
+    assert.equal(norm.record.contamination_status, "contaminated");
+    assert.equal(norm.record.latitude, 15.659637);
+    assert.equal(norm.record.longitude, 75.188776);
+
+    const emptyNorm = normalizeWq2SampleRow(
+      { SampleId: "U000", ParameterName: "" },
+      { DistrictName: "Belagavi" },
+      { state: "Karnataka", financialYear: "2025-2026", pType: "6" }
+    );
+    assert.equal(emptyNorm.ok, false);
   });
 });

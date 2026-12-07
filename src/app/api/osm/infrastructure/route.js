@@ -26,7 +26,12 @@ export async function GET(request) {
 
     return NextResponse.json({
       success: true,
-      infrastructure,
+      infrastructure: infrastructure.map(({ osm_tags, ...row }) => ({
+        ...row,
+        osm_tags: Object.fromEntries(
+          Object.entries(osm_tags || {}).filter(([key]) => ["man_made", "amenity", "water", "drinking_water", "operational_status"].includes(key))
+        ),
+      })),
       total: infrastructure.length,
       message:
         infrastructure.length === 0

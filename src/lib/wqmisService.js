@@ -121,6 +121,7 @@ export async function upsertWqmisRecords(normalizedRecords = [], failedRows = []
   let importedCount = 0;
   let duplicateCount = 0;
   const failedCount = failedRows.length;
+  const relational = { locations: 0, samples: 0, parameters: 0 };
 
   // Deduplicate within the same upload batch so Postgres ON CONFLICT never sees duplicates in one statement
   const seenKeys = new Set();
@@ -156,7 +157,39 @@ export async function upsertWqmisRecords(normalizedRecords = [], failedRows = []
 
         const normBatch = batch.map((r) => ({
           id: crypto.randomUUID(),
-          ...r,
+          source: r.source,
+          report_type: r.report_type,
+          source_record_id: r.source_record_id,
+          state: r.state || "",
+          district: r.district || "",
+          block: r.block || "",
+          gram_panchayat: r.gram_panchayat || "",
+          village: r.village || "",
+          village_code: r.village_code || "",
+          water_source_type: r.water_source_type || "",
+          sample_id: r.sample_id || "",
+          laboratory_name: r.laboratory_name || "",
+          testing_date: r.testing_date || null,
+          ph: r.ph ?? null,
+          tds: r.tds ?? null,
+          turbidity: r.turbidity ?? null,
+          fluoride: r.fluoride ?? null,
+          nitrate: r.nitrate ?? null,
+          arsenic: r.arsenic ?? null,
+          iron: r.iron ?? null,
+          chloride: r.chloride ?? null,
+          residual_chlorine: r.residual_chlorine ?? null,
+          bacteriological_result: r.bacteriological_result ?? null,
+          contamination_status: r.contamination_status || "unknown",
+          acceptable_limit:
+            r.acceptable_limit !== null && r.acceptable_limit !== undefined && r.acceptable_limit !== "" && Number.isFinite(Number(r.acceptable_limit))
+              ? Number(r.acceptable_limit)
+              : null,
+          permissible_limit:
+            r.permissible_limit !== null && r.permissible_limit !== undefined && r.permissible_limit !== "" && Number.isFinite(Number(r.permissible_limit))
+              ? Number(r.permissible_limit)
+              : null,
+          raw_data: r.raw_data || {},
           imported_at: nowIso,
           last_updated_at: nowIso,
         }));
@@ -196,14 +229,21 @@ export async function upsertWqmisRecords(normalizedRecords = [], failedRows = []
               ...core
             }) => core
           );
-          await admin.from("gov_water_records").upsert(coreGovRows, {
+          const { error: coreGovError } = await admin.from("gov_water_records").upsert(coreGovRows, {
             onConflict: "source_agency,station_name,sample_date",
             ignoreDuplicates: true,
           });
+          if (coreGovError) throw new Error(`Government mirror persistence failed: ${formatSupabaseError(coreGovError)}`);
+        } else if (govErr) {
+          throw new Error(`Government mirror persistence failed: ${formatSupabaseError(govErr)}`);
         }
 
-        // Populate relational locations -> water_quality_samples -> water_quality_parameters
-        await upsertRelationalWqmisBatch(admin, batch);
+        // Populate relational locations -> water_quality_samples -> water_quality_parameters.
+        // Fail the import visibly; a rerun repairs already persisted stages idempotently.
+        const mirrored = await upsertRelationalWqmisBatch(admin, batch);
+        relational.locations += mirrored.locations;
+        relational.samples += mirrored.samples;
+        relational.parameters += mirrored.parameters;
       }
     }
 
@@ -223,7 +263,7 @@ export async function upsertWqmisRecords(normalizedRecords = [], failedRows = []
       }
     }
 
-    return { importedCount, duplicateCount, failedCount };
+    return { importedCount, duplicateCount, failedCount, relational };
   }
 
   const store = getDemoStore();
@@ -280,7 +320,7 @@ export async function upsertWqmisRecords(normalizedRecords = [], failedRows = []
   }
 
   saveDemoStore();
-  return { importedCount, duplicateCount, failedCount };
+  return { importedCount, duplicateCount, failedCount, relational };
 }
 
 export async function recordWqmisSyncHistory(entry) {
@@ -421,6 +461,7 @@ export async function listWqmisRecords({
   to,
   page = 1,
   limit = 25,
+  publicOnly = false,
 } = {}) {
   const safePage = Math.max(1, Number(page) || 1);
   const safeLimit = Math.min(200, Math.max(1, Number(limit) || 25));
@@ -441,16 +482,19 @@ export async function listWqmisRecords({
     if (from) allRows = allRows.filter((r) => r.testing_date && r.testing_date >= from.slice(0, 10));
     if (to) allRows = allRows.filter((r) => r.testing_date && r.testing_date <= to.slice(0, 10));
   } else {
-    if (isSupabaseConfigured()) {
+    if (publicOnly || isSupabaseConfigured()) {
       const admin = requireAdminSupabaseClient();
       const pageSize = 1000;
       const maxRows = 20000;
       for (let offset = 0; offset < maxRows; offset += pageSize) {
         let query = admin
           .from("wqmis_normalized_records")
-          .select("*")
+          .select(publicOnly
+            ? "id,source,state,district,block,gram_panchayat,village,sample_id,sample_source,sample_collection_date,sample_tested_date,financial_year,test_status,contamination_status,testing_date,report_type,village_code,water_source_type,ph,tds,turbidity,fluoride,nitrate,arsenic,iron,chloride,residual_chlorine,bacteriological_result"
+            : "*")
           .order("testing_date", { ascending: false })
           .range(offset, offset + pageSize - 1);
+        if (publicOnly) query = query.eq("source", "JJM_WQMIS");
         if (state) query = query.ilike("state", `%${state}%`);
         if (district) query = query.ilike("district", `%${district}%`);
         if (block) query = query.ilike("block", `%${block}%`);
@@ -460,7 +504,7 @@ export async function listWqmisRecords({
         if (from) query = query.gte("testing_date", from);
         if (to) query = query.lte("testing_date", to);
         const { data, error } = await query;
-        if (error) throw new Error(formatSupabaseError(error));
+        if (error) throw error;
         const chunk = data || [];
         allRows.push(...chunk);
         if (chunk.length < pageSize) break;
@@ -571,8 +615,19 @@ export async function listWqmisRecords({
   }
 
   const start = (safePage - 1) * safeLimit;
+  const visibleRows = allRows.slice(start, start + safeLimit);
+  const records = publicOnly && !isDemoDataMode() ? visibleRows : visibleRows.map((r) => ({
+    ...r,
+    sample_collection_date: r.sample_collection_date || r.raw_data?.sample_collection_date || null,
+    financial_year: r.financial_year || r.raw_data?.financial_year || "",
+    latitude: r.latitude ?? r.raw_data?.latitude ?? null,
+    longitude: r.longitude ?? r.raw_data?.longitude ?? null,
+    remedial_action_date: r.remedial_action_date || r.raw_data?.remedial_action_date || null,
+    remedial_action_remarks: r.remedial_action_remarks || r.raw_data?.remedial_action_remarks || "",
+    additional_parameters: r.additional_parameters || r.raw_data?.additional_parameters || [],
+  }));
   return {
-    records: allRows.slice(start, start + safeLimit),
+    records,
     total: allRows.length,
     page: safePage,
     limit: safeLimit,

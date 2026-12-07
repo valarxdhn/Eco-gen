@@ -1,24 +1,33 @@
 import { NextResponse } from "next/server";
 import { DeviceCreateSchema, DeviceUpdateSchema } from "@/lib/schemas";
-import { getStaffSession, recordAuditLog } from "@/lib/auth";
+import { getAdminSession, getStaffSession, recordAuditLog } from "@/lib/auth";
+import { classifyDatabaseError, isDemoDataMode } from "@/lib/supabase";
 import {
   createDeviceRecord,
   listDevices,
   updateDeviceRecord,
 } from "@/lib/dataService";
 
-export async function GET() {
+export async function GET(request) {
   try {
+    if (!isDemoDataMode()) {
+      const { searchParams } = new URL(request.url);
+      if (searchParams.get("scope") !== "staff") return NextResponse.json({ devices: [], access: "staff_only" });
+      if (!(await getStaffSession())) {
+        return NextResponse.json({ error: "Staff sign-in is required to view device details." }, { status: 401 });
+      }
+    }
     const devices = await listDevices();
-    return NextResponse.json({ devices });
+    return NextResponse.json({ devices }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (err) {
     console.error("[/api/devices GET] error:", err);
-    return NextResponse.json({ error: "Failed to load devices" }, { status: 500 });
+    const classified = classifyDatabaseError(err);
+    return NextResponse.json({ error: classified.message }, { status: classified.status });
   }
 }
 
 export async function POST(request) {
-  const session = await getStaffSession();
+  const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -58,7 +67,7 @@ export async function POST(request) {
 }
 
 export async function PATCH(request) {
-  const session = await getStaffSession();
+  const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

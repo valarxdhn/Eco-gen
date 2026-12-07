@@ -11,7 +11,7 @@ import { formatLocalDateTime } from "@/lib/format";
 
 function computeSummary(rows, key) {
   if (!rows.length) return { min: "—", max: "—", avg: "—" };
-  const vals = rows.map((r) => Number(r[key])).filter(Number.isFinite);
+  const vals = rows.map((r) => r[key]).filter(Number.isFinite);
   if (!vals.length) return { min: "—", max: "—", avg: "—" };
   const min = Math.min(...vals);
   const max = Math.max(...vals);
@@ -22,7 +22,7 @@ function computeSummary(rows, key) {
 export function AnalyticsClient() {
   const { t } = useLanguage();
   const [showBis, setShowBis] = useState(true);
-  const [rangePreset, setRangePreset] = useState("weekly");
+  const [rangePreset, setRangePreset] = useState("all");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [sourceFilter, setSourceFilter] = useState("gov");
@@ -35,6 +35,7 @@ export function AnalyticsClient() {
     (forCsv = false) => {
       const params = new URLSearchParams();
       params.set("source", sourceFilter);
+      if (sourceFilter === "live") params.set("scope", "staff");
       if (!forCsv) {
         params.set("page", String(page));
         params.set("limit", "15");
@@ -60,8 +61,8 @@ export function AnalyticsClient() {
     setError(null);
     try {
       const res = await fetch(`/api/readings?${buildQueryString(false)}`);
-      if (!res.ok) throw new Error("Failed to load analytics readings.");
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || "Failed to load analytics readings.");
       setData(json);
     } catch (err) {
       setError(err.message || "Error loading analytics.");

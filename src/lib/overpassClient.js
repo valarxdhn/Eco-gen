@@ -190,6 +190,7 @@ export async function fetchOverpassInfrastructure({
   let lastErr;
   for (const endpoint of endpointList) {
     for (let attempt = 0; attempt <= 1; attempt++) {
+      const startedAt = startTimer();
       try {
         const res = await fetch(endpoint, {
           method: "POST",
@@ -199,6 +200,15 @@ export async function fetchOverpassInfrastructure({
           },
           body: `data=${encodeURIComponent(query)}`,
           signal: AbortSignal.timeout(95000),
+        });
+
+        logPerformance("government_request", {
+          route: "overpass",
+          status: res.ok ? "ok" : "http_error",
+          http_status: res.status,
+          duration_ms: elapsedMs(startedAt),
+          attempt: attempt + 1,
+          retry_count: attempt,
         });
 
         if (res.ok) {
@@ -221,13 +231,22 @@ export async function fetchOverpassInfrastructure({
         if (res.status !== 429 && res.status < 500) break;
       } catch (err) {
         lastErr = err;
+        logPerformance("government_request", {
+          route: "overpass",
+          status: "error",
+          timeout: err?.name === "TimeoutError" || err?.name === "AbortError",
+          duration_ms: elapsedMs(startedAt),
+          attempt: attempt + 1,
+          retry_count: attempt,
+        });
       }
 
       if (attempt < 1) {
-        await new Promise((r) => setTimeout(r, 1200));
+        await new Promise((r) => setTimeout(r, Math.min(5000, 600 * (2 ** attempt))));
       }
     }
   }
 
   throw lastErr || new Error("All configured Overpass API mirrors failed");
 }
+import { elapsedMs, logPerformance, startTimer } from "./performance.js";

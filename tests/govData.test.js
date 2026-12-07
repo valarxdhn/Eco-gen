@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeGovRow, parseGovCsvText } from "../src/lib/govData.js";
+import { fetchDataGovInRecords, normalizeGovRow, parseGovCsvText } from "../src/lib/govData.js";
 
 describe("official government data parsing & attribution", () => {
   it("parses CPCB / JJM CSV rows with quoted fields and maps columns", () => {
@@ -37,5 +37,24 @@ describe("official government data parsing & attribution", () => {
     assert.equal(row.station_name, "Ghatshila Station");
     assert.equal(row.resource_id, "res-123");
     assert.equal(row.sample_date, "2025-01-01T00:00:00.000Z");
+  });
+
+  it("requests the selected data.gov.in page and reports the next offset", async (t) => {
+    const originalFetch = globalThis.fetch;
+    t.after(() => { globalThis.fetch = originalFetch; });
+    let requestedUrl;
+    globalThis.fetch = async (url) => {
+      requestedUrl = new URL(url);
+      return Response.json({ records: [
+        { station_name: "Test station", state: "Jharkhand", date: "2026-11-20", tds: "250" },
+      ] });
+    };
+    const result = await fetchDataGovInRecords({
+      resourceId: "resource-test", apiKey: "test-key", limit: 1, offset: 20,
+    });
+    assert.equal(requestedUrl.searchParams.get("offset"), "20");
+    assert.equal(result.offset, 20);
+    assert.equal(result.nextOffset, 21);
+    assert.equal(result.records.length, 1);
   });
 });

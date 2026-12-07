@@ -5,48 +5,52 @@ import {
   isSupabaseConfigured,
   getSupabaseConfigurationStatus,
   getAppDataMode,
+  classifyDatabaseError,
 } from "@/lib/supabase";
+import { elapsedMs, logPerformance, measureSupabaseRequest, startTimer } from "@/lib/performance";
 
 export async function GET() {
+  const startedAt = startTimer();
   const supabaseConfigured = isSupabaseConfigured();
   const serviceRoleConfigured = isSupabaseAdminConfigured();
   const configuration = getSupabaseConfigurationStatus();
 
   let supabaseStatus = "missing_env";
-  let schemaError = null;
+  let errorCode = null;
 
   if (serviceRoleConfigured) {
     try {
       const admin = createAdminSupabaseClient();
-      const { error } = await admin
-        .from("wqmis_normalized_records")
-        .select("id")
-        .limit(1);
+      const { error } = await measureSupabaseRequest(
+        "wqmis_normalized_records", "health_probe",
+        admin.from("wqmis_normalized_records").select("id").limit(1)
+      );
       if (error) {
-        supabaseStatus = "schema_missing";
-        schemaError = error.message;
+        errorCode = classifyDatabaseError(error).errorCode;
+        supabaseStatus = errorCode;
       } else {
         supabaseStatus = "connected";
       }
     } catch (err) {
-      supabaseStatus = "schema_missing";
-      schemaError = err?.message || "Supabase query failed";
+      errorCode = classifyDatabaseError(err).errorCode;
+      supabaseStatus = errorCode;
     }
   } else if (supabaseConfigured) {
     supabaseStatus = "missing_env";
-    schemaError = "SUPABASE_SERVICE_ROLE_KEY is not configured.";
+    errorCode = "supabase_auth_error";
   }
 
+  logPerformance("api_route", { route: "/api/health", status: supabaseStatus, duration_ms: elapsedMs(startedAt) });
   return NextResponse.json({
     ok: supabaseConfigured ? supabaseStatus === "connected" : false,
     service: "ecogene-watch",
     supabaseStatus,
-    ...(schemaError ? { schemaError } : {}),
+    ...(errorCode ? { errorCode } : {}),
     database: serviceRoleConfigured
       ? "supabase-postgresql"
       : supabaseConfigured
         ? "supabase-missing-service-key"
-        : "local-json-fallback",
+        : "supabase-unavailable",
     supabaseConfigured,
     serviceRoleConfigured,
     configuration,

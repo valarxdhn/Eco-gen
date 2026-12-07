@@ -4,46 +4,21 @@ import {
   createAdminSupabaseClient,
   createServerSupabaseClient,
   isSupabaseConfigured,
-  isDemoModeEnabled,
   isDemoDataMode,
 } from "./supabase.js";
 import { getDemoStore } from "./demoStore.js";
+import { verifyDemoSessionToken } from "./sessionToken.js";
+
+export { createDemoSessionToken, verifyDemoSessionToken } from "./sessionToken.js";
 
 export const DEMO_ADMIN_COOKIE = "ecogene_admin_session";
 
-function getDemoSecret() {
-  return process.env.ECOGENE_ADMIN_SECRET || "ecogene-local-demo-admin";
-}
-
-export function createDemoSessionToken(email = "admin@ecogene.local", role = "admin") {
-  const payload = Buffer.from(JSON.stringify({ email, role, iat: Date.now() })).toString(
-    "base64url"
-  );
-  const sig = crypto
-    .createHmac("sha256", getDemoSecret())
-    .update(payload)
-    .digest("base64url");
-  return `${payload}.${sig}`;
-}
-
-export function verifyDemoSessionToken(token) {
-  if (typeof token !== "string" || !token.includes(".")) return null;
-  const [payload, sig] = token.split(".");
-  const expected = crypto
-    .createHmac("sha256", getDemoSecret())
-    .update(payload)
-    .digest("base64url");
-  if (sig.length !== expected.length) return null;
-  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
-  try {
-    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    if (parsed && (parsed.role === "admin" || parsed.role === "moderator")) {
-      return { email: parsed.email || "admin@ecogene.local", role: parsed.role };
-    }
-  } catch {
-    return null;
-  }
-  return null;
+export async function readStaffProfile(client, user) {
+  if (!user || user.is_anonymous) return null;
+  const { data, error } = await client.from("profiles").select("role, email").eq("id", user.id).maybeSingle();
+  if (error) throw error;
+  if (!data || !["admin", "moderator", "staff"].includes(data.role)) return null;
+  return { email: data.email || user.email, role: data.role };
 }
 
 /**
@@ -70,35 +45,17 @@ export async function getStaffSession() {
       const {
         data: { user },
       } = await supabase.auth.getUser();
-      if (user) {
-        const adminClient = createAdminSupabaseClient() || supabase;
-        const { data: profile } = await adminClient
-          .from("profiles")
-          .select("role, email")
-          .eq("id", user.id)
-          .single();
-        if (profile && (profile.role === "admin" || profile.role === "moderator")) {
-          return { email: profile.email || user.email, role: profile.role };
-        }
-      }
+      return await readStaffProfile(supabase, user);
     } catch {
       return null;
     }
-    return null;
   }
+  return null;
+}
 
-  if (!isDemoModeEnabled()) {
-    return null;
-  }
-
-  // Zero-DB demo mode: verify signed HttpOnly cookie
-  try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get(DEMO_ADMIN_COOKIE)?.value;
-    return verifyDemoSessionToken(token);
-  } catch {
-    return null;
-  }
+export async function getAdminSession() {
+  const session = await getStaffSession();
+  return session?.role === "admin" ? session : null;
 }
 
 export async function recordAuditLog({ actor, actor_role, action, target_type, target_id, details = {} }) {

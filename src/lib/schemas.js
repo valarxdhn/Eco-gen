@@ -30,6 +30,7 @@ export const GovSyncRequestSchema = z.object({
   resource_id: z.string().trim().min(3).max(120),
   source_agency: z.string().trim().min(2).max(120).default("data.gov.in"),
   limit: z.number().int().min(1).max(200).default(50),
+  offset: z.number().int().min(0).max(1000000).default(0),
   state_filter: z.string().trim().max(100).optional(),
   district_filter: z.string().trim().max(100).optional(),
 });
@@ -49,6 +50,7 @@ export const CommunityReportUpdateSchema = z.object({
   id: z.string().min(1),
   status: z.enum(REPORT_STATUSES),
   review_notes: z.string().trim().max(1000).optional(),
+  publicly_approved: z.boolean().optional(),
 });
 
 export const LabRecordCreateSchema = z.object({
@@ -103,4 +105,5 @@ export const ThresholdSettingsSchema = z.object({
 export const AlertUpdateSchema = z.object({
   id: z.string().min(1),
   status: z.enum(ALERT_STATUSES),
+  publicly_approved: z.boolean().optional(),
 });

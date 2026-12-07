@@ -177,7 +177,7 @@ export function WqmisClient() {
           className="rounded-lg border border-[#16B8B0] bg-white p-4 shadow-xs space-y-3 text-xs"
         >
           <div className="font-semibold text-[#101C2C]">
-            Upload AIKosh JJM / JJM WQMIS (WQ4/WQ5) / CPCB CSV or Excel File
+            Upload official JJM WQMIS WQ4 or CPCB CSV or Excel File
           </div>
           <div className="grid gap-3 sm:grid-cols-4 items-end">
             <div>
@@ -188,9 +188,6 @@ export function WqmisClient() {
                 className="w-full rounded border border-[#C6D5E0] px-2.5 py-1.5"
               >
                 <option value="WQ4">WQ4 (Lab / Water Quality)</option>
-                <option value="WQ5">WQ5 (FTK / Field Kit)</option>
-                <option value="WQ1">WQ1</option>
-                <option value="WQ2">WQ2</option>
               </select>
             </div>
             <div>
@@ -244,7 +241,7 @@ export function WqmisClient() {
         </div>
         <div className="rounded-lg border border-[#D5E0E8] bg-white p-4 shadow-xs">
           <div className="text-xs font-semibold uppercase text-[#3D566B]">
-            Lab Samples (WQ4)
+            Lab Samples (WQ2 / WQ4)
           </div>
           <div className="mt-2 text-2xl font-bold text-[#101C2C]">
             {summary.labSamples ?? summary.totalSamples}
@@ -415,48 +412,111 @@ export function WqmisClient() {
           <table className="w-full text-left text-xs">
             <thead className="bg-[#F5F7FA] text-[#3D566B] uppercase">
               <tr>
-                <th className="px-3 py-2">Report</th>
+                <th className="px-3 py-2">Report / FY</th>
                 <th className="px-3 py-2">Location (State / District / Village)</th>
-                <th className="px-3 py-2">Date</th>
-                <th className="px-3 py-2">pH</th>
-                <th className="px-3 py-2">TDS</th>
-                <th className="px-3 py-2">Turb</th>
-                <th className="px-3 py-2">F / NO3 / As / Fe</th>
-                <th className="px-3 py-2">Status</th>
+                <th className="px-3 py-2">Sample ID &amp; Laboratory</th>
+                <th className="px-3 py-2">Collection / Testing Date</th>
+                <th className="px-3 py-2">Tested Parameters (Values &amp; Units)</th>
+                <th className="px-3 py-2">Status &amp; Source</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#D5E0E8]">
               {data.records.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-6 text-center text-[#3D566B]">
+                  <td colSpan={6} className="px-4 py-6 text-center text-[#3D566B]">
                     No WQMIS records imported yet. Use Administration to synchronize or
                     bulk-import WQMIS Excel/CSV exports.
                   </td>
                 </tr>
               ) : (
-                data.records.map((r) => (
-                  <tr key={r.id}>
-                    <td className="px-3 py-2 font-mono">{r.report_type}</td>
-                    <td className="px-3 py-2">
-                      <strong>{r.village || r.district || r.state}</strong>
-                      <div className="text-[#3D566B]">
-                        {[r.block, r.district, r.state].filter(Boolean).join(", ")}
-                      </div>
-                    </td>
-                    <td className="px-3 py-2">{r.testing_date || "—"}</td>
-                    <td className="px-3 py-2">{r.ph ?? "—"}</td>
-                    <td className="px-3 py-2">{r.tds ?? "—"}</td>
-                    <td className="px-3 py-2">{r.turbidity ?? "—"}</td>
-                    <td className="px-3 py-2 font-mono">
-                      {[r.fluoride ?? "—", r.nitrate ?? "—", r.arsenic ?? "—", r.iron ?? "—"].join(
-                        " / "
-                      )}
-                    </td>
-                    <td className="px-3 py-2 uppercase font-semibold">
-                      {r.contamination_status === "unknown" ? "Not tested" : r.contamination_status}
-                    </td>
-                  </tr>
-                ))
+                data.records.map((r) => {
+                  const coreChips = [
+                    r.ph !== null && r.ph !== undefined ? `pH: ${r.ph}` : null,
+                    r.tds !== null && r.tds !== undefined ? `TDS: ${r.tds} mg/L` : null,
+                    r.turbidity !== null && r.turbidity !== undefined ? `Turbidity: ${r.turbidity} NTU` : null,
+                    r.fluoride !== null && r.fluoride !== undefined ? `F: ${r.fluoride} mg/L` : null,
+                    r.nitrate !== null && r.nitrate !== undefined ? `NO3: ${r.nitrate} mg/L` : null,
+                    r.arsenic !== null && r.arsenic !== undefined ? `As: ${r.arsenic} mg/L` : null,
+                    r.iron !== null && r.iron !== undefined ? `Fe: ${r.iron} mg/L` : null,
+                    r.chloride !== null && r.chloride !== undefined ? `Cl: ${r.chloride} mg/L` : null,
+                    r.residual_chlorine !== null && r.residual_chlorine !== undefined
+                      ? `FRC: ${r.residual_chlorine} mg/L`
+                      : null,
+                  ].filter(Boolean);
+                  const extraChips = Array.isArray(r.additional_parameters)
+                    ? r.additional_parameters
+                        .filter(
+                          (p) =>
+                            p?.name &&
+                            p?.rawValue &&
+                            !/^(ph|tds|turbidity|fluoride|nitrate|arsenic|iron|chloride|free residual chlorine)/i.test(
+                              p.name
+                            )
+                        )
+                        .slice(0, 4)
+                        .map((p) => `${p.name}: ${p.rawValue}${p.unit ? ` ${p.unit}` : ""}`)
+                    : [];
+                  const allChips = [...coreChips, ...extraChips];
+                  return (
+                    <tr key={r.id}>
+                      <td className="px-3 py-2 font-mono">
+                        <div>{r.report_type}</div>
+                        {r.financial_year && (
+                          <div className="text-[11px] text-[#3D566B]">FY {r.financial_year}</div>
+                        )}
+                      </td>
+                      <td className="px-3 py-2">
+                        <strong>{r.village || r.district || r.state}</strong>
+                        <div className="text-[#3D566B]">
+                          {[r.block, r.district, r.state].filter(Boolean).join(", ")}
+                        </div>
+                        {r.water_source_type && (
+                          <div className="text-[11px] text-[#3D566B]">{r.water_source_type}</div>
+                        )}
+                      </td>
+                      <td className="px-3 py-2">
+                        <div className="font-mono text-[#101C2C]">{r.sample_id || "—"}</div>
+                        <div className="text-[11px] text-[#3D566B]">
+                          {r.laboratory_name || "Lab not specified"}
+                        </div>
+                      </td>
+                      <td className="px-3 py-2">
+                        <div>
+                          <span className="text-[11px] text-[#3D566B]">Collected: </span>
+                          {r.sample_collection_date || "—"}
+                        </div>
+                        <div>
+                          <span className="text-[11px] text-[#3D566B]">Tested: </span>
+                          {r.testing_date || "—"}
+                        </div>
+                      </td>
+                      <td className="px-3 py-2">
+                        {allChips.length > 0 ? (
+                          <div className="flex flex-wrap gap-1">
+                            {allChips.map((chip) => (
+                              <span
+                                key={chip}
+                                className="rounded bg-[#F5F7FA] border border-[#D5E0E8] px-1.5 py-0.5 text-[11px]"
+                              >
+                                {chip}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                      <td className="px-3 py-2">
+                        <div className="uppercase font-semibold">
+                          {r.contamination_status === "unknown"
+                            ? "Unknown / Partial"
+                            : r.contamination_status}
+                        </div>
+                        <div className="text-[11px] text-[#3D566B]">{r.source || "JJM_WQMIS"}</div>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

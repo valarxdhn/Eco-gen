@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
 import { DataSourceBadge, SeverityBadge } from "@/components/StatusBadges";
 import { formatLocalDateTime } from "@/lib/format";
+import { PUBLIC_ALERT_TYPES } from "@/lib/publicDataPolicy";
 
 export function AlertsClient() {
   const [alerts, setAlerts] = useState([]);
   const [correlations, setCorrelations] = useState([]);
   const [filterStatus, setFilterStatus] = useState("all");
   const [isStaff, setIsStaff] = useState(false);
+  const [canManage, setCanManage] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -20,22 +22,22 @@ export function AlertsClient() {
     setLoading(true);
     setError(null);
     try {
-      const qs = filterStatus === "all" ? "" : `?status=${filterStatus}`;
-      const [aRes, sRes, cRes] = await Promise.all([
-        fetch(`/api/alerts${qs}`),
-        fetch("/api/auth/session"),
-        fetch("/api/correlations"),
-      ]);
-      if (!aRes.ok) throw new Error("Failed to load alerts.");
-      const aJson = await aRes.json();
+      const profile = await fetch("/api/auth/session").then((response) => response.ok ? response.json() : null).catch(() => null);
+      const staff = Boolean(profile?.authenticated);
+      setIsStaff(staff);
+      setCanManage(profile?.role === "admin");
+      const params = new URLSearchParams();
+      if (filterStatus !== "all") params.set("status", filterStatus);
+      if (staff) params.set("scope", "staff");
+      const aRes = await fetch(`/api/alerts?${params}`);
+      const aJson = await aRes.json().catch(() => ({}));
+      if (!aRes.ok) throw new Error(aJson.error || "Failed to load alerts.");
       setAlerts(aJson.alerts || []);
-      if (sRes.ok) {
-        const sJson = await sRes.json();
-        setIsStaff(Boolean(sJson.authenticated));
-      }
-      if (cRes.ok) {
-        const cJson = await cRes.json();
-        setCorrelations(cJson.correlations || []);
+      setCorrelations([]);
+      if (staff) {
+        const correlations = await fetch("/api/correlations")
+          .then((response) => response.ok ? response.json() : null).catch(() => null);
+        if (correlations) setCorrelations(correlations.correlations || []);
       }
     } catch (err) {
       setError(err.message || "Error loading alerts.");
@@ -51,12 +53,12 @@ export function AlertsClient() {
     return () => clearTimeout(id);
   }, [loadAlerts]);
 
-  async function handleStatusChange(id, status) {
+  async function handleStatusChange(id, status, publicly_approved) {
     setError(null);
     const res = await fetch("/api/alerts", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, status }),
+      body: JSON.stringify({ id, status, publicly_approved }),
     });
     if (!res.ok) {
       const json = await res.json().catch(() => ({}));
@@ -113,7 +115,7 @@ export function AlertsClient() {
 
         {!isStaff && (
           <p className="text-xs text-[#3D566B]">
-            Moderator/Admin sign-in required to acknowledge or resolve alerts.{" "}
+            Only approved alerts appear here. Staff can sign in to see internal alerts.{" "}
             <Link href="/admin" className="font-semibold text-[#0E7C76] underline">
               Admin Sign In
             </Link>
@@ -146,13 +148,13 @@ export function AlertsClient() {
                       ? "Sensor / Hardware Fault"
                       : alert.alert_type.replace("_", " ")}
                   </span>
-                  <span className="text-xs font-medium text-[#3D566B]">
+                  {alert.parameter && <span className="text-xs font-medium text-[#3D566B]">
                     Parameter: <strong className="text-[#101C2C]">{alert.parameter}</strong>
-                  </span>
-                  <span className="text-xs font-mono text-[#3D566B]">
+                  </span>}
+                  {alert.device_id && <span className="text-xs font-mono text-[#3D566B]">
                     Node: {alert.device_id}
-                  </span>
-                  <DataSourceBadge source="LIVE_ESP32" />
+                  </span>}
+                  {isStaff && <DataSourceBadge source="LIVE_ESP32" />}
                 </div>
 
                 <span className="text-xs text-[#3D566B]">
@@ -175,8 +177,14 @@ export function AlertsClient() {
                   )}
                 </div>
 
-                {isStaff && (
+                {canManage && (
                   <div className="flex gap-2">
+                    {PUBLIC_ALERT_TYPES.includes(alert.alert_type) && (
+                      <Button type="button" size="sm" variant="outline"
+                        onClick={() => handleStatusChange(alert.id, alert.status, !alert.publicly_approved)}>
+                        {alert.publicly_approved ? "Unpublish" : "Publish alert summary"}
+                      </Button>
+                    )}
                     {alert.status === "active" && (
                       <Button
                         type="button"
@@ -207,7 +215,7 @@ export function AlertsClient() {
       )}
 
       {/* Correlated Incidents Timeline */}
-      <section className="rounded-lg border border-[#D5E0E8] bg-white p-5 shadow-xs space-y-3">
+      {isStaff && <section className="rounded-lg border border-[#D5E0E8] bg-white p-5 shadow-xs space-y-3">
         <div>
           <h2 className="text-base font-bold text-[#101C2C]">
             Correlated Incidents (Sensors × Community × Lab)
@@ -237,7 +245,7 @@ export function AlertsClient() {
             ))}
           </ul>
         )}
-      </section>
+      </section>}
     </div>
   );
 }

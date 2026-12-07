@@ -10,11 +10,19 @@ import {
   MAX_REPORT_IMAGE_BYTES,
   sanitizeFilename,
   validateUploadFile,
+  validateUploadSignature,
 } from "../src/lib/upload.js";
 import { buildReadingsCsv } from "../src/lib/csv.js";
 import { classifyDatabaseError } from "../src/lib/supabase.js";
 
 describe("schemas, device status, uploads, and CSV export", () => {
+  it("checks upload signatures instead of trusting MIME labels", async () => {
+    const pdf = { type: "application/pdf", arrayBuffer: async () => Uint8Array.from([0x25, 0x50, 0x44, 0x46, 0x2d]).buffer };
+    const mislabeled = { type: "image/png", arrayBuffer: async () => Uint8Array.from([0x25, 0x50, 0x44, 0x46]).buffer };
+    assert.equal(await validateUploadSignature(pdf), true);
+    assert.equal(await validateUploadSignature(mislabeled), false);
+  });
+
   it("validates single and batched ingest payloads", () => {
     assert.equal(
       IngestPayloadSchema.safeParse({
