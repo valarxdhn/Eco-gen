@@ -481,7 +481,7 @@ export function DashboardClient() {
               <strong className="text-red-800">{wqmisSummary.contaminatedVillages}</strong>
             </div>
             <div className="rounded border border-[#D5E0E8] bg-[#F5F7FA] p-2.5">
-              <span className="text-[#3D566B]">Safe Villages:</span>{" "}
+              <span className="text-[#3D566B]">Villages with qualifying historical samples:</span>{" "}
               <strong className="text-[#0E7C76]">{wqmisSummary.safeVillages}</strong>
             </div>
             <div className="rounded border border-[#D5E0E8] bg-[#F5F7FA] p-2.5">
@@ -489,6 +489,11 @@ export function DashboardClient() {
               <strong className="text-[#101C2C]">{osmCount ?? "—"}</strong>
             </div>
           </div>
+        )}
+        {wqmisSummary.totalSamples > 0 && (
+          <p className="mt-2 text-xs text-[#52718A]">
+            Based on imported historical samples; this is not a current drinking-water safety assessment.
+          </p>
         )}
       </section>
 
