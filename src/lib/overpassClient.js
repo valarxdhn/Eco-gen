@@ -174,7 +174,7 @@ export async function fetchOverpassInfrastructure({
 
   const query = buildOverpassQuery({ bbox: check.bbox, categories, timeoutSec: 90 });
   const endpointList = Array.isArray(endpoints) && endpoints.length > 0 ? endpoints : DEFAULT_ENDPOINTS;
-  const cacheKey = `${endpointList[0]}:${query}`;
+  const cacheKey = JSON.stringify([endpointList, query, state, district]);
   const cached = queryCache.get(cacheKey);
   if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
     return { ...cached.data, fromCache: true };
@@ -187,11 +187,13 @@ export async function fetchOverpassInfrastructure({
   }
   lastRequestAt = Date.now();
 
+  const deadline = Date.now() + 28000;
   let lastErr;
   for (const endpoint of endpointList) {
     for (let attempt = 0; attempt <= 1; attempt++) {
       const startedAt = startTimer();
       try {
+        if (Date.now() >= deadline) throw new Error("Geographic source timed out.");
         const res = await fetch(endpoint, {
           method: "POST",
           headers: {
@@ -199,7 +201,7 @@ export async function fetchOverpassInfrastructure({
             "User-Agent": "EcoGeneWatch/1.0 (Community Water Telemetry; ODbL)",
           },
           body: `data=${encodeURIComponent(query)}`,
-          signal: AbortSignal.timeout(95000),
+          signal: AbortSignal.timeout(Math.max(1, Math.min(10000, deadline - Date.now()))),
         });
 
         logPerformance("government_request", {
@@ -223,6 +225,7 @@ export async function fetchOverpassInfrastructure({
             endpoint,
             fromCache: false,
           };
+          if (queryCache.size >= 100) queryCache.delete(queryCache.keys().next().value);
           queryCache.set(cacheKey, { ts: Date.now(), data: result });
           return result;
         }

@@ -43,6 +43,9 @@ export async function POST(request) {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  if (session.role !== "admin") {
+    return NextResponse.json({ error: "Administrator access required" }, { status: 403 });
+  }
 
   let body = {};
   try {
@@ -93,8 +96,8 @@ export async function POST(request) {
       report_type: reportType,
       state,
       district,
-      mode,
-      status: collected.status,
+      mode: "portal_" + mode,
+      status: collected.failed.length && collected.status === "success" ? "partial" : collected.status,
       records_fetched: collected.records.length,
       records_imported: persisted.importedCount,
       duplicates_skipped: persisted.duplicateCount,
@@ -118,7 +121,7 @@ export async function POST(request) {
     });
 
     return NextResponse.json({
-      ok: collected.status === "success",
+      ok: collected.status === "success" && collected.failed.length === 0,
       status: collected.status,
       failureReason: collected.failureReason,
       financialYear,
@@ -135,7 +138,7 @@ export async function POST(request) {
         report_type: reportType,
         state,
         district,
-        mode,
+        mode: "portal_" + mode,
         status: "failed",
         records_fetched: 0,
         records_imported: 0,

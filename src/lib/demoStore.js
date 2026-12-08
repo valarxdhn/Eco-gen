@@ -1,3 +1,4 @@
+import { getAppDataMode } from "./supabase.js";
 import fs from "node:fs";
 import path from "node:path";
 import { DEFAULT_THRESHOLDS } from "./anomaly.js";
@@ -40,12 +41,9 @@ function loadFromDisk() {
 }
 
 export function getDemoStore() {
-  const appDataMode =
-    String(process.env.NEXT_PUBLIC_APP_DATA_MODE || "").toLowerCase() ||
-    (process.env.NODE_ENV === "production" ? "live" : "demo");
-  if (appDataMode === "live") {
+  if (getAppDataMode() === "live") {
     throw new Error(
-      "Live mode requires configured Supabase/APIs. Demo data is isolated and cannot be used as a live fallback."
+      "Supabase is unavailable for this operation. Check service health and the server configuration."
     );
   }
   const demoAllowed =

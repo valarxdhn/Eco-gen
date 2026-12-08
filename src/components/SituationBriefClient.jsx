@@ -7,6 +7,7 @@ import { DisclaimerBanner } from "@/components/DisclaimerBanner";
 import { formatLocalDateTime } from "@/lib/format";
 
 export function SituationBriefClient() {
+  const [error, setError] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [summary, setSummary] = useState({
@@ -25,6 +26,7 @@ export function SituationBriefClient() {
     if (fromDate) params.set("from", new Date(`${fromDate}T00:00:00Z`).toISOString());
     if (toDate) params.set("to", new Date(`${toDate}T23:59:59Z`).toISOString());
 
+    try {
     const [rRes, aRes, repRes, lRes] = await Promise.all([
       fetch(`/api/readings?${params.toString()}`),
       fetch("/api/alerts?limit=100"),
@@ -32,6 +34,8 @@ export function SituationBriefClient() {
       fetch("/api/lab-records"),
     ]);
 
+    if (![rRes, aRes, repRes, lRes].every(res => res.ok)) throw new Error("One or more datasets could not be retrieved. The brief is unavailable.");
+    setError("");
     const rJson = rRes.ok ? await rRes.json() : { readings: [] };
     const aJson = aRes.ok ? await aRes.json() : { alerts: [] };
     const repJson = repRes.ok ? await repRes.json() : { reports: [] };
@@ -41,8 +45,8 @@ export function SituationBriefClient() {
     const liveRows = rows.filter((r) => r.data_source === "LIVE_ESP32");
     const govRows = rows.filter((r) => r.data_source === "OFFICIAL_GOV_DATA");
 
-    const turbVals = rows.map((r) => Number(r.turbidity_ntu)).filter(Number.isFinite);
-    const tdsVals = rows.map((r) => Number(r.tds_ppm)).filter(Number.isFinite);
+    const turbVals = rows.filter(r => r.turbidity_ntu != null).map((r) => Number(r.turbidity_ntu)).filter(Number.isFinite);
+    const tdsVals = rows.filter(r => r.tds_ppm != null).map((r) => Number(r.tds_ppm)).filter(Number.isFinite);
 
     setSummary({
       liveCount: liveRows.length,
@@ -58,6 +62,7 @@ export function SituationBriefClient() {
         : "—",
       generatedAt: new Date().toISOString(),
     });
+    } catch (e) { setError(e.message); }
   }, [fromDate, toDate]);
 
   useEffect(() => {
@@ -66,6 +71,8 @@ export function SituationBriefClient() {
     }, 0);
     return () => clearTimeout(id);
   }, [loadBrief]);
+
+  if (error) return <p role="alert">{error} <Button onClick={loadBrief}>Retry</Button></p>;
 
   return (
     <div className="space-y-6 bg-white p-6 rounded-lg border border-[#D5E0E8]">
@@ -121,12 +128,12 @@ export function SituationBriefClient() {
         <div className="rounded border border-[#D5E0E8] p-3">
           <div className="text-[#3D566B] font-semibold">Mean Turbidity</div>
           <div className="text-lg font-bold text-[#101C2C] mt-1">{summary.turbAvg} NTU</div>
-          <div className="text-[#3D566B]">BIS IS 10500: 1 / 5 NTU</div>
+          <div className="text-[#3D566B]">Reference limits: 1 / 5 NTU</div>
         </div>
         <div className="rounded border border-[#D5E0E8] p-3">
           <div className="text-[#3D566B] font-semibold">Mean TDS</div>
           <div className="text-lg font-bold text-[#101C2C] mt-1">{summary.tdsAvg} ppm</div>
-          <div className="text-[#3D566B]">BIS IS 10500: 500 / 2000 ppm</div>
+          <div className="text-[#3D566B]">Reference limits: 500 / 2000 ppm</div>
         </div>
         <div className="rounded border border-[#D5E0E8] p-3">
           <div className="text-[#3D566B] font-semibold">Alerts Logged</div>

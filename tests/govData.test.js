@@ -27,16 +27,17 @@ describe("official government data parsing & attribution", () => {
         sampling_location: "Ghatshila Station",
         state_name: "Jharkhand",
         district_name: "East Singhbhum",
-        year: "2025",
+        sampling_date: "2025-05-02",
         turbidity: "4.1",
         total_dissolved_solids: "290",
       },
       { sourceAgency: "data.gov.in", resourceId: "res-123" }
     );
+    assert.equal(normalizeGovRow({ station: "Test", year: "2025", tds: 5 }, { sourceAgency: "Test" }), null);
     assert.ok(row);
     assert.equal(row.station_name, "Ghatshila Station");
     assert.equal(row.resource_id, "res-123");
-    assert.equal(row.sample_date, "2025-01-01T00:00:00.000Z");
+    assert.equal(row.sample_date, "2025-05-02T00:00:00.000Z");
   });
 
   it("requests the selected data.gov.in page and reports the next offset", async (t) => {

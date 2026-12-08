@@ -24,10 +24,11 @@ export function AppShell({ children }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { lang, setLang, t } = useLanguage();
-  const appDataMode =
-    process.env.NEXT_PUBLIC_APP_DATA_MODE ||
-    (process.env.NODE_ENV === "development" ? "demo" : "live");
-  const isDemoMode = appDataMode === "demo";
+  const appDataMode = String(process.env.NEXT_PUBLIC_APP_DATA_MODE || "live")
+    .trim()
+    .toLowerCase();
+  const isDemoMode =
+    process.env.NODE_ENV !== "production" && appDataMode === "demo";
 
   useEffect(() => {
     if (typeof window !== "undefined" && "serviceWorker" in navigator) {
@@ -45,6 +46,7 @@ export function AppShell({ children }) {
     { href: "/lab-records", label: t.nav.labRecords, icon: FlaskConical },
     { href: "/wqmis", label: t.nav.wqmis, icon: BarChart3 },
     { href: "/devices", label: t.nav.devices, icon: Cpu },
+    { href: "/brief", label: "Situation brief", icon: Activity },
     { href: "/education", label: t.nav.education, icon: BookOpen },
     { href: "/admin", label: t.nav.admin, icon: ShieldCheck },
   ];

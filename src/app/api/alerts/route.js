@@ -30,6 +30,9 @@ export async function PATCH(request) {
   if (!session) {
     return NextResponse.json({ error: "Only administrators can update alerts." }, { status: 403 });
   }
+  if (session.role !== "admin") {
+    return NextResponse.json({ error: "Administrator access required" }, { status: 403 });
+  }
 
   let body;
   try {

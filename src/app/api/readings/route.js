@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { listGovRecords, listReadings } from "@/lib/dataService";
-import { classifyDatabaseError } from "@/lib/supabase";
+import { classifyDatabaseError, publicReadClient, isDemoDataMode } from "@/lib/supabase";
 import { buildReadingsCsv } from "@/lib/csv";
 import { getStaffSession } from "@/lib/auth";
 import { isDemoDataMode } from "@/lib/supabase";
@@ -47,6 +47,8 @@ export async function GET(request) {
     const page = Math.max(1, Number(searchParams.get("page")) || 1);
     const limit = format === "csv" ? 500 : Math.min(200, Number(searchParams.get("limit")) || 25);
 
+    if (!["all", "live", "gov"].includes(source) || !Number.isInteger(page) || !Number.isInteger(limit) || limit < 1) return NextResponse.json({ error: "Invalid source or pagination." }, { status: 400 });
+
     let combined = [];
     let total = 0;
 
@@ -59,6 +61,16 @@ export async function GET(request) {
       const govRes = await listGovRecords({ from, to, page, limit });
       combined = govRes.records;
       total = govRes.total;
+    } else if (!isDemoDataMode()) {
+      let query = publicReadClient().from("published_measurements").select("*", { count: "exact" })
+        .order("recorded_at", { ascending: false }).order("data_source").order("id");
+      if (from) query = query.gte("recorded_at", from);
+      if (to) query = query.lte("recorded_at", to);
+      if (deviceId) query = query.eq("device_id", deviceId);
+      const start = (page - 1) * limit;
+      const { data, count } = await query.range(start, start + limit - 1).throwOnError();
+      combined = data;
+      total = count;
     } else {
       const [liveRes, govRes] = await Promise.all([
         listReadings({ deviceId, from, to, page: 1, limit: 500 }),
@@ -88,7 +100,7 @@ export async function GET(request) {
       });
     }
 
-    const hardwareConnected = combined.some((r) => r.data_source === "LIVE_ESP32");
+    const hasDeviceReadings = combined.some((r) => r.data_source === "LIVE_ESP32");
 
     return NextResponse.json({
       success: true,
@@ -98,7 +110,7 @@ export async function GET(request) {
       page,
       limit,
       source,
-      hardwareConnected,
+      hasDeviceReadings,
       message:
         combined.length === 0
           ? "No telemetry readings available yet."

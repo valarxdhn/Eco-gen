@@ -47,7 +47,7 @@ export function WaterTrendChart({
   if (chartData.length === 0) {
     return (
       <div className="flex h-[220px] items-center justify-center rounded-md border border-dashed border-[#52718A]/40 bg-[#F5F7FA] text-sm text-[#3D566B]">
-        No telemetry readings available for the selected range.
+        No measurements available for the selected range.
       </div>
     );
   }
@@ -114,7 +114,7 @@ export function WaterTrendChart({
               stroke="#0E7C76"
               strokeDasharray="2 3"
               label={{
-                value: `BIS Accept ${bisAcceptable} ${unit}`,
+                value: `Lower reference ${bisAcceptable} ${unit}`,
                 fill: "#0E7C76",
                 fontSize: 10,
                 position: "insideBottomRight",
@@ -127,7 +127,7 @@ export function WaterTrendChart({
               stroke="#52718A"
               strokeDasharray="6 3"
               label={{
-                value: `BIS Perm ${bisPermissible} ${unit}`,
+                value: `Upper reference ${bisPermissible} ${unit}`,
                 fill: "#3D566B",
                 fontSize: 10,
                 position: "insideTopLeft",
@@ -137,7 +137,7 @@ export function WaterTrendChart({
           <Line
             type="monotone"
             dataKey="value"
-            stroke={strokeColor}
+            stroke={new Set(chartData.map(row => row.device_id)).size > 1 ? "none" : strokeColor}
             strokeWidth={2}
             dot={{ r: 2, fill: strokeColor }}
             activeDot={{ r: 4, fill: "#101C2C" }}

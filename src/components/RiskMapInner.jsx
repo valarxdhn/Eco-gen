@@ -130,7 +130,9 @@ export function RiskMapInner({ pins = [], selectedPin, onSelectPin }) {
         marker.on("click", () => {
           onSelectPin(pin);
         });
-        marker.bindTooltip(pin.title, { direction: "top" });
+        const title = document.createElement("span");
+        title.textContent = pin.title;
+        marker.bindTooltip(title, { direction: "top" });
         marker.addTo(layerRef.current);
         bounds.push([pin.lat, pin.lng]);
       }

@@ -204,7 +204,7 @@ export function MonitoringClient() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-lg font-bold text-[#101C2C]">
-              Official Water-Quality Parameters (BIS IS 10500:2012)
+              Water-quality parameters and reference limits
             </h2>
             <p className="text-xs text-[#3D566B]">
               {latestOfficial
@@ -238,7 +238,7 @@ export function MonitoringClient() {
                 </div>
                 {showBis && (
                   <div className="mt-1 text-[11px] text-[#3D566B]">
-                    BIS: {p.acceptable} / {p.permissible} {p.unit}
+                    Reference limits: {p.acceptable} / {p.permissible} {p.unit}
                   </div>
                 )}
               </div>

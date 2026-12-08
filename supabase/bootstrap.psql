@@ -1,0 +1,17 @@
+\set ON_ERROR_STOP on
+begin;
+set local search_path=public,extensions,pg_catalog;
+\ir bootstrap/20261207182149_schema.sql
+\ir init.sql
+\ir migrations/20261208125530_ecogene_published_read_models.sql
+\ir migrations/20261208130000_ecogene_published_measurements.sql
+\ir migrations/20261208130155_ecogene_atomic_wqmis_batch.sql
+\ir migrations/20261208130431_ecogene_paginated_wqmis_summary.sql
+\ir migrations/20261208130506_ecogene_official_groundwater_map.sql
+\ir migrations/20261208130627_ecogene_shared_request_limits.sql
+\ir migrations/20261208130708_ecogene_verified_government_import.sql
+\ir migrations/20261208131251_ecogene_public_sync_status.sql
+\ir migrations/20261208131356_ecogene_distinct_official_samples.sql
+\ir migrations/20261208131447_ecogene_previous_import_identity.sql
+\ir migrations/20261208131834_ecogene_limit_client_table_privileges.sql
+commit;

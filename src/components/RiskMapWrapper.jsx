@@ -31,17 +31,15 @@ const OSM_COLORS = {
   storage_tank: "#1E293B",
 };
 
-function deriveAreaCoords(label = "") {
-  let hash = 0;
-  for (let i = 0; i < label.length; i++) {
-    hash = (hash * 31 + label.charCodeAt(i)) % 10000;
-  }
-  const lat = 12.82 + ((hash % 100) / 100) * 0.35;
-  const lng = 74.85 + (((Math.floor(hash / 100)) % 100) / 100) * 0.45;
-  return [Number(lat.toFixed(4)), Number(lng.toFixed(4))];
+function coords(record) {
+  const { latitude, longitude } = record;
+  if (latitude == null || longitude == null || latitude === "" || longitude === "") return null;
+  const lat = Number(latitude), lng = Number(longitude);
+  return Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : null;
 }
 
 export function RiskMapWrapper() {
+  const [stations, setStations] = useState([]);
   const [devices, setDevices] = useState([]);
   const [govRecords, setGovRecords] = useState([]);
   const [reports, setReports] = useState([]);
@@ -61,17 +59,21 @@ export function RiskMapWrapper() {
     try {
       const osmQs = new URLSearchParams({ limit: "500" });
       if (districtFilter) osmQs.set("district", districtFilter);
-      if (categoryFilter !== "all" && !["esp32", "gov", "community"].includes(categoryFilter)) {
+      if (categoryFilter !== "all" && !["esp32", "gov", "community", "groundwater"].includes(categoryFilter)) {
         osmQs.set("type", categoryFilter);
       }
 
-      const [dRes, gRes, repRes, rRes, oRes] = await Promise.all([
+      const [dRes, gRes, repRes, rRes, oRes, ground] = (await Promise.allSettled([
         fetch("/api/devices"),
         fetch("/api/gov-data?limit=50"),
         fetch("/api/reports"),
         fetch("/api/readings?source=live&limit=50"),
         fetch(`/api/osm/infrastructure?${osmQs.toString()}`),
-      ]);
+        fetch("/api/groundwater?district=" + encodeURIComponent(districtFilter)),
+      ])).map(r => r.status === "fulfilled" ? r.value : Response.error());
+      if (ground.ok) setStations((await ground.json()).stations || []);
+      const failed = Object.entries({ devices: dRes, measurements: gRes, community: repRes, readings: rRes, infrastructure: oRes, groundwater: ground }).filter(([,r]) => !r.ok);
+      if (failed.length) setError("Map layers unavailable: " + failed.map(([name]) => name).join(", "));
       if (dRes.ok) setDevices((await dRes.json()).devices || []);
       if (gRes.ok) setGovRecords((await gRes.json()).records || []);
       if (repRes.ok) setReports((await repRes.json()).reports || []);
@@ -80,6 +82,7 @@ export function RiskMapWrapper() {
       if (oRes.ok) {
         const oJson = await oRes.json();
         setOsmInfra(oJson.infrastructure || []);
+        if (oJson.correlationUnavailable) setError("WQMIS geographic associations are unavailable.");
         setWqmisCorr(oJson.wqmisCorrelation || { matchedPairs: [], unmatchedWqmis: [] });
       } else {
         const errJson = await oRes.json().catch(() => ({}));
@@ -104,7 +107,9 @@ export function RiskMapWrapper() {
 
     if (categoryFilter === "all" || categoryFilter === "esp32") {
       for (const d of devices) {
-        const [lat, lng] = deriveAreaCoords(d.location || d.device_id);
+        const position = coords(d);
+        if (!position) continue;
+        const [lat, lng] = position;
         const latest = readings.find((r) => r.device_id === d.device_id);
         all.push({
           id: `dev-${d.device_id}`,
@@ -130,7 +135,9 @@ export function RiskMapWrapper() {
         const key = `${g.source_agency}:${g.station_name}`;
         if (seenStations.has(key)) continue;
         seenStations.add(key);
-        const [lat, lng] = deriveAreaCoords(g.station_name);
+        const position = coords(g);
+        if (!position) continue;
+        const [lat, lng] = position;
         all.push({
           id: `gov-${g.id}`,
           kind: `Government Reference (${g.source_agency})`,
@@ -152,7 +159,9 @@ export function RiskMapWrapper() {
         byArea.get(areaKey).push(r);
       }
       for (const [area, list] of byArea.entries()) {
-        const [lat, lng] = deriveAreaCoords(area);
+        const position = coords(list[0]);
+        if (!position) continue;
+        const [lat, lng] = position;
         const latest = list[0];
         all.push({
           id: `area-${area}`,
@@ -167,7 +176,17 @@ export function RiskMapWrapper() {
       }
     }
 
-    if (!["esp32", "gov", "community"].includes(categoryFilter)) {
+    if (["all", "groundwater"].includes(categoryFilter)) {
+      for (const station of stations) {
+        const position = coords(station);
+        if (!position) continue;
+        all.push({ id: "gw-" + station.location_id, kind: "CGWB groundwater level",
+          title: station.village || station.district || station.agency, lat: position[0], lng: position[1],
+          fillColor: "#166384", strokeColor: "#102d46",
+          summary: `Groundwater level: ${station.measured_value} ${station.unit} · ${formatLocalDateTime(station.observed_at)}` });
+      }
+    }
+    if (!["esp32", "gov", "community", "groundwater"].includes(categoryFilter)) {
       for (const osm of osmInfra) {
         const lat = Number(osm.latitude);
         const lng = Number(osm.longitude);
@@ -188,7 +207,7 @@ export function RiskMapWrapper() {
     }
 
     return all;
-  }, [categoryFilter, devices, districtFilter, govRecords, osmInfra, readings, reports]);
+  }, [categoryFilter, devices, districtFilter, govRecords, osmInfra, readings, reports, stations]);
 
   return (
     <div className="space-y-6">
@@ -215,6 +234,7 @@ export function RiskMapWrapper() {
       </div>
 
       <DisclaimerBanner compact />
+      <p className="text-sm">Only records with published coordinates appear on the map.</p>
 
       {loading && (
         <div role="status" className="rounded-lg border border-[#D5E0E8] bg-white px-4 py-2.5 text-xs text-[#3D566B]">
@@ -254,6 +274,7 @@ export function RiskMapWrapper() {
           className="rounded border border-[#C6D5E0] bg-white px-2.5 py-1.5"
         >
           <option value="all">All Layers ({pins.length} pins)</option>
+          <option value="groundwater">CGWB groundwater levels</option>
           <option value="esp32">ESP32 IoT Nodes</option>
           <option value="gov">Official Gov Stations</option>
           <option value="community">Community Concern Areas</option>

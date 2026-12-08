@@ -27,6 +27,7 @@ export const IngestPayloadSchema = z.object({
 });
 
 export const GovSyncRequestSchema = z.object({
+  offset: z.number().int().nonnegative().default(0),
   resource_id: z.string().trim().min(3).max(120),
   source_agency: z.string().trim().min(2).max(120).default("data.gov.in"),
   limit: z.number().int().min(1).max(200).default(50),
@@ -36,6 +37,7 @@ export const GovSyncRequestSchema = z.object({
 });
 
 export const CommunityReportCreateSchema = z.object({
+  submission_id: z.string().uuid().optional(),
   title: z.string().trim().min(4).max(120),
   description: z.string().trim().min(10).max(2000),
   area: z.string().trim().min(3).max(160),
@@ -47,6 +49,7 @@ export const CommunityReportCreateSchema = z.object({
 });
 
 export const CommunityReportUpdateSchema = z.object({
+  publicly_approved: z.boolean().optional(),
   id: z.string().min(1),
   status: z.enum(REPORT_STATUSES),
   review_notes: z.string().trim().max(1000).optional(),

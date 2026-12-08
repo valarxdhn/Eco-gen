@@ -8,6 +8,9 @@ export async function dispatchCriticalNotification({ title, body, metadata = {} 
   const recipient = process.env.ALERT_RECIPIENT_EMAIL;
 
   const jobs = [];
+  function checkDelivery(response) {
+    if (!response.ok) throw new Error("Delivery provider returned HTTP " + response.status);
+  }
 
   if (webhookUrl) {
     jobs.push(
@@ -22,7 +25,7 @@ export async function dispatchCriticalNotification({ title, body, metadata = {} 
           sent_at_utc: new Date().toISOString(),
         }),
         signal: AbortSignal.timeout(5000),
-      }).catch((err) => console.error("[notifications] webhook error:", err.message))
+      }).then(checkDelivery).catch((err) => console.error("[notifications] webhook error:", err.message))
     );
   }
 
@@ -41,7 +44,7 @@ export async function dispatchCriticalNotification({ title, body, metadata = {} 
           text: `${body}\n\nTimestamp (UTC): ${new Date().toISOString()}`,
         }),
         signal: AbortSignal.timeout(5000),
-      }).catch((err) => console.error("[notifications] resend error:", err.message))
+      }).then(checkDelivery).catch((err) => console.error("[notifications] resend error:", err.message))
     );
   }
 

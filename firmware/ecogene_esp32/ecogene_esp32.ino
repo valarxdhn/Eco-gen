@@ -105,7 +105,8 @@ void setup() {
 
 void loop() {
   if (bufferCount < MAX_BUFFER) {
-    buffer[bufferCount++] = { readTurbidityNtu(), readTdsPpm(), getIsoUtcNow() };
+    const String acquiredAt = getIsoUtcNow();
+    if (acquiredAt.length()) buffer[bufferCount++] = { readTurbidityNtu(), readTdsPpm(), acquiredAt };
   }
   flushBuffer();
   delay(SAMPLE_INTERVAL_MS);

@@ -1,0 +1,6 @@
+station_name,state,sample_date,TDS (mg/l),turbidity (NTU),pH,source_document,report_number,source_page
+Main Gate Bawana (SLF),Delhi,2020-07-01,630,NIL,7.4,https://www.dpcc.delhigovt.nic.in/uploads/common/1c5e967ee6fa16da0252cbbe9d36f9a2.pdf,DPCC/WLF/20-21/13-12/2328,36
+Store Waste to Energy,Delhi,2020-07-01,1397,NIL,7.8,https://www.dpcc.delhigovt.nic.in/uploads/common/1c5e967ee6fa16da0252cbbe9d36f9a2.pdf,DPCC/WLF/20-21/13-12/2328,36
+Sonot Village Bawana,Delhi,2020-07-01,443,NIL,7.9,https://www.dpcc.delhigovt.nic.in/uploads/common/1c5e967ee6fa16da0252cbbe9d36f9a2.pdf,DPCC/WLF/20-21/13-12/2328,36
+Bawana Village,Delhi,2020-07-01,1385,NIL,7.1,https://www.dpcc.delhigovt.nic.in/uploads/common/1c5e967ee6fa16da0252cbbe9d36f9a2.pdf,DPCC/WLF/20-21/13-12/2328,36
+Sector 5 Bawana,Delhi,2020-07-01,1650,NIL,7.2,https://www.dpcc.delhigovt.nic.in/uploads/common/1c5e967ee6fa16da0252cbbe9d36f9a2.pdf,DPCC/WLF/20-21/13-12/2328,36

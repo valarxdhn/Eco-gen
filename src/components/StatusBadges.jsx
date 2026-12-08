@@ -7,8 +7,8 @@ export function DataSourceBadge({ source = "AWAITING_HARDWARE", agency }) {
   const { t } = useLanguage();
   const appDataMode =
     process.env.NEXT_PUBLIC_APP_DATA_MODE ||
-    (process.env.NODE_ENV === "development" ? "demo" : "live");
-  if (appDataMode === "demo") {
+    "live";
+  if (appDataMode === "demo" && process.env.NODE_ENV !== "production") {
     return (
       <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-600 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-950">
         DEMO DATA — SIMULATED {source === "LIVE_ESP32" ? "SENSOR READING" : "RESULT"}
@@ -105,8 +105,8 @@ export function ReportStatusBadge({ status }) {
 export function LabVerifiedBadge({ verified }) {
   const appDataMode =
     process.env.NEXT_PUBLIC_APP_DATA_MODE ||
-    (process.env.NODE_ENV === "development" ? "demo" : "live");
-  if (appDataMode === "demo") {
+    "live";
+  if (appDataMode === "demo" && process.env.NODE_ENV !== "production") {
     return (
       <span className="inline-flex items-center rounded-md border border-amber-600 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900">
         SIMULATED — NOT OFFICIALLY VERIFIED

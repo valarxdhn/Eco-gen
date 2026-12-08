@@ -13,13 +13,40 @@ import {
 import { getAppDataMode } from "../src/lib/supabase.js";
 
 describe("centralized demo data", () => {
-  it("defaults to demo mode outside explicit production live mode", () => {
-    const previous = process.env.NEXT_PUBLIC_APP_DATA_MODE;
+  it("defaults to live mode when no mode is configured", () => {
+    const previousMode = process.env.NEXT_PUBLIC_APP_DATA_MODE;
+    const previousNodeEnv = process.env.NODE_ENV;
     delete process.env.NEXT_PUBLIC_APP_DATA_MODE;
-    process.env.NODE_ENV = "test";
+    process.env.NODE_ENV = "development";
+    assert.equal(getAppDataMode(), "live");
+    if (previousMode === undefined) delete process.env.NEXT_PUBLIC_APP_DATA_MODE;
+    else process.env.NEXT_PUBLIC_APP_DATA_MODE = previousMode;
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
+  });
+
+  it("forces live mode in production even when demo is configured", () => {
+    const previousMode = process.env.NEXT_PUBLIC_APP_DATA_MODE;
+    const previousNodeEnv = process.env.NODE_ENV;
+    process.env.NEXT_PUBLIC_APP_DATA_MODE = "demo";
+    process.env.NODE_ENV = "production";
+    assert.equal(getAppDataMode(), "live");
+    if (previousMode === undefined) delete process.env.NEXT_PUBLIC_APP_DATA_MODE;
+    else process.env.NEXT_PUBLIC_APP_DATA_MODE = previousMode;
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
+  });
+
+  it("keeps demo mode available only as an explicit non-production setting", () => {
+    const previousMode = process.env.NEXT_PUBLIC_APP_DATA_MODE;
+    const previousNodeEnv = process.env.NODE_ENV;
+    process.env.NEXT_PUBLIC_APP_DATA_MODE = "demo";
+    process.env.NODE_ENV = "development";
     assert.equal(getAppDataMode(), "demo");
-    if (previous === undefined) delete process.env.NEXT_PUBLIC_APP_DATA_MODE;
-    else process.env.NEXT_PUBLIC_APP_DATA_MODE = previous;
+    if (previousMode === undefined) delete process.env.NEXT_PUBLIC_APP_DATA_MODE;
+    else process.env.NEXT_PUBLIC_APP_DATA_MODE = previousMode;
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
   });
 
   it("marks every demo collection as simulated", () => {

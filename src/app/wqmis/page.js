@@ -1,5 +1,6 @@
 import { WqmisClient } from "@/components/WqmisClient";
+import { WqmisDistrictSnapshot } from "@/components/WqmisDistrictSnapshot";
 
 export default function WqmisPage() {
-  return <WqmisClient />;
+  return <WqmisClient districtReport={<WqmisDistrictSnapshot />} />;
 }

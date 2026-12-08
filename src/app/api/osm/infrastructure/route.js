@@ -18,10 +18,11 @@ export async function GET(request) {
     });
 
     let wqmisCorrelation = { matchedPairs: [], unmatchedWqmis: [], osmCount: infrastructure.length };
+    let correlationUnavailable = false;
     try {
       wqmisCorrelation = await matchOsmWithWqmis({ state, district });
     } catch {
-      // Keep OSM infrastructure functional even if WQMIS correlation table is unavailable
+      correlationUnavailable = true;
     }
 
     return NextResponse.json({
@@ -38,6 +39,7 @@ export async function GET(request) {
           ? "No OSM water infrastructure records stored yet."
           : undefined,
       wqmisCorrelation,
+      correlationUnavailable,
     });
   } catch (err) {
     console.error("[/api/osm/infrastructure] error:", err);

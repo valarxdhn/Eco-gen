@@ -66,6 +66,8 @@ const mergedWq4Rows = (bacteriologicalResults = []) => {
   }));
 };
 
+process.env.NEXT_PUBLIC_APP_DATA_MODE = "demo";
+
 describe("WQMIS normalization & file parsing", () => {
   it("preserves NULL for missing parameters and never converts missing to zero", () => {
     const res = normalizeWqmisRow(
@@ -91,7 +93,7 @@ describe("WQMIS normalization & file parsing", () => {
     assert.equal(res.record.turbidity, null);
     assert.equal(res.record.fluoride, 1.8);
     assert.equal(res.record.arsenic, null);
-    assert.equal(res.record.contamination_status, "contaminated");
+    assert.equal(res.record.contamination_status, "unknown");
   });
 
   it("does not classify a row with a SAFE label but no measurements as safe", () => {
@@ -210,6 +212,14 @@ describe("WQMIS normalization & file parsing", () => {
     assert.equal(parsed.suggestedMapping.turbidity, "Turbidity");
   });
 
+  it("preserves uncertainty, negation, units and valid calendar dates", () => {
+    const sample = { State: "Karnataka", pH: 7, "Bacteriological result": "not detected" };
+    assert.equal(parseWq4Row(sample).record.contamination_status, "unknown");
+    assert.equal(parseWq4Row({ ...sample, "Sample Date": "31/02/2025" }).ok, false);
+    assert.equal(parseWq4Row({ ...sample, Parameter: "Arsenic", Value: 5, Unit: "µg/L" }).record.arsenic, 0.005);
+    assert.equal(parseWq4Row({ ...sample, Parameter: "TDS", Value: 5, Unit: "NTU" }).ok, false);
+  });
+
   it("parses binary .xlsx workbooks", () => {
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.json_to_sheet([
@@ -292,7 +302,7 @@ describe("WQMIS normalization & file parsing", () => {
     assert.equal(wq4.ok, true);
     assert.equal(wq4.record.report_type, "WQ4");
     assert.equal(wq4.record.fluoride, 1.9);
-    assert.equal(wq4.record.contamination_status, "contaminated");
+    assert.equal(wq4.record.contamination_status, "unknown");
 
     const wq5 = parseWq5Row({
       State: "Karnataka",

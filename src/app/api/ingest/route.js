@@ -15,7 +15,8 @@ function extractDeviceKey(request) {
 
 export async function POST(request) {
   const ip = getClientIp(request);
-  const rl = checkRateLimit(`ingest:${ip}`, 60, 60_000);
+  const rl = await checkRateLimit(`ingest:${ip}`, 60, 60_000).catch(() => null);
+  if (!rl) return NextResponse.json({ error: "Submission service unavailable." }, { status: 503 });
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Rate limit exceeded. Retry later." },
@@ -36,6 +37,10 @@ export async function POST(request) {
       { error: "Validation failed", details: parsed.error.flatten() },
       { status: 400 }
     );
+  }
+
+  if (parsed.data.readings?.length > 1 && parsed.data.readings.some(row => !row.recorded_at)) {
+    return NextResponse.json({ error: "Each batched measurement requires its acquisition timestamp." }, { status: 400 });
   }
 
   const apiKey = extractDeviceKey(request);

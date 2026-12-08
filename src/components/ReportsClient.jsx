@@ -21,7 +21,13 @@ function readOfflineQueue() {
   try {
     const raw = localStorage.getItem(OFFLINE_QUEUE_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    if (parsed.some(item => !item.submission_id)) {
+      const migrated = parsed.map(item => ({ ...item, submission_id: item.submission_id || crypto.randomUUID() }));
+      writeOfflineQueue(migrated);
+      return migrated;
+    }
+    return parsed;
   } catch {
     return [];
   }
@@ -122,6 +128,7 @@ export function ReportsClient() {
     setSuccessMsg(null);
 
     const jsonPayload = {
+      submission_id: crypto.randomUUID(),
       title,
       area,
       concern_date: concernDate,
@@ -146,6 +153,7 @@ export function ReportsClient() {
 
     try {
       const formData = new FormData();
+      formData.append("submission_id", jsonPayload.submission_id);
       formData.append("title", title);
       formData.append("area", area);
       formData.append("concern_date", concernDate);

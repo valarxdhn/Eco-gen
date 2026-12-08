@@ -8,6 +8,8 @@ import {
 } from "../src/lib/overpassClient.js";
 import { upsertOsmInfrastructure } from "../src/lib/osmService.js";
 
+process.env.NEXT_PUBLIC_APP_DATA_MODE = "demo";
+
 describe("OpenStreetMap Overpass client & geographic processing", () => {
   it("validates bounding boxes and rejects planet-scale queries", () => {
     assert.equal(validateBbox([12.8, 74.8, 13.1, 75.2]).ok, true);

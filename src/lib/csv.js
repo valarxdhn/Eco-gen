@@ -1,5 +1,6 @@
 function escapeCsvCell(value) {
-  const str = value === null || value === undefined ? "" : String(value);
+  const raw = value == null ? "" : String(value);
+  const str = typeof value === "string" && /^[\s]*[=+@-]/.test(raw) ? "'" + raw : raw;
   if (/[",\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
@@ -49,4 +50,27 @@ export function buildReadingsCsv(rows = []) {
     headers.join(","),
     ...csvRows.map((row) => row.map(escapeCsvCell).join(",")),
   ].join("\n");
+}
+
+export function parseCsvTable(text) {
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+  const input = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (ch === '"') {
+      if (quoted && input[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = !quoted;
+    } else if (!quoted && ch === ",") { row.push(cell.trim()); cell = ""; }
+    else if (!quoted && (ch === "\n" || ch === "\r")) {
+      if (ch === "\r" && input[i + 1] === "\n") i++;
+      row.push(cell.trim());
+      if (row.some(Boolean) && !row[0].startsWith("#")) rows.push(row);
+      row = []; cell = "";
+    } else cell += ch;
+  }
+  if (quoted) throw new Error("CSV contains an unterminated quoted field.");
+  row.push(cell.trim());
+  if (row.some(Boolean) && !row[0].startsWith("#")) rows.push(row);
+  return rows;
 }

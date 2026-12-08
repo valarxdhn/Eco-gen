@@ -16,6 +16,9 @@ export async function POST(request) {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  if (session.role !== "admin") {
+    return NextResponse.json({ error: "Administrator access required" }, { status: 403 });
+  }
 
   if (isDemoDataMode()) {
     return NextResponse.json({
