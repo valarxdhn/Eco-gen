@@ -18,6 +18,54 @@ import {
   normalizeWq2SampleRow,
 } from "../src/lib/wqmisCollector.js";
 
+const completeWq4Sample = (bacteriologicalResult, status = "Pass") => ({
+  State: "Karnataka",
+  District: "Mysuru",
+  Village: "Hunsur",
+  "Sample ID": "WQ4-REGRESSION-01",
+  "Sample Date": "2026-01-15",
+  Result: status,
+  pH: "7.2",
+  TDS: "300",
+  Turbidity: "0.5",
+  Fluoride: "0.5",
+  Nitrate: "10",
+  Arsenic: "0.001",
+  Iron: "0.1",
+  Chloride: "40",
+  "Residual Chlorine": "0.3",
+  ...(bacteriologicalResult === undefined
+    ? {}
+    : { "Bacteriological Result": bacteriologicalResult }),
+});
+
+const mergedWq4Rows = (bacteriologicalResults = []) => {
+  const measurements = [
+    ["pH", "7.2"],
+    ["TDS", "300"],
+    ["Turbidity", "0.5"],
+    ["Fluoride", "0.5"],
+    ["Nitrate", "10"],
+    ["Arsenic", "0.001"],
+    ["Iron", "0.1"],
+    ["Chloride", "40"],
+    ["Residual Chlorine", "0.3"],
+  ];
+  return measurements.map(([parameter, value], index) => ({
+    State: "Karnataka",
+    District: "Mysuru",
+    Village: "Hunsur",
+    "Sample ID": "WQ4-MERGED-REGRESSION-01",
+    "Sample Date": "2026-01-15",
+    Parameter: parameter,
+    "Observed Value": value,
+    Result: "Pass",
+    ...(bacteriologicalResults[index] === undefined
+      ? {}
+      : { "Bacteriological Result": bacteriologicalResults[index] }),
+  }));
+};
+
 describe("WQMIS normalization & file parsing", () => {
   it("preserves NULL for missing parameters and never converts missing to zero", () => {
     const res = normalizeWqmisRow(
@@ -79,6 +127,73 @@ describe("WQMIS normalization & file parsing", () => {
     }, { reportType: "WQ5" });
     assert.equal(result.ok, true);
     assert.equal(result.record.contamination_status, "safe");
+  });
+
+  it("classifies WQ4 bacterial evidence conservatively for a complete single-row panel", () => {
+    const cases = [
+      ["pending", "Pending", "unknown"],
+      ["missing", undefined, "unknown"],
+      ["unrecognized", "Not yet confirmed by the lab", "unknown"],
+      ["conflicting", "Negative; pending confirmation", "unknown"],
+      ["confirmed detected", "E. coli detected", "contaminated"],
+      ["known-good negative", "Not detected", "safe"],
+    ];
+
+    for (const [label, resultText, expected] of cases) {
+      const result = normalizeWqmisRow(completeWq4Sample(resultText), { reportType: "WQ4" });
+      assert.equal(result.ok, true, `${label} sample should normalize`);
+      assert.equal(result.record.contamination_status, expected, label);
+      assert.equal(result.record.raw_data.Result, "Pass", `${label} source status is preserved`);
+    }
+  });
+
+  it("applies the same WQ4 bacterial rule after merging parameter rows", () => {
+    const cases = [
+      ["pending", ["Pending"], "unknown"],
+      ["missing", [], "unknown"],
+      ["unrecognized", ["Not yet confirmed by the lab"], "unknown"],
+      ["mixed recognized and unrecognized", ["Negative", "Review code X"], "unknown"],
+      ["conflicting", ["Not detected", "Pending confirmation"], "unknown"],
+      ["confirmed detected", ["Not detected", "E. coli detected"], "contaminated"],
+      ["known-good negative", ["Not detected"], "safe"],
+    ];
+
+    for (const [label, bacterialResults, expected] of cases) {
+      const normalized = mergedWq4Rows(bacterialResults).map((row) =>
+        normalizeWqmisRow(row, { reportType: "WQ4" })
+      );
+      assert.ok(normalized.every((result) => result.ok), `${label} rows should normalize`);
+      const [merged] = mergeWq4SampleRows(normalized.map((result) => result.record));
+      assert.equal(merged.contamination_status, expected, label);
+      assert.equal(merged.raw_data.source_rows[0].Result, "Pass", `${label} source status is preserved`);
+      assert.equal(merged.tds, 300, `${label} numeric zero/missing handling does not alter values`);
+    }
+  });
+
+  it("retains adverse measurements from any WQ4 row with the same sample ID", () => {
+    const row = completeWq4Sample("Not detected");
+    const normal = parseWq4Row(row).record;
+    const adverse = parseWq4Row({ ...row, "Residual Chlorine": "2" }).record;
+    assert.equal(adverse.contamination_status, "contaminated");
+    for (const rows of [[normal, adverse], [adverse, normal]]) {
+      assert.equal(mergeWq4SampleRows(rows)[0].contamination_status, "contaminated");
+    }
+  });
+
+  it("keeps a measured zero distinct from a missing WQ4 value", () => {
+    const zero = normalizeWqmisRow(
+      { ...completeWq4Sample("Not detected"), TDS: "0" },
+      { reportType: "WQ4" }
+    );
+    const missing = normalizeWqmisRow(
+      { ...completeWq4Sample("Not detected"), TDS: "-" },
+      { reportType: "WQ4" }
+    );
+
+    assert.equal(zero.record.tds, 0);
+    assert.equal(zero.record.contamination_status, "safe");
+    assert.equal(missing.record.tds, null);
+    assert.equal(missing.record.contamination_status, "unknown");
   });
 
   it("parses WQMIS ExportToExcel HTML-table .xls files", () => {

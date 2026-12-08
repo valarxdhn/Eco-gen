@@ -265,13 +265,16 @@ export function WqmisClient() {
         </div>
         <div className="rounded-lg border border-[#D5E0E8] bg-white p-4 shadow-xs">
           <div className="text-xs font-semibold uppercase text-[#3D566B]">
-            Safe Villages (Lab)
+            Villages with qualifying historical samples
           </div>
           <div className="mt-2 text-2xl font-bold text-[#0E7C76]">
             {summary.safeVillages}
           </div>
         </div>
       </section>
+      <p className="-mt-2 text-xs text-[#52718A]">
+        Based on imported historical samples; this is not a current drinking-water safety assessment.
+      </p>
 
       {/* Filters */}
       <section className="rounded-lg border border-[#D5E0E8] bg-white p-4 shadow-xs">
