@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -33,7 +33,8 @@ export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, label
   const mapRef = useRef(null);
   const layerRef = useRef(null);
   const fittedExtent = useRef("");
-  const [zoomLevel, setZoomLevel] = useState(9);
+  const [viewport, setViewport] = useState(0);
+  const extent = useMemo(() => pins.length ? L.latLngBounds(pins.map(p => [p.lat, p.lng])) : null, [pins]);
   const [tileStatus, setTileStatus] = useState("loading");
   const tileLoadedRef = useRef(false);
 
@@ -66,8 +67,8 @@ export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, label
 
     tileLayer.addTo(map);
 
-    map.on("zoomend", () => {
-      setZoomLevel(map.getZoom());
+    map.on("moveend resize", () => {
+      setViewport(version => version + 1);
     });
 
     layerRef.current = L.layerGroup().addTo(map);
@@ -97,8 +98,15 @@ export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, label
     if (!layerRef.current || !mapRef.current) return;
     layerRef.current.clearLayers();
 
-    const clustered = clusterPins(pins, zoomLevel);
-    const bounds = [];
+    const map = mapRef.current;
+    const signature = extent?.toBBoxString() || "";
+    if (extent && fittedExtent.current !== signature) {
+      map.fitBounds(extent, { padding: [36, 36], maxZoom: 13, animate: false });
+    }
+    fittedExtent.current = signature;
+    const visible = map.getBounds().pad(0.12);
+    const zoomLevel = map.getZoom();
+    const clustered = clusterPins(pins.filter(p => visible.contains([p.lat, p.lng])), zoomLevel);
 
     for (const item of clustered) {
       if (item.type === "cluster") {
@@ -119,7 +127,7 @@ export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, label
           direction: "top",
         });
         marker.addTo(layerRef.current);
-        bounds.push([item.lat, item.lng]);
+
       } else {
         const pin = item.pin;
         const marker = L.circleMarker([pin.lat, pin.lng], {
@@ -136,16 +144,11 @@ export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, label
         title.textContent = pin.title;
         marker.bindTooltip(title, { direction: "top" });
         marker.addTo(layerRef.current);
-        bounds.push([pin.lat, pin.lng]);
+
       }
     }
 
-    const extent = pins.map(pin => [pin.lat, pin.lng].join(",")).join("|");
-    if (bounds.length > 0 && fittedExtent.current !== extent) {
-      fittedExtent.current = extent;
-      mapRef.current.fitBounds(bounds, { padding: [36, 36], maxZoom: 13, animate: false });
-    }
-  }, [pins, selectedPin, onSelectPin, zoomLevel]);
+  }, [extent, pins, selectedPin, onSelectPin, viewport]);
 
   const latitude = focus?.[0], longitude = focus?.[1];
   useEffect(() => {

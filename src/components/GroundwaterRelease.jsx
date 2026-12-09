@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { MapPin } from "lucide-react";
-import { GroundwaterDashboard } from "./GroundwaterDashboard";
+const GroundwaterDashboard = dynamic(() => import("./GroundwaterDashboard").then(m => m.GroundwaterDashboard), { loading: () => <p role="status">Loading groundwater charts…</p> });
 import { panel } from "./ReleaseLayout";
 
 const StationMap = dynamic(() => import("./RiskMapInner").then(module => module.RiskMapInner), {
@@ -72,7 +72,7 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
       {current?.error && <p role="alert" className="eco-status">Station locations are temporarily unavailable.</p>}
       {data && (data[type] === null ? <p role="alert" className="eco-status">Stations for this dataset are unavailable.</p> :
         pins.length ? <>
-          <StationMap key={`${url}:${type}`} pins={pins} selectedPin={selectedPin} onSelectPin={pin => setSelected(pin.id)} focus={selectedPin && [selectedPin.lat, selectedPin.lng]}
+          <StationMap pins={pins} selectedPin={selectedPin} onSelectPin={pin => setSelected(pin.id)} focus={selectedPin && [selectedPin.lat, selectedPin.lng]}
             label="CGWB groundwater monitoring stations" />
           <label className="eco-field mt-3">Station details
             <select className="eco-select" value={selected || ""} onChange={event => setSelected(event.target.value)}>

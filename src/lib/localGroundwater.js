@@ -3,7 +3,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { groundwaterDatasets, groundwaterSourceLink } from "./nwdpGroundwater.js";
 
-export function readLocalGroundwater(district, limit) {
+export function readLocalGroundwater(district, limit, dataset = null) {
   const filename = path.join(process.cwd(),".data","imports","groundwater.sqlite");
   if (process.env.NODE_ENV !== "development" || !existsSync(filename)) return null;
   const db = new DatabaseSync(filename,{readOnly:true});
@@ -16,6 +16,7 @@ export function readLocalGroundwater(district, limit) {
     const counts = db.prepare("SELECT count(*) AS count FROM observations WHERE " + where);
     const data = {lastSync:feeds[0].checked,sources:{}};
     for (const [kind,source] of Object.entries(groundwaterDatasets)) {
+      if (dataset && dataset !== kind) continue;
       const args = district ? [kind,district] : [kind];
       data[kind === "level" ? "levels" : "quality"] = rows.all(...args,limit).map(row=>JSON.parse(row.record));
       data[kind+"Total"] = counts.get(...args).count;

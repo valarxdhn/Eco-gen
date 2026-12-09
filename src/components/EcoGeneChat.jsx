@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
-import Markdown from "react-markdown";
+import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+const Markdown = dynamic(() => import("react-markdown"));
 import { useLanguage } from "@/context/LanguageContext";
 import styles from "./EcoGeneChat.module.css";
 
@@ -16,9 +17,13 @@ export default function EcoGeneChat({ district = "" }) {
     [draft, setDraft] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const pending = useRef(null);
+  useEffect(() => () => pending.current?.abort(), []);
   async function send(e) {
     e.preventDefault();
-    if (busy || !draft.trim()) return;
+    if (pending.current || !draft.trim()) return;
+    const controller = new AbortController();
+    pending.current = controller;
     const question = { role: "user", content: draft.trim() };
     setBusy(true);
     setError("");
@@ -31,6 +36,7 @@ export default function EcoGeneChat({ district = "" }) {
         }));
       const response = await fetch("/api/ecogene-ai", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           district,
@@ -51,9 +57,10 @@ export default function EcoGeneChat({ district = "" }) {
       ]);
       setDraft("");
     } catch (e) {
-      setError(e.message || "Unable to connect.");
+      if (!controller.signal.aborted) setError(e.message || "Unable to connect.");
     } finally {
-      setBusy(false);
+      pending.current = null;
+      if (!controller.signal.aborted) setBusy(false);
     }
   }
   return (

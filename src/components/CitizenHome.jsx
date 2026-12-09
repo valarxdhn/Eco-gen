@@ -5,7 +5,7 @@ import { distanceKm } from "@/lib/citizenWater";
 import EcoGeneChat from "./EcoGeneChat";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import {
   point,
@@ -36,7 +36,7 @@ function useFeed(path, samples = false) {
     const controller = new AbortController();
     async function load() {
       async function get(url) {
-        const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+        const res = await fetch(url, { signal: controller.signal, cache: url.startsWith("/api/groundwater") ? (attempt ? "reload" : "default") : "no-store" });
         if (!res.ok) throw new Error();
         return res.json();
       }
@@ -75,10 +75,11 @@ function useFeed(path, samples = false) {
     function checkVisible() {
       if (!document.hidden && Date.now() - lastStarted >= interval) refresh();
     }
-    refresh();
+    const initial = window.setTimeout(refresh, 0);
     const timer = window.setInterval(checkVisible, interval);
     document.addEventListener("visibilitychange", checkVisible);
     return () => {
+      window.clearTimeout(initial);
       controller.abort();
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", checkVisible);
@@ -154,9 +155,11 @@ export function CitizenHome({ districts }) {
     true,
   );
   const ground = useFeed(
-    "/api/groundwater" + (gps ? "" : suffix),
+    gps ? "/api/groundwater" : district ? "/api/groundwater" + suffix :
+      layer === "quality" ? "/api/groundwater?dataset=quality" :
+      layer === "levels" ? "/api/groundwater?dataset=level" : null,
   );
-  const osm = useFeed("/api/osm/infrastructure" + suffix);
+  const osm = useFeed(["reservoir","infra"].includes(layer) ? "/api/osm/infrastructure" + suffix : null);
   const localImports = process.env.NODE_ENV === "development" && district;
   const flagged = useFeed(localImports ? "/api/water-quality/samples"+suffix+"&report=local-wq2" : null);
   const alerts = useFeed("/api/alerts?limit=3");
@@ -175,9 +178,10 @@ export function CitizenHome({ districts }) {
     .sort((a, b) =>
       String(b.sample_tested_date).localeCompare(String(a.sample_tested_date)),
     );
-  const stations = stationsFor(ground.data, gps);
+  const stations = useMemo(() => stationsFor(ground.data, gps), [ground.data, gps]);
+  const selectMapPin = useCallback(pin => P(pin.id), []);
   const context = [village, block, district].filter(Boolean).join(" · ");
-  const stationPins = stations
+  const stationPins = useMemo(() => stations
     .filter((s) => s.coords && inKarnataka(s, district) && s[layer]?.length)
     .map((s) => ({
       id: s.id,
@@ -186,11 +190,11 @@ export function CitizenHome({ districts }) {
       title: s.station_name,
       strokeColor: "#12463d",
       fillColor: layer === "quality" ? "#9d5417" : "#166384",
-      detail: [s.district, s.block, s[layer][0].day, ...(layer === "quality"
+      get detail() {return [s.district, s.block, s[layer][0].day, ...(layer === "quality"
         ? (s.quality[0].parameters || []).filter(p => p.measured_value != null).map(p => [p.parameter_name,p.measured_value,p.unit].filter(v => v != null).join(" "))
-        : [[s.levels[0].measured_value,s.levels[0].unit].filter(v => v != null).join(" ")])].filter(Boolean).join(" · "),
+        : [[s.levels[0].measured_value,s.levels[0].unit].filter(v => v != null).join(" ")])].filter(Boolean).join(" · ");},
       source: "CGWB / NWDP",
-    }));
+    })), [stations, district, layer]);
   const infrastructure = (osm.data?.infrastructure || [])
     .filter(
       (r) =>
@@ -633,11 +637,10 @@ export function CitizenHome({ districts }) {
         </label>
         {layer === "reservoir" && <p>{t("Verified dam locations. Coverage is partial. Water levels are unavailable on this layer.","ದೃಢೀಕರಿಸಿದ ಅಣೆಕಟ್ಟು ಸ್ಥಳಗಳು. ಕೆಲವು ಸ್ಥಳಗಳ ಮಾಹಿತಿ ಮಾತ್ರ ಲಭ್ಯ. ಈ ಪದರದಲ್ಲಿ ನೀರಿನ ಮಟ್ಟ ಲಭ್ಯವಿಲ್ಲ.")}</p>}
         <MapView
-          key={[district, gps?.join(","), layer].join("/")}
           pins={pins}
           selectedPin={active}
           focus={active ? [active.lat, active.lng] : null}
-          onSelectPin={(p) => P(p.id)}
+          onSelectPin={selectMapPin}
           label={t("Water monitoring sites", "ನೀರಿನ ವೀಕ್ಷಣಾ ಸ್ಥಳಗಳು")}
         />
         <p>
