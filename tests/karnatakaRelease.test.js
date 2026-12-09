@@ -4,7 +4,7 @@ import snapshot from "../data/official/wqmis-karnataka-2026-12-08.json" with { t
 import { buildReadingsCsv } from "../src/lib/csv.js";
 import { listGovRecords } from "../src/lib/dataService.js";
 import { dayAfter, inKarnataka, publicDateRange, publicDistrict } from "../src/lib/karnatakaScope.js";
-import { fetchWaterQualitySamples, isWqmisMeasurement } from "../src/lib/supabaseDataLayer.js";
+import { fetchWaterQualitySamples, isWqmisMeasurement, upsertRelationalWqmisBatch } from "../src/lib/supabaseDataLayer.js";
 import { districtCoverage, districtReports, laboratoryDirectory, laboratoryTesting, loadDistrictReports } from "../src/lib/wqmisPublished.js";
 import { upsertWqmisRecords } from "../src/lib/wqmisService.js";
 
@@ -16,6 +16,17 @@ const places = [
   { id: "inside2", state: "Karnataka", district: "Kolar", station_name: "Kolar second site" },
   { id: "other", state: "Karnataka", district: "Mysore", station_name: "Mysuru monitoring site" },
 ];
+
+test("WQMIS relational persistence rejects a reused village ID across districts before a relational write", async () => {
+  const admin = { from: () => assert.fail("Invalid geographic batches must not reach the relational tables") };
+  const first = {
+    source: "JJM_WQMIS", source_record_id: "source-a", report_type: "WQ2",
+    testing_date: "2026-05-20", sample_id: "sample-a", tds: 0,
+    state: "Karnataka", district: "Kolar", village_code: "fixture-42",
+  };
+  const second = { ...first, source_record_id: "source-b", sample_id: "sample-b", district: "Mandya" };
+  await assert.rejects(upsertRelationalWqmisBatch(admin, [first, second]), /conflicting states or districts/);
+});
 
 test("water filters reject invalid calendar dates and include the final whole UTC day", async t => {
   for (const date of ["2026", "2026-02-31", "2025-02-29", "2026-01-01T24:00:00Z", "9 Dec 2026", "2026-02-31T15:00:00+05:30"]) {

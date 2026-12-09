@@ -3,6 +3,17 @@ import { requireAdminSupabaseClient } from "./supabase.js";
 import { BIS_LIMITS } from "./wqmisNormalizer.js";
 import { scopeKarnatakaQuery } from "./karnatakaScope.js";
 
+function wqmisLocationKey(record) {
+  return record.village_code || crypto.createHash("sha256")
+    .update(`${record.state}|${record.district}|${record.block}|${record.gram_panchayat}|${record.village}`)
+    .digest("hex").slice(0, 24);
+}
+
+function sameDistrict(left, right) {
+  return left.state?.trim().toLowerCase() === right.state?.trim().toLowerCase() &&
+    left.district?.trim().toLowerCase() === right.district?.trim().toLowerCase();
+}
+
 const PARAM_SPECS = [
   { key: "ph", name: "pH", unit: "pH", acceptable: 6.5, permissible: 8.5 },
   { key: "tds", name: "TDS", unit: "mg/L", acceptable: BIS_LIMITS.tds.acceptable, permissible: BIS_LIMITS.tds.permissible },
@@ -362,18 +373,16 @@ export async function upsertRelationalWqmisBatch(admin, normalizedRecords = []) 
 
   // 1. Upsert distinct locations
   const locRows = [];
-  const seenLoc = new Set();
+  const seenLoc = new Map();
   for (const r of normalizedRecords) {
-    const extId =
-      r.village_code ||
-      crypto
-        .createHash("sha256")
-        .update(`${r.state}|${r.district}|${r.block}|${r.gram_panchayat}|${r.village}`)
-        .digest("hex")
-        .slice(0, 24);
+    const extId = wqmisLocationKey(r);
     const key = `${r.source}|${extId}`;
-    if (!seenLoc.has(key)) {
-      seenLoc.add(key);
+    const prior = seenLoc.get(key);
+    if (prior && !sameDistrict(prior, r)) {
+      throw new Error(`WQMIS location ${extId} was reported in conflicting states or districts.`);
+    }
+    if (!prior) {
+      seenLoc.set(key, r);
       locRows.push({
         id: crypto.randomUUID(),
         state: r.state || "",
@@ -411,21 +420,14 @@ export async function upsertRelationalWqmisBatch(admin, normalizedRecords = []) 
   }
   for (const location of locRows) {
     const stored = locationIdsBySource.get(`${location.source}|${location.external_id}`);
-    if (!stored || stored.state?.toLowerCase() !== location.state.toLowerCase() ||
-        stored.district?.toLowerCase() !== location.district.toLowerCase()) {
+    if (!stored || !sameDistrict(stored, location)) {
       throw new Error(`Stored location does not match the source geography for ${location.external_id}.`);
     }
   }
 
   // 2. Upsert water_quality_samples
   const sampleRows = normalizedRecords.map((r) => {
-    const extId =
-      r.village_code ||
-      crypto
-        .createHash("sha256")
-        .update(`${r.state}|${r.district}|${r.block}|${r.gram_panchayat}|${r.village}`)
-        .digest("hex")
-        .slice(0, 24);
+    const extId = wqmisLocationKey(r);
     const contaminatedParams = PARAM_SPECS.filter((p) => {
       const v = r[p.key];
       if (v === null || v === undefined) return false;

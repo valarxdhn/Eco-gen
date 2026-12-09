@@ -349,6 +349,8 @@ describe("WQMIS normalization & file parsing", () => {
       longitude: 75.188776,
     });
     assert.deepEqual(parseWqmisLatLong("-/ -"), { latitude: null, longitude: null });
+    assert.deepEqual(parseWqmisLatLong("91/75.1"), { latitude: null, longitude: null });
+    assert.deepEqual(parseWqmisLatLong("14/-181"), { latitude: null, longitude: null });
     assert.equal(parseWqmisDmyDate("20/01/2026"), "2026-01-20");
     assert.equal(parseWqmisDmyDate(""), null);
 
