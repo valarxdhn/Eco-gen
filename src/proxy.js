@@ -15,7 +15,9 @@ export function proxy(request) {
   if (request.method === "OPTIONS") return NextResponse.next();
   const origin = request.headers.get("origin");
   const crossSite = request.headers.get("sec-fetch-site") === "cross-site";
-  const expected = process.env.ECOGENE_APP_ORIGIN || request.nextUrl.origin;
+  const host = request.headers.get("host");
+  const expected = process.env.ECOGENE_APP_ORIGIN ||
+    (host ? `${request.nextUrl.protocol}//${host}` : request.nextUrl.origin);
   if (crossSite || (origin && origin !== expected)) {
     return NextResponse.json({ error: "Request origin is not allowed." }, { status: 403 });
   }

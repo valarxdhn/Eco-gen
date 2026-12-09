@@ -13,3 +13,5 @@
 | WQ6/L1/L2 | Hosted counts and geography were checked. Fresh WQ6 source reconciliation and statewide L2 sample coverage remain open. |
 
 See the [merge-readiness report](REDESIGN_MERGE_READINESS.md) for exact conditions and limitations.
+
+On the subsequent integration revision, 64 tests and the production build passed again. A local database regression verified five Delhi fixtures and a missing district are excluded from anonymous and authenticated published reads, with service-role access preserved. The isolated demo authentication smoke check verified same-origin sign-in, staff readings, signed-session tampering, logout, anonymous denial, and cross-origin denial. The local IPv4 same-origin sign-in had previously returned 403; the proxy now uses the request Host when no explicit app origin is configured.
