@@ -28,7 +28,7 @@ function clusterPins(pins, zoom) {
   return result;
 }
 
-export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, label = "Water monitoring, OSM infrastructure, and community spatial map" }) {
+export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, userLocation, userLocationLabel = "Your location", label = "Water monitoring, OSM infrastructure, and community spatial map" }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const layerRef = useRef(null);
@@ -100,13 +100,16 @@ export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, label
 
     const map = mapRef.current;
     const signature = extent?.toBBoxString() || "";
-    if (extent && fittedExtent.current !== signature) {
+    if (!userLocation && extent && fittedExtent.current !== signature) {
       map.fitBounds(extent, { padding: [36, 36], maxZoom: 13, animate: false });
     }
-    fittedExtent.current = signature;
+    fittedExtent.current = userLocation ? "" : signature;
     const visible = map.getBounds().pad(0.12);
     const zoomLevel = map.getZoom();
-    const clustered = clusterPins(pins.filter(p => visible.contains([p.lat, p.lng])), zoomLevel);
+    const visiblePins = pins.filter(p => visible.contains([p.lat, p.lng]));
+    const active = visiblePins.find(pin => pin.id === selectedPin?.id);
+    const clustered = clusterPins(active ? visiblePins.filter(pin => pin !== active) : visiblePins, zoomLevel);
+    if (active) clustered.push({ type: "single", pin: active });
 
     for (const item of clustered) {
       if (item.type === "cluster") {
@@ -133,7 +136,7 @@ export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, label
         const marker = L.circleMarker([pin.lat, pin.lng], {
           radius: selectedPin?.id === pin.id ? 9 : 7,
           color: pin.strokeColor,
-          weight: 2,
+          weight: selectedPin?.id === pin.id ? 3 : 2,
           fillColor: pin.fillColor,
           fillOpacity: 0.9,
         });
@@ -142,18 +145,40 @@ export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, label
         });
         const title = document.createElement("span");
         title.textContent = pin.title;
-        marker.bindTooltip(title, { direction: "top" });
+        marker.bindTooltip(title, { direction: "top", className: "eco-map-tooltip" });
         marker.addTo(layerRef.current);
 
       }
     }
 
-  }, [extent, pins, selectedPin, onSelectPin, viewport]);
+  }, [extent, pins, selectedPin, onSelectPin, userLocation, viewport]);
 
   const latitude = focus?.[0], longitude = focus?.[1];
   useEffect(() => {
     if (Number.isFinite(latitude) && Number.isFinite(longitude)) mapRef.current?.setView([latitude, longitude], 12, {animate:false});
   }, [latitude,longitude]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !userLocation) return;
+    const { point } = userLocation;
+    const marker = L.marker(point, {
+      icon: L.divIcon({ className: "eco-user-location", iconSize: [19, 19], iconAnchor: [9.5, 9.5] }),
+      title: userLocationLabel,
+      zIndexOffset: 1000,
+    }).addTo(map);
+    marker.getElement()?.setAttribute("aria-label", userLocationLabel);
+    const popup = document.createElement("span");
+    popup.textContent = userLocationLabel;
+    marker.bindPopup(popup);
+    return () => { marker.remove(); };
+  }, [userLocation, userLocationLabel]);
+
+  useEffect(() => {
+    if (!userLocation) return;
+    const zoom = userLocation.accuracy > 1500 ? 11 : userLocation.accuracy > 250 ? 13 : 15;
+    mapRef.current?.setView(userLocation.point, zoom, { animate: false });
+  }, [userLocation]);
 
   return (
     <div className="relative">

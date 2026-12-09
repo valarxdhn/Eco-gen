@@ -1,12 +1,17 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-const Markdown = dynamic(() => import("react-markdown"));
+import Image from "next/image";
+import { ArrowUp, Droplets, Map, Waves, CloudRain } from "lucide-react";
+import remarkGfm from "remark-gfm";
 import { useLanguage } from "@/context/LanguageContext";
 import styles from "./EcoGeneChat.module.css";
 
+const Markdown = dynamic(() => import("react-markdown"));
+
 const markdownComponents = {
   img: () => null,
+  table: ({children}) => <div className={styles.table}><table>{children}</table></div>,
   a: ({ children }) => <span>{children}</span>,
 };
 export default function EcoGeneChat({ district = "" }) {
@@ -17,6 +22,7 @@ export default function EcoGeneChat({ district = "" }) {
     [draft, setDraft] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const composer = useRef(null);
   const pending = useRef(null);
   useEffect(() => () => pending.current?.abort(), []);
   async function send(e) {
@@ -65,7 +71,11 @@ export default function EcoGeneChat({ district = "" }) {
   }
   return (
     <div className={styles.chat}>
-      <p>
+      <header className={styles.header}>
+        <Image src="/images/ecogene-ai-mark.svg" alt="" width={42} height={42} />
+        <div><strong>EcoGene AI</strong><p>{t("Water and environmental information for Karnataka", "ಕರ್ನಾಟಕದ ನೀರು ಮತ್ತು ಪರಿಸರ ಮಾಹಿತಿ")}</p></div>
+      </header>
+      <p className={styles.privacy}>
         {t(
           "Ask about a Karnataka district or a water-quality term. Your question, recent messages and matching public records are sent for AI processing. Leave out personal details.",
           "ಕರ್ನಾಟಕದ ಜಿಲ್ಲೆ ಅಥವಾ ನೀರಿನ ಗುಣಮಟ್ಟದ ಬಗ್ಗೆ ಕೇಳಿ. ಪ್ರಶ್ನೆ, ಇತ್ತೀಚಿನ ಸಂದೇಶಗಳು ಮತ್ತು ಪ್ರಕಟಿತ ದಾಖಲೆಗಳನ್ನು AI ಸೇವೆಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ. ವೈಯಕ್ತಿಕ ಮಾಹಿತಿ ಸೇರಿಸಬೇಡಿ.",
@@ -91,11 +101,11 @@ export default function EcoGeneChat({ district = "" }) {
             <strong>
               {m.role === "user" ? t("You", "ನೀವು") : "EcoGene AI"}
             </strong>
-            <Markdown skipHtml components={markdownComponents}>
+            <Markdown skipHtml remarkPlugins={[remarkGfm]} components={markdownComponents}>
               {m.content}
             </Markdown>
             {m.records?.length > 0 && (
-              <details>
+              <details className={styles.sources}>
                 <summary>
                   {t("View source records", "ಮೂಲ ದಾಖಲೆಗಳು")} ({m.records.length}
                   )
@@ -125,32 +135,31 @@ export default function EcoGeneChat({ district = "" }) {
           </article>
         ))}
       </div>
-      <div className={styles.actions}>
-        {[
-          t("What does TDS mean?", "TDS ಎಂದರೇನು?"),
-          t(
-            "Latest groundwater reading in Udupi?",
-            "Udupi ಜಿಲ್ಲೆಯ ಅಂತರ್ಜಲದ ಇತ್ತೀಚಿನ ಅಳತೆ ಏನು?",
-          ),
-        ].map((q) => (
-          <button disabled={busy} key={q} onClick={() => setDraft(q)}>
-            {q}
-          </button>
-        ))}
-      </div>
-      <form onSubmit={send}>
+      {!messages.length && (
+        <div className={styles.welcome}>
+          <h3>{t("Understand Your Environment Better.", "ನಿಮ್ಮ ಪರಿಸರವನ್ನು ಇನ್ನಷ್ಟು ಚೆನ್ನಾಗಿ ತಿಳಿಯಿರಿ.")}</h3>
+          <div className={styles.prompts}>
+            {[
+              [Waves, t("What is the latest groundwater reading in Kodagu?", "ಕೊಡಗಿನ ಇತ್ತೀಚಿನ ಅಂತರ್ಜಲ ಅಳತೆ ಏನು?")],
+              [CloudRain, t("How does rainfall affect groundwater?", "ಮಳೆಯು ಅಂತರ್ಜಲದ ಮೇಲೆ ಹೇಗೆ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ?")],
+              [Droplets, t("What does TDS mean in water quality?", "ನೀರಿನ ಗುಣಮಟ್ಟದಲ್ಲಿ TDS ಎಂದರೇನು?")],
+              [Map, t("What water data is available for Karnataka?", "ಕರ್ನಾಟಕಕ್ಕೆ ಯಾವ ನೀರಿನ ಮಾಹಿತಿ ಲಭ್ಯವಿದೆ?")],
+            ].map(([Icon, question]) => (
+              <button type="button" disabled={busy} key={question} onClick={() => {setDraft(question); composer.current?.focus();}}>
+                <Icon size={18} aria-hidden="true" /> {question}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      <form className={styles.composer} onSubmit={send}>
         <label>
           {t("Your question", "ನಿಮ್ಮ ಪ್ರಶ್ನೆ")}
-          <textarea
-            rows={3}
-            required
-            maxLength={2000}
-            value={draft}
-            disabled={busy}
-            onChange={(e) => setDraft(e.target.value)}
-          />
+          <textarea ref={composer} rows={2} required maxLength={2000} value={draft} disabled={busy}
+            onChange={(e) => setDraft(e.target.value)} />
         </label>
-        <button disabled={busy || !draft.trim()}>
+        <button type="submit" disabled={busy || !draft.trim()}>
+          <ArrowUp size={18} aria-hidden="true" />
           {t("Send question", "ಪ್ರಶ್ನೆ ಕಳುಹಿಸಿ")}
         </button>
       </form>
@@ -159,7 +168,7 @@ export default function EcoGeneChat({ district = "" }) {
           {t("Preparing your answer…", "ಉತ್ತರ ಸಿದ್ಧವಾಗುತ್ತಿದೆ…")}
         </p>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p className="eco-feedback" role="alert">{error}</p>}
       <small>
         {t(
           "AI explanations can contain errors. A station reading cannot establish whether household water is safe to drink.",

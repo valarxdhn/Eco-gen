@@ -3,7 +3,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { groundwaterDatasets, groundwaterSourceLink } from "./nwdpGroundwater.js";
 
-export function readLocalGroundwater(district, limit, dataset = null) {
+export function readLocalGroundwater(district, limit, dataset = null, block, village) {
   const filename = path.join(process.cwd(),".data","imports","groundwater.sqlite");
   if (process.env.NODE_ENV !== "development" || !existsSync(filename)) return null;
   const db = new DatabaseSync(filename,{readOnly:true});
@@ -11,13 +11,19 @@ export function readLocalGroundwater(district, limit, dataset = null) {
     db.exec("BEGIN");
     const feeds = db.prepare("SELECT kind,checked FROM feeds ORDER BY checked").all();
     if (feeds.length !== 2) return null;
-    const where = district ? "kind=? AND district=?" : "kind=?";
+    let where = district ? "kind=? AND district=?" : "kind=?";
+    const filters = [];
+    for (const [field, value] of Object.entries({block, village})) {
+      if (!value) continue;
+      where += " AND json_extract(record, '$.station." + field + "') = ? COLLATE NOCASE";
+      filters.push(value);
+    }
     const rows = db.prepare("SELECT record FROM observations WHERE " + where + " ORDER BY observed DESC,id LIMIT ?");
     const counts = db.prepare("SELECT count(*) AS count FROM observations WHERE " + where);
     const data = {lastSync:feeds[0].checked,sources:{}};
     for (const [kind,source] of Object.entries(groundwaterDatasets)) {
       if (dataset && dataset !== kind) continue;
-      const args = district ? [kind,district] : [kind];
+      const args = district ? [kind,district,...filters] : [kind];
       data[kind === "level" ? "levels" : "quality"] = rows.all(...args,limit).map(row=>JSON.parse(row.record));
       data[kind+"Total"] = counts.get(...args).count;
       data.sources[kind] = {title:source.title,link:groundwaterSourceLink(kind)};

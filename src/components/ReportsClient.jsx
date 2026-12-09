@@ -354,10 +354,10 @@ export function ReportsClient() {
               <label htmlFor="rep-img" className="block text-xs font-semibold text-[#101C2C] mb-1">
                 {t.reports.fieldImage}
               </label>
-              <p className="mb-2 text-xs text-[#3D566B]">{lang === "kn" ? "ಫೋಟೋ ಆಯ್ಕೆ ಮಾಡಿದಾಗ ಅದನ್ನು ಮತ್ತು ವರದಿ ವಿವರಣೆಯನ್ನು AI ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ. ಫೋಟೋದಿಂದ ರಾಸಾಯನಿಕ ಮಾಲಿನ್ಯವನ್ನು ದೃಢಪಡಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ." : "Choosing a photo sends it and your report details for an AI relevance check. A photo cannot establish chemical contamination."}</p>
+              <p id="rep-photo-guidance" className="mb-2 text-sm text-[#3D566B]">{lang === "kn" ? "ಫೋಟೋ ಆಯ್ಕೆ ಮಾಡಿದಾಗ ಅದನ್ನು ಮತ್ತು ವರದಿ ವಿವರಣೆಯನ್ನು AI ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ. ಫೋಟೋದಿಂದ ರಾಸಾಯನಿಕ ಮಾಲಿನ್ಯವನ್ನು ದೃಢಪಡಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ." : "Choosing a photo sends it and your report details for an AI relevance check. A photo cannot establish chemical contamination."}</p>
               <input
                 ref={imageInput}
-                id="rep-img"
+                id="rep-img" aria-describedby="rep-photo-guidance"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 onChange={(e) => setImageFile(e.target.files?.[0] || null)}
@@ -382,11 +382,11 @@ export function ReportsClient() {
           </h2>
 
           {loading ? (
-            <p className="text-sm text-[#3D566B]">Loading...</p>
+            <div className="eco-loading" role="status"><p>{lang === "kn" ? "ವರದಿಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ…" : "Loading community reports…"}</p><span aria-hidden="true" /></div>
           ) : reports.length === 0 ? (
-            <p className="text-sm text-[#3D566B]">{error || "No approved community report summaries are published."}</p>
+            <p className="eco-feedback" role={error ? "alert" : undefined}>{error || (lang === "kn" ? "ಅನುಮೋದಿತ ವರದಿಗಳ ಸಾರಾಂಶಗಳು ಇನ್ನೂ ಪ್ರಕಟವಾಗಿಲ್ಲ." : "No approved community report summaries are published yet.")}</p>
           ) : (
-            <ul className="eco-report-form space-y-4">
+            <ul className="space-y-4">
               {reports.map((rep) => (
                 <li
                   key={rep.id}

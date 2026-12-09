@@ -25,7 +25,7 @@ function ObservationChart({ points, unit, title }) {
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="time" name="Observation date" type="number" domain={["dataMin - 86400000", "dataMax + 86400000"]} tickFormatter={dateLabel} minTickGap={35} />
               <YAxis dataKey="value" name="Reading" unit={` ${unit}`} type="number" domain={["auto", "auto"]} width={76} />
-              <Tooltip formatter={(value, name) => name === "Observation date" ? dateLabel(value) : `${value} ${unit}`} />
+              <Tooltip wrapperClassName="eco-chart-tooltip" formatter={(value, name) => name === "Observation date" ? dateLabel(value) : `${value} ${unit}`} />
               <Scatter data={points} fill="#246b57" />
             </ScatterChart>
           </ResponsiveContainer>
@@ -60,14 +60,16 @@ function preferredStation(stations, selected, rows) {
   return [...counts].sort(([, a], [, b]) => b - a)[0]?.[0] || ALL;
 }
 
-function GroundwaterCharts({ data }) {
+function GroundwaterCharts({ data, type, stationId, onStationChange }) {
   const [levelStation, setLevelStation] = useState(ALL);
   const [qualityStation, setQualityStation] = useState(ALL);
   const [parameter, setParameter] = useState(ALL);
   const [month, setMonth] = useState("01");
+  const showLevels = type !== "quality";
+  const showQuality = type !== "levels";
   const level = (data.levels || []).filter((row) => row.station);
   const quality = (data.quality || []).filter((row) => row.station && row.sample_collection_date);
-  const stations = new Map([...level, ...quality].map(({ station }) => [station.id, station]));
+  const stations = new Map(([...(showLevels ? level : []), ...(showQuality ? quality : [])]).map(({ station }) => [station.id, station]));
   const districts = new Map();
   for (const station of stations.values()) {
     const district = districtLabel(station);
@@ -77,8 +79,8 @@ function GroundwaterCharts({ data }) {
   const districtQuality = quality;
   const levelStations = new Map(districtLevels.map(({ station }) => [station.id, station]));
   const qualityStations = new Map(districtQuality.map(({ station }) => [station.id, station]));
-  const activeLevelStation = preferredStation(levelStations, levelStation, districtLevels);
-  const activeQualityStation = preferredStation(qualityStations, qualityStation, districtQuality);
+  const activeLevelStation = preferredStation(levelStations, stationId || levelStation, districtLevels);
+  const activeQualityStation = preferredStation(qualityStations, stationId || qualityStation, districtQuality);
   const stationQuality = districtQuality.filter((row) => row.station.id === activeQualityStation);
   const choices = new Map(stationQuality.flatMap((row) => row.parameters.map((p) =>
     [JSON.stringify([p.parameter_name, p.unit]), p.unit]
@@ -92,26 +94,29 @@ function GroundwaterCharts({ data }) {
   return (
     <>
       <dl className="mt-4 grid grid-cols-2 gap-3">
-        <div className="eco-figure"><dt className="text-sm text-[#50665c]">Level observations</dt><dd className="eco-metric-number">{displayCount(data.levelTotal)}</dd></div>
-        <div className="eco-figure"><dt className="text-sm text-[#50665c]">Chemistry samples</dt><dd className="eco-metric-number">{displayCount(data.qualityTotal)}</dd></div>
+        {showLevels && <div className="eco-figure">
+          <dt className="text-sm text-[#50665c]">Level observations</dt>
+          <dd className="eco-metric-number">{displayCount(data.levelTotal)}</dd>
+        </div>}
+        {showQuality && <div className="eco-figure"><dt className="text-sm text-[#50665c]">Chemistry samples</dt><dd className="eco-metric-number">{displayCount(data.qualityTotal)}</dd></div>}
       </dl>
       {(data.levelTotal > level.length || data.qualityTotal > quality.length) &&
         <p className="mt-2 text-sm">Charts and station counts show the most recent records returned for this view.</p>}
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
-        <div className="min-w-0">
+        {showLevels && <div className="min-w-0">
           <label className="mb-2 block text-sm">Level monitoring station
-            <select className={selectClass} value={activeLevelStation} onChange={(event) => setLevelStation(event.target.value)}>
+            <select className={selectClass} value={activeLevelStation} onChange={(event) => {setLevelStation(event.target.value); onStationChange?.(event.target.value);}}>
               {!levelStations.size && <option value={ALL}>No stations available</option>}
               {[...levelStations].map(([key, s]) => <option value={key} key={key}>{s.station_name} · {districtLabel(s)}</option>)}
             </select>
           </label>
           <ObservationChart title="Groundwater level trend" unit="m" points={districtLevels.filter((row) => row.station.id === activeLevelStation)
             .map((row) => datePoint(row.observed_at, row.measured_value))} />
-        </div>
-        <div className="min-w-0">
+        </div>}
+        {showQuality && <div className="min-w-0">
           <div className="eco-filter-row mb-2">
             <label>Chemistry monitoring station
-              <select className={selectClass} value={activeQualityStation} onChange={(event) => setQualityStation(event.target.value)}>
+              <select className={selectClass} value={activeQualityStation} onChange={(event) => {setQualityStation(event.target.value); onStationChange?.(event.target.value);}}>
                 {!qualityStations.size && <option value={ALL}>No stations available</option>}
                 {[...qualityStations].map(([key, s]) => <option value={key} key={key}>{s.station_name} · {districtLabel(s)}</option>)}
               </select>
@@ -124,8 +129,8 @@ function GroundwaterCharts({ data }) {
             </label>
           </div>
           <ObservationChart title="Groundwater chemistry trend" unit={choices.get(selected)} points={points} />
-        </div>
-        <figure className="eco-figure">
+        </div>}
+        {showLevels && <figure className="eco-figure">
           <figcaption className="font-semibold">Historical groundwater levels by district and month</figcaption>
           <p className="text-sm">Each year averages station means for the selected month. Station coverage can change.</p>
           <label className="my-2 block text-sm">Comparison month
@@ -140,14 +145,14 @@ function GroundwaterCharts({ data }) {
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <BarChart data={annual}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="year" />
                   <YAxis unit=" m" />
-                  <Tooltip labelFormatter={(year, items) => `${year} · ${items[0]?.payload.stations ?? "—"} stations`} />
+                  <Tooltip wrapperClassName="eco-chart-tooltip" labelFormatter={(year, items) => `${year} · ${items[0]?.payload.stations ?? "—"} stations`} />
                   <Bar dataKey="metres" name="Mean level (m)" fill="#246b57" />
                 </BarChart>
               </ResponsiveContainer>
               <span className="sr-only">{annual.map((row) => `${row.year}: ${row.metres} m from ${row.stations} stations`).join("; ")}</span>
             </div>
           )}
-        </figure>
+        </figure>}
         <section className="eco-figure" aria-label="Monitoring station distribution">
           <h3 className="font-semibold">Monitoring station distribution</h3>
           {districts.size ? (
@@ -167,20 +172,20 @@ function GroundwaterCharts({ data }) {
   );
 }
 
-export function GroundwaterDashboard({ data, state }) {
+export function GroundwaterDashboard({ data, state, type, stationId, onStationChange }) {
   return (
     <section aria-label="Government groundwater monitoring" className={panel}>
       <h2 className="eco-card-title">Groundwater observations</h2>
-      {state.status === "loading" && <p role="status" className="mt-2 text-sm">Loading stored groundwater observations…</p>}
+      {state.status === "loading" && <div className="eco-loading" role="status"><p>Loading stored groundwater observations…</p><span aria-hidden="true" /></div>}
       {state.error && <p role="alert" className="mt-2 text-sm text-red-800">{state.error}</p>}
       {data && <>
         <div className="flex flex-wrap gap-x-5">
-          <SourceNote link={data.sources.level.link} label="Level dataset" />
-          <SourceNote link={data.sources.quality.link} label="Chemistry dataset" />
+          {type !== "quality" && <SourceNote link={data.sources.level.link} label="Level dataset" />}
+          {type !== "levels" && <SourceNote link={data.sources.quality.link} label="Chemistry dataset" />}
         </div>
-        {data.levels === null && <p role="alert" className="text-sm text-red-800">Level observations could not be loaded.</p>}
-        {data.quality === null && <p role="alert" className="text-sm text-red-800">Chemistry observations could not be loaded.</p>}
-        <GroundwaterCharts data={data} />
+        {type !== "quality" && data.levels === null && <p role="alert" className="text-sm text-red-800">Level observations could not be loaded.</p>}
+        {type !== "levels" && data.quality === null && <p role="alert" className="text-sm text-red-800">Chemistry observations could not be loaded.</p>}
+        <GroundwaterCharts data={data} type={type} stationId={stationId} onStationChange={onStationChange} />
       </>}
       <div className="mt-4 border-t border-[#D5E0E8] pt-3">
         <h3 className="font-semibold">Groundwater resource availability</h3>

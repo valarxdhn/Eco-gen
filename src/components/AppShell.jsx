@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChartNoAxesCombined, Database, Droplets, FlaskConical, LayoutGrid, Map, Menu, Waves, X } from "lucide-react";
@@ -36,7 +37,7 @@ export function AppShell({ children }) {
       <header className="eco-sidebar no-print">
         <div className="eco-sidebar-inner">
           <Link href="/" onClick={() => setOpen(false)} className="eco-brand">
-            <span className="eco-brand-mark"><Droplets aria-hidden="true" size={21} /></span>
+            <Image src="/images/ecogene-mark.svg" alt="" width={36} height={36} className="eco-logo" />
             <span>EcoGene</span>
           </Link>
           <button ref={toggle} type="button" aria-expanded={open} aria-controls="site-navigation" aria-label="Toggle navigation"
@@ -54,13 +55,13 @@ export function AppShell({ children }) {
               return <Link key={href} href={href} aria-current={active ? "page" : undefined} onClick={() => setOpen(false)}
                 className="eco-nav-link"><Icon aria-hidden="true" size={17} strokeWidth={1.75} />{lang === "kn" ? ({"My water":"ನನ್ನ ನೀರು","Data & Research":"ದತ್ತಾಂಶ ಮತ್ತು ಸಂಶೋಧನೆ","Districts":"ಜಿಲ್ಲೆಗಳು","Water Quality":"ನೀರಿನ ಗುಣಮಟ್ಟ","Analytics":"ವಿಶ್ಲೇಷಣೆ","Groundwater":"ಅಂತರ್ಜಲ","Laboratories":"ಪ್ರಯೋಗಾಲಯಗಳು","Data Sources":"ಮಾಹಿತಿ ಮೂಲಗಳು"}[label] || label) : label}</Link>;
             })}
-            <Link href="/#ecogene-ai" className="eco-ai-brand" onClick={() => setOpen(false)}><Droplets aria-hidden="true" size={16} /> EcoGene AI</Link>
+            <Link href="/ai" aria-current={pathname === "/ai" ? "page" : undefined} className="eco-ai-brand" onClick={() => setOpen(false)}><Image src="/images/ecogene-ai-mark.svg" alt="" width={24} height={24} className="eco-logo" /> EcoGene AI</Link>
           </nav>
         </div>
       </header>
       <div className="eco-content">
       <div className="eco-topbar no-print"><div className="eco-frame">
-        <span>{current?.[1] ?? (staff ? "Staff tools" : "EcoGene")}</span>
+        <span>{current?.[1] ?? (pathname === "/ai" ? "EcoGene AI" : staff ? "Staff tools" : "EcoGene")}</span>
         <div className="eco-topbar-tools"><span className="eco-scope"><Map aria-hidden="true" size={14} /> Karnataka</span>
       <div className="eco-language" role="group" aria-label="Language selection">
         {SUPPORTED_LANGUAGES.filter(item => staff || item.code !== "hi").map(item => <button key={item.code} type="button" aria-pressed={lang === item.code}
@@ -69,7 +70,7 @@ export function AppShell({ children }) {
       </div></div></div>
       <main id="main-content" tabIndex={-1} className="eco-frame eco-main">{children}</main>
       <footer className="eco-frame eco-footer no-print">
-        <span>EcoGene</span><Link href="/sources">Data sources and coverage</Link>
+        <span className="eco-footer-brand"><Image src="/images/ecogene-mark.svg" alt="" width={24} height={24} className="eco-logo" /> EcoGene</span><Link href="/sources">Data sources and coverage</Link>
       </footer>
       </div>
     </div>

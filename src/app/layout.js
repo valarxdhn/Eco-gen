@@ -21,6 +21,7 @@ export const metadata = {
   title: "EcoGene · Karnataka Water Quality",
   description:
     "Karnataka district water-quality reports, published sample results and historical groundwater monitoring.",
+  icons: { icon: "/images/ecogene-mark.svg" },
   manifest: "/manifest.webmanifest",
 };
 

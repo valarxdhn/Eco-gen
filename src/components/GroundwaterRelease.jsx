@@ -32,19 +32,23 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
   // Both API datasets are ordered newest first. Keep the first observation for each station.
   const pins = useMemo(() => {
     const stations = new Map();
-    for (const observation of data?.[type] || []) {
+    const datasets = type === "all" ? ["levels", "quality"] : [type];
+    for (const dataset of datasets) {
+      for (const observation of data?.[dataset] || []) {
       const station = observation.station;
       if (!station || stations.has(station.id) || !Number.isFinite(station.latitude) ||
           !Number.isFinite(station.longitude) || Math.abs(station.latitude) > 90 ||
           Math.abs(station.longitude) > 180 || !station.latitude || !station.longitude) continue;
       stations.set(station.id, { id: station.id, title: station.station_name + " · " + station.district,
-        lat: station.latitude, lng: station.longitude, strokeColor: "#12392e", fillColor: "#388364", observation });
+        lat: station.latitude, lng: station.longitude, strokeColor: "#12392e", fillColor: dataset === "levels" ? "#388364" : "#4381aa", observation, dataset });
+      }
     }
     return [...stations.values()];
   }, [data, type]);
   const selectedPin = pins.find(pin => pin.id === selected);
   const observation = selectedPin?.observation;
-  const source = data?.sources?.[type === "levels" ? "level" : "quality"];
+  const source = selectedPin && data?.sources?.[selectedPin.dataset === "levels" ? "level" : "quality"];
+  const unavailable = type === "all" ? data?.levels === null && data?.quality === null : data?.[type] === null;
   return <div className="space-y-5">
     <div className={`${panel} eco-filter-row`}>
     <label>District
@@ -64,26 +68,28 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
       {data && <label className="eco-field">Map dataset
         <select className="eco-select" value={type}
           onChange={event => { setType(event.target.value); setSelected(null); }}>
-          <option value="levels">Groundwater level stations</option><option value="quality">Groundwater chemistry stations</option>
+          <option value="levels">Groundwater Levels</option>
+          <option value="quality">Groundwater Chemistry</option>
+          <option value="all">Show all mapped stations</option>
         </select>
       </label>}
       </div>
       {!current && <p role="status" className="eco-status">Loading station locations…</p>}
       {current?.error && <p role="alert" className="eco-status">Station locations are temporarily unavailable.</p>}
-      {data && (data[type] === null ? <p role="alert" className="eco-status">Stations for this dataset are unavailable.</p> :
+      {data && (unavailable ? <p role="alert" className="eco-status">Stations for this dataset are unavailable.</p> :
         pins.length ? <>
-          <StationMap pins={pins} selectedPin={selectedPin} onSelectPin={pin => setSelected(pin.id)} focus={selectedPin && [selectedPin.lat, selectedPin.lng]}
+          <StationMap pins={pins} selectedPin={selectedPin} onSelectPin={pin => setSelected(pin.id)}
             label="CGWB groundwater monitoring stations" />
           <label className="eco-field mt-3">Station details
-            <select className="eco-select" value={selected || ""} onChange={event => setSelected(event.target.value)}>
-              <option value="">Select a marker or choose a station</option>
+            <select className="eco-select" value={selectedPin?.id || ""} onChange={event => setSelected(event.target.value)}>
+              <option value="">No station selected</option>
               {pins.map(pin => <option key={pin.id} value={pin.id}>{pin.title}</option>)}
             </select>
           </label>
           {observation && <article aria-live="polite" aria-label="Selected station observation" className="mt-3 rounded-lg border p-4">
             <h3 className="eco-card-title">{selectedPin.title}</h3>
             <p>Latest available observation · {(observation.observed_at || observation.sample_collection_date)?.slice(0,10) || "Date unavailable"}</p>
-            {type === "levels" ? <p>Groundwater level · {observation.measured_value ?? "Unavailable"} {observation.unit}</p> :
+            {selectedPin.dataset === "levels" ? <p>Groundwater level · {observation.measured_value ?? "Unavailable"} {observation.unit}</p> :
               <dl>{observation.parameters.map(parameter => <div key={parameter.parameter_name} className="eco-value-row">
                 <dt>{parameter.parameter_name}</dt><dd>{parameter.measured_value ?? "Unavailable"} {parameter.unit}</dd>
               </div>)}</dl>}
@@ -91,6 +97,6 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
           </article>}
         </> : <p className="eco-status">No station coordinates are available for this selection.</p>)}
     </section>
-    <GroundwaterDashboard key={url} data={data} state={{ status: current ? "loaded" : "loading", error: current?.error }} />
+    <GroundwaterDashboard key={url} data={data} type={type === "all" ? undefined : type} stationId={selectedPin?.id} onStationChange={setSelected} state={{ status: current ? "loaded" : "loading", error: current?.error }} />
   </div>;
 }

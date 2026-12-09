@@ -1,11 +1,12 @@
 "use client";
 import { reservoirSites } from "@/data/reservoirSites";
 import { inKarnataka } from "@/lib/karnatakaScope";
+import { placeDirectory, findPlaces, placeKey } from "@/lib/citizenPlaces";
 import { distanceKm } from "@/lib/citizenWater";
-import EcoGeneChat from "./EcoGeneChat";
+import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import {
   point,
@@ -19,7 +20,7 @@ const MapView = dynamic(
   () => import("./RiskMapInner").then((m) => m.RiskMapInner),
   { ssr: false },
 );
-const names = (rows) => [...new Set(rows.filter(Boolean))].sort();
+const EMPTY = [];
 const layers = [
   ["quality", "Water quality", "ನೀರಿನ ಗುಣಮಟ್ಟ"],
   ["levels", "Groundwater", "ಅಂತರ್ಜಲ"],
@@ -139,9 +140,10 @@ export function CitizenHome({ districts }) {
   const { lang } = useLanguage(),
     kn = lang === "kn";
   const t = (en, ka) => (kn ? ka : en);
-  const [district, D] = useState(""),
-    [block, B] = useState(""),
-    [village, V] = useState("");
+  const [[district, block, village], applyArea] = useState(["", "", ""]);
+  const [draftDistrict, D] = useState(""),
+    [draftBlock, B] = useState(""),
+    [draftVillage, V] = useState("");
   const [gps, G] = useState(null),
     [gpsState, GS] = useState(""),
     [layer, L] = useState("levels"),
@@ -149,13 +151,20 @@ export function CitizenHome({ districts }) {
   const [search, setSearch] = useState("");
   const [question, Q] = useState(""),
     [asked, A] = useState("");
+  const locationRequest = useRef(null);
+  const [mapLocation, setMapLocation] = useState(null);
+  const cancelLocation = useCallback(() => {
+    if (locationRequest.current) clearTimeout(locationRequest.current.timer);
+    locationRequest.current = null;
+  }, []);
+  useEffect(() => cancelLocation, [cancelLocation]);
   const suffix = "?district=" + encodeURIComponent(district);
   const water = useFeed(
     district ? "/api/water-quality/samples" + suffix + "&limit=100" : null,
     true,
   );
   const ground = useFeed(
-    gps ? "/api/groundwater" : district ? "/api/groundwater" + suffix :
+    gps ? "/api/groundwater" : district ? "/api/groundwater" + suffix + "&block=" + encodeURIComponent(block) + "&village=" + encodeURIComponent(village) :
       layer === "quality" ? "/api/groundwater?dataset=quality" :
       layer === "levels" ? "/api/groundwater?dataset=level" : null,
   );
@@ -163,18 +172,37 @@ export function CitizenHome({ districts }) {
   const localImports = process.env.NODE_ENV === "development" && district;
   const flagged = useFeed(localImports ? "/api/water-quality/samples"+suffix+"&report=local-wq2" : null);
   const alerts = useFeed("/api/alerts?limit=3");
-  const rows = water.data?.samples || [];
-  const blocks = names(rows.map((s) => s.locations.block));
-  const inBlock = rows.filter((s) => !block || s.locations.block === block);
-  const villages = names(
-    inBlock.map((s) => s.locations.village || s.locations.gram_panchayat),
-  );
-  const local = inBlock
-    .filter(
-      (s) =>
-        !village ||
-        (s.locations.village || s.locations.gram_panchayat) === village,
-    )
+  const [directoryNeeded, setDirectoryNeeded] = useState(false);
+  const [directoryAttempt, retryDirectory] = useState(0);
+  const [directory, setDirectory] = useState(null);
+  const [directoryFailed, setDirectoryFailed] = useState(false);
+  useEffect(() => {
+    if (!directoryNeeded) return;
+    const controller = new AbortController();
+    fetch("/data/karnataka-places.json", { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error("Place directory unavailable");
+        return response.json();
+      })
+      .then(data => { if (!controller.signal.aborted) setDirectory(data.districts); })
+      .catch(() => { if (!controller.signal.aborted) setDirectoryFailed(true); });
+    return () => controller.abort();
+  }, [directoryNeeded, directoryAttempt]);
+  const rows = water.data?.samples || EMPTY;
+  const flaggedRows = flagged.data?.samples || EMPTY;
+  const places = useMemo(() => placeDirectory(directory, districts, district,
+    [...rows.map(row => row.locations), ...flaggedRows]), [directory, districts, district, rows, flaggedRows]);
+  const districtPlaces = useMemo(() => places.filter(place => place.district === draftDistrict), [places, draftDistrict]);
+  const blocks = districtPlaces.filter(place => place.block && !place.village).map(place => place.block).sort();
+  const villages = districtPlaces.filter(place => place.village && (!draftBlock || placeKey(place.block) === placeKey(draftBlock)))
+    .sort((a, b) => a.village.localeCompare(b.village));
+  const villageId = draftVillage ? placeKey([draftVillage, draftBlock, draftDistrict].filter(Boolean).join(" · ")) : "";
+  function matchesArea(area) {
+    return (!block || placeKey(area?.block) === placeKey(block)) &&
+      (!village || placeKey(area?.village || area?.gram_panchayat) === placeKey(village));
+  }
+  const localFlagged = flaggedRows.filter(matchesArea);
+  const local = rows.filter(row => matchesArea(row.locations))
     .sort((a, b) =>
       String(b.sample_tested_date).localeCompare(String(a.sample_tested_date)),
     );
@@ -198,7 +226,7 @@ export function CitizenHome({ districts }) {
   const infrastructure = (osm.data?.infrastructure || [])
     .filter(
       (r) =>
-        inKarnataka(r,district) && point(r) && (!gps || distanceKm(gps,point(r)) <= 25) &&
+        inKarnataka(r,district) && matchesArea(r) && point(r) && (!gps || distanceKm(gps,point(r)) <= 25) &&
         (layer === "reservoir"
           ? r.infrastructure_type === "reservoir"
           : r.infrastructure_type !== "reservoir"),
@@ -213,7 +241,7 @@ export function CitizenHome({ districts }) {
       strokeColor: "#22496b",
       fillColor: "#4381aa",
     }));
-  const registered = reservoirSites.filter(site => (!district || site.district === district) &&
+  const registered = reservoirSites.filter(site => matchesArea(site) && (!district || site.district === district) &&
     (!gps || distanceKm(gps,[site.lat,site.lng]) <= 25)).map(site => ({
       ...site, id: "register-" + site.title, detail: site.district, strokeColor:"#22496b", fillColor:"#4381aa"
     }));
@@ -237,50 +265,70 @@ export function CitizenHome({ districts }) {
     D(d);
     B("");
     V("");
+  }
+  function clearReportMode() {
     G(null);
+    setMapLocation(null);
     GS("");
     P(null);
     A("");
   }
-  const locations = new Map();
-  for (const name of districts) locations.set(name, { district: name });
-  for (const row of rows) {
-    const area = row.locations;
-    const locality = area.village || area.gram_panchayat;
-    if (area.block)
-      locations.set([area.block, district].join(" · "), {
-        district,
-        block: area.block,
-      });
-    if (locality)
-      locations.set(
-        [locality, area.block, district].filter(Boolean).join(" · "),
-        { district, block: area.block, village: locality },
-      );
+  const matches = findPlaces(places, search, draftDistrict);
+  function cancelGpsSearch() {
+    cancelLocation();
+    GS("");
   }
-  const matches = search.trim()
-    ? [...locations]
-        .filter(([name]) =>
-          name.toLowerCase().includes(search.trim().toLowerCase()),
-        )
-        .slice(0, 10)
-    : [];
   function locate() {
-    if (!navigator.geolocation) {
-      GS("error");
+    if (locationRequest.current) return;
+    if (!window.isSecureContext) {
+      GS("insecure");
       return;
     }
+    const geolocation = navigator.geolocation;
+    if (!geolocation) {
+      GS("unsupported");
+      return;
+    }
+    const request = {};
+    locationRequest.current = request;
     GS("loading");
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        choose("");
-        G([coords.latitude, coords.longitude]);
-        GS("ok");
-      },
-      () => GS("error"),
-      { timeout: 10000, maximumAge: 0 },
-    );
+    function finish(status) {
+      if (locationRequest.current !== request) return false;
+      cancelLocation();
+      GS(status);
+      return true;
+    }
+    // The native timeout may start only after the permission prompt is resolved.
+    request.timer = setTimeout(() => finish("timeout"), 25000);
+    try {
+      geolocation.getCurrentPosition(
+        ({ coords }) => {
+          if (!finish("ok")) return;
+          choose("");
+          applyArea(["", "", ""]);
+          clearReportMode();
+          const point = [coords.latitude, coords.longitude];
+          G(point);
+          setMapLocation({ point, accuracy: coords.accuracy });
+          GS("ok");
+          document.getElementById("water-map")?.scrollIntoView({ block: "start" });
+        },
+        ({ code }) => finish({1: "denied", 2: "unavailable", 3: "timeout"}[code] || "unavailable"),
+        { enableHighAccuracy: true, timeout: 18000, maximumAge: 0 },
+      );
+    } catch {
+      finish("unavailable");
+    }
   }
+  const locationMessage = {
+    insecure: t("Location requires HTTPS. Open the secure EcoGene site and try again.", "ಸ್ಥಳಕ್ಕಾಗಿ HTTPS ಅಗತ್ಯ. ಸುರಕ್ಷಿತ ಇಕೋಜೀನ್ ತಾಣವನ್ನು ತೆರೆಯಿರಿ."),
+    unsupported: t("This browser does not support device location. Choose a district.", "ಈ ಬ್ರೌಸರ್ ಸಾಧನದ ಸ್ಥಳವನ್ನು ಬೆಂಬಲಿಸುವುದಿಲ್ಲ. ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ."),
+    denied: t("Location access was denied. Allow it in your browser’s site settings and try again.", "ಸ್ಥಳ ಪ್ರವೇಶವನ್ನು ನಿರಾಕರಿಸಲಾಗಿದೆ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅನುಮತಿ ನೀಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."),
+    unavailable: t("Your device could not determine its location. Check that device Location Services are on, then try again.", "ಸಾಧನವು ಸ್ಥಳವನ್ನು ಪತ್ತೆ ಮಾಡಲಿಲ್ಲ. ಸ್ಥಳ ಸೇವೆಗಳನ್ನು ಆನ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."),
+    timeout: t("Location took too long. Check for a permission prompt or move to an open area, then try again.", "ಸ್ಥಳ ಪತ್ತೆಗೆ ಹೆಚ್ಚು ಸಮಯ ಹಿಡಿಯಿತು. ಅನುಮತಿ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ತೆರೆದ ಸ್ಥಳದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."),
+    loading: t("Finding your location… Allow access if your browser asks.", "ಸ್ಥಳ ಹುಡುಕಲಾಗುತ್ತಿದೆ… ಬ್ರೌಸರ್ ಕೇಳಿದರೆ ಅನುಮತಿ ನೀಡಿ."),
+    ok: t("Location found. Look for the blue Your location marker on the map.", "ಸ್ಥಳ ಪತ್ತೆಯಾಗಿದೆ. ನಕ್ಷೆಯಲ್ಲಿ ನೀಲಿ ಗುರುತನ್ನು ನೋಡಿ."),
+  }[gpsState];
   const recent = latestParameter(local, /fluoride/i);
   function answer(q) {
     if (/safe|drink|health|potable|ಸುರಕ್ಷಿತ|ಕುಡಿಯ/i.test(q)) return caveat;
@@ -367,42 +415,50 @@ export function CitizenHome({ districts }) {
           </div>
         </div>
       </header>
-      <section id="area" className="cit-panel no-print">
+      <section id="area" className="cit-panel no-print" onFocus={() => setDirectoryNeeded(true)}>
         <h2>{t("Find a location", "ಸ್ಥಳ ಹುಡುಕಿ")}</h2>
+        <form onSubmit={event => {
+          event.preventDefault();
+          if (!draftDistrict || search.trim() || (draftDistrict === district && draftBlock === block && draftVillage === village)) return;
+          cancelLocation();
+          clearReportMode();
+          applyArea([draftDistrict, draftBlock, draftVillage]);
+        }}>
         <label>
           {t(
-            "Search districts or published places",
-            "ಜಿಲ್ಲೆ ಅಥವಾ ಪ್ರಕಟಿತ ಸ್ಥಳ ಹುಡುಕಿ",
+            "Search by district, taluk or village",
+            "ಜಿಲ್ಲೆ, ತಾಲ್ಲೂಕು ಅಥವಾ ಗ್ರಾಮದ ಹೆಸರಿನಿಂದ ಹುಡುಕಿ",
           )}
           <input
             type="search"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => { cancelGpsSearch(); setDirectoryNeeded(true); setSearch(e.target.value); }}
             placeholder={t("Search by name", "ಹೆಸರಿನಿಂದ ಹುಡುಕಿ")}
           />
         </label>
         {search && (
           <div role="group" aria-label={t("Matching places", "ಹೊಂದುವ ಸ್ಥಳಗಳು")}>
             {matches.length ? (
-              matches.map(([name, area]) => (
+              matches.map((area) => (
                 <button
                   type="button"
-                  key={name}
+                  key={area.id}
                   onClick={() => {
+
+                    cancelLocation();
                     choose(area.district);
                     B(area.block || "");
                     V(area.village || "");
                   }}
                 >
-                  {name}
+                  {kn && area.native ? area.native + " · " : ""}{area.label}
                 </button>
               ))
             ) : (
               <p>
-                {t(
-                  "No match. Select a district to search its published localities.",
-                  "ಹೊಂದುವ ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ. ಪ್ರಕಟಿತ ಗ್ರಾಮಗಳನ್ನು ಹುಡುಕಲು ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ.",
-                )}
+                {directoryFailed ? t("Place directory unavailable.", "ಸ್ಥಳಗಳ ಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ.") : !directory ? t("Loading places…", "ಸ್ಥಳಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ…") :
+                  district ? t("No matching place in this district. Clear the district to search all Karnataka.", "ಈ ಜಿಲ್ಲೆಯಲ್ಲಿ ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ. ರಾಜ್ಯದಾದ್ಯಂತ ಹುಡುಕಲು ಜಿಲ್ಲೆಯ ಆಯ್ಕೆ ತೆರವುಗೊಳಿಸಿ.") :
+                  t("No matching place. Try another spelling.", "ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ. ಇನ್ನೊಂದು ಕಾಗುಣಿತ ಪ್ರಯತ್ನಿಸಿ.")}
               </p>
             )}
           </div>
@@ -412,8 +468,8 @@ export function CitizenHome({ districts }) {
             {t("District", "ಜಿಲ್ಲೆ")}
             <select
               aria-label={t("District", "ಜಿಲ್ಲೆ")}
-              value={district}
-              onChange={(e) => choose(e.target.value)}
+              value={draftDistrict}
+              onChange={(e) => { cancelLocation(); setDirectoryNeeded(true); choose(e.target.value); }}
             >
               <option value="">
                 {t("Choose a district", "ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ")}
@@ -427,15 +483,17 @@ export function CitizenHome({ districts }) {
             {t("Taluk / block", "ತಾಲ್ಲೂಕು / ಬ್ಲಾಕ್")}
             <select
               disabled={!blocks.length}
-              value={block}
+              value={draftBlock}
               onChange={(e) => {
+                cancelGpsSearch();
+                setSearch("");
                 B(e.target.value);
                 V("");
                 A("");
               }}
             >
               <option value="">
-                {t("All published areas", "ಎಲ್ಲ ಪ್ರಕಟಿತ ಪ್ರದೇಶಗಳು")}
+                {t("All taluks / blocks", "ಎಲ್ಲ ತಾಲ್ಲೂಕುಗಳು")}
               </option>
               {blocks.map((d) => (
                 <option key={d}>{d}</option>
@@ -446,41 +504,44 @@ export function CitizenHome({ districts }) {
             {t("Village / locality", "ಗ್ರಾಮ / ಸ್ಥಳ")}
             <select
               disabled={!villages.length}
-              value={village}
+              value={villageId}
               onChange={(e) => {
-                V(e.target.value);
+                cancelGpsSearch();
+                setSearch("");
+                const place = villages.find(item => item.id === e.target.value);
+                if (place) B(place.block);
+                V(place?.village || "");
                 A("");
               }}
             >
               <option value="">{t("All localities", "ಎಲ್ಲ ಸ್ಥಳಗಳು")}</option>
-              {villages.map((d) => (
-                <option key={d}>{d}</option>
+              {villages.map(place => (
+                <option key={place.id} value={place.id}>{kn && place.native ? place.native : place.village}{!draftBlock && place.block ? " · " + place.block : ""}</option>
               ))}
             </select>
           </label>
         </div>
-        <button onClick={locate} disabled={gpsState === "loading"}>
-          {t(
-            "Use my location for nearby stations",
-            "ಹತ್ತಿರದ ಕೇಂದ್ರಗಳಿಗಾಗಿ ನನ್ನ ಸ್ಥಳ ಬಳಸಿ",
-          )}
+        {directoryNeeded && !directory && <p role="status">{directoryFailed ?
+          <button type="button" onClick={() => { setDirectoryFailed(false); retryDirectory(n => n + 1); }}>
+            {t("Retry place directory", "ಸ್ಥಳಗಳ ಪಟ್ಟಿಯನ್ನು ಮತ್ತೆ ಪಡೆಯಿರಿ")}
+          </button> : t("Loading place directory…", "ಸ್ಥಳಗಳ ಪಟ್ಟಿ ಪಡೆಯಲಾಗುತ್ತಿದೆ…")}</p>}
+        <button type="submit" className="eco-action eco-action-primary" disabled={!draftDistrict || Boolean(search.trim()) || (draftDistrict === district && draftBlock === block && draftVillage === village)}>
+          {t("Search Location", "ಸ್ಥಳ ಹುಡುಕಿ")}
         </button>
-        <p role="status">
-          {gpsState === "error"
-            ? t(
-                "Location unavailable. Choose a district instead.",
-                "ಸ್ಥಳ ಲಭ್ಯವಿಲ್ಲ. ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ.",
-              )
-            : gpsState === "loading"
-              ? t(
-                  "Waiting for location permission…",
-                  "ಸ್ಥಳ ಅನುಮತಿಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ…",
-                )
-              : t(
-                  "Nearby search uses a 25 km radius. Your coordinates stay in this browser.",
-                  "ಹತ್ತಿರದ ಹುಡುಕಾಟದ ವ್ಯಾಪ್ತಿ 25 ಕಿ.ಮೀ. ನಿಮ್ಮ ಸ್ಥಾನ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿಯೇ ಉಳಿಯುತ್ತದೆ.",
-                )}
-        </p>
+        <button type="button" onClick={() => { cancelLocation(); choose(""); clearReportMode(); applyArea(["", "", ""]); }}>{t("Reset location", "ಸ್ಥಳ ತೆರವುಗೊಳಿಸಿ")}</button>
+        </form>
+        {district && !ground.data && !ground.error && <p role="status">{t("Searching for observations…", "ವೀಕ್ಷಣೆಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…")}</p>}
+        <small><a href="https://lgdirectory.gov.in/">{t("Place names · Local Government Directory", "ಸ್ಥಳನಾಮಗಳು · ಸ್ಥಳೀಯ ಆಡಳಿತ ನಿರ್ದೇಶಿಕೆ")}</a></small>
+        <div><button type="button" onClick={locate} disabled={gpsState === "loading"}>
+          {gpsState === "loading" ? t("Finding your location…", "ಸ್ಥಳ ಹುಡುಕಲಾಗುತ್ತಿದೆ…") :
+            gpsState && gpsState !== "ok" ? t("Retry location", "ಸ್ಥಳಕ್ಕಾಗಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ") :
+            t("Use my location for nearby stations", "ಹತ್ತಿರದ ಕೇಂದ್ರಗಳಿಗಾಗಿ ನನ್ನ ಸ್ಥಳ ಬಳಸಿ")}
+        </button>
+        {gpsState === "loading" && <button type="button" onClick={cancelGpsSearch}>{t("Cancel location search", "ಸ್ಥಳ ಹುಡುಕಾಟ ರದ್ದುಮಾಡಿ")}</button>}</div>
+        <p role="status">{locationMessage || t(
+          "Nearby search uses a 25 km radius. Your coordinates stay in this browser.",
+          "ಹತ್ತಿರದ ಹುಡುಕಾಟದ ವ್ಯಾಪ್ತಿ 25 ಕಿ.ಮೀ. ನಿಮ್ಮ ಸ್ಥಾನ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿಯೇ ಉಳಿಯುತ್ತದೆ.",
+        )}</p>
       </section>
       <section className="cit-panel">
         <h2>{t("Local water report", "ಸ್ಥಳೀಯ ನೀರಿನ ವರದಿ")}</h2>
@@ -547,10 +608,10 @@ export function CitizenHome({ districts }) {
           <p>{t("This district report covers flagged villages only. It does not describe every water source.","ಈ ಜಿಲ್ಲಾ ವರದಿ ಗುರುತಿಸಲಾದ ಗ್ರಾಮಗಳಿಗೆ ಮಾತ್ರ ಸಂಬಂಧಿಸಿದೆ. ಇದು ಎಲ್ಲಾ ನೀರಿನ ಮೂಲಗಳ ವರದಿಯಲ್ಲ.")}</p>
           <FeedState feed={flagged} kn={kn}/>
           {flagged.data && <><p>{district} · {t("Source checked","ಮೂಲ ಪರಿಶೀಲಿಸಿದ ಸಮಯ")} {flagged.data.checked.slice(0,10)} · <a href="https://ejalshakti.gov.in/WQMIS/Report/Report_remedial">JJM WQMIS WQ2</a></p>
-          {flagged.data.samples.length ? <details><summary>{t("View district samples","ಜಿಲ್ಲೆಯ ಮಾದರಿಗಳನ್ನು ನೋಡಿ")} ({flagged.data.samples.length})</summary>
-          {flagged.data.samples.map(row=><article key={row.id}><strong>{row.village} · {row.block}</strong><p>{t("Tested","ಪರೀಕ್ಷಿಸಿದ ದಿನಾಂಕ")} {row.tested}</p>
+          {localFlagged.length ? <details><summary>{t("View district samples","ಜಿಲ್ಲೆಯ ಮಾದರಿಗಳನ್ನು ನೋಡಿ")} ({localFlagged.length})</summary>
+          {localFlagged.map(row=><article key={row.id}><strong>{row.village} · {row.block}</strong><p>{t("Tested","ಪರೀಕ್ಷಿಸಿದ ದಿನಾಂಕ")} {row.tested}</p>
           <p>{row.parameters.map(p=>p.name+" "+p.value+" "+p.unit).join(" · ")}</p></article>)}</details> :
-          <p>{t("No published numeric results in this district report.","ಈ ಜಿಲ್ಲಾ ವರದಿಯಲ್ಲಿ ಪ್ರಕಟಿತ ಸಂಖ್ಯಾತ್ಮಕ ಫಲಿತಾಂಶಗಳಿಲ್ಲ.")}</p>}</>}
+          <p>{t("No published numeric results for this selection in the district report.","ಈ ಆಯ್ಕೆಗೆ ಜಿಲ್ಲಾ ವರದಿಯಲ್ಲಿ ಪ್ರಕಟಿತ ಸಂಖ್ಯಾತ್ಮಕ ಫಲಿತಾಂಶಗಳಿಲ್ಲ.")}</p>}</>}
         </section>}
         <nav className="no-print flex flex-wrap items-center gap-4" aria-label={t("Local help","ಸ್ಥಳೀಯ ಸಹಾಯ")}>
           <Link className="eco-page-action" href="/laboratories">{t("Find a laboratory for a water test","ನೀರಿನ ಪರೀಕ್ಷೆಗೆ ಪ್ರಯೋಗಾಲಯ ಹುಡುಕಿ")}</Link>
@@ -560,7 +621,7 @@ export function CitizenHome({ districts }) {
         <p>
           {gps
             ? t("Nearby geocoded stations", "ಹತ್ತಿರದ ವೀಕ್ಷಣಾ ಕೇಂದ್ರಗಳು")
-            : t(
+            : village || block ? t("Only stations with a matching published administrative location are included.", "ಆಯ್ದ ಪ್ರದೇಶಕ್ಕೆ ಹೊಂದುವ ಕೇಂದ್ರಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ.") : t(
                 "District coverage. Village distances require verified coordinates.",
                 "ಜಿಲ್ಲೆಯ ವ್ಯಾಪ್ತಿ. ಗ್ರಾಮದಿಂದ ದೂರ ತಿಳಿಯಲು ದೃಢೀಕೃತ ನಿರ್ದೇಶಾಂಕಗಳು ಅಗತ್ಯ.",
               )}
@@ -570,7 +631,7 @@ export function CitizenHome({ districts }) {
             <FeedState feed={ground} kn={kn} />
             {ground.data && (
               <>
-                <StationList stations={stations} t={t} missing={missing} />
+                <StationList stations={stations} t={t} missing={village ? t("No verified village-level station coverage for this selection.", "ಈ ಗ್ರಾಮಕ್ಕೆ ದೃಢೀಕೃತ ಕೇಂದ್ರಗಳ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ.") : missing} />
                 {(ground.data.levels === null ||
                   ground.data.quality === null) && (
                   <p>
@@ -640,6 +701,8 @@ export function CitizenHome({ districts }) {
         {layer === "reservoir" && <p>{t("Verified dam locations. Coverage is partial. Water levels are unavailable on this layer.","ದೃಢೀಕರಿಸಿದ ಅಣೆಕಟ್ಟು ಸ್ಥಳಗಳು. ಕೆಲವು ಸ್ಥಳಗಳ ಮಾಹಿತಿ ಮಾತ್ರ ಲಭ್ಯ. ಈ ಪದರದಲ್ಲಿ ನೀರಿನ ಮಟ್ಟ ಲಭ್ಯವಿಲ್ಲ.")}</p>}
         <MapView
           pins={pins}
+          userLocation={mapLocation}
+          userLocationLabel={t("Your location", "ನಿಮ್ಮ ಸ್ಥಳ")}
           selectedPin={active}
           focus={active ? [active.lat, active.lng] : null}
           onSelectPin={selectMapPin}
@@ -663,7 +726,7 @@ export function CitizenHome({ districts }) {
           <label>
             {t("Mapped site", "ದಾಖಲಾದ ಸ್ಥಳ")}
             <select value={selected || ""} onChange={(e) => P(e.target.value)}>
-              <option value="">—</option>
+              <option value="">{t("Choose a mapped site", "ದಾಖಲಾದ ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ")}</option>
               {pins.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.title}
@@ -681,8 +744,13 @@ export function CitizenHome({ districts }) {
         )}
       </section>
       <section id="ecogene-ai" className="cit-panel no-print">
-        <h2>{t("Ask EcoGene AI", "ಇಕೋಜೀನ್ AI ಕೇಳಿ")}</h2>
-        <EcoGeneChat key={district} district={district} />
+        <h2 className="eco-ai-heading">
+          <Image src="/images/ecogene-ai-mark.svg" alt="" width={32} height={32} className="eco-logo" />
+          {t("Ask EcoGene AI", "ಇಕೋಜೀನ್ AI ಕೇಳಿ")}
+        </h2>
+        <Link href={district ? "/ai?district=" + encodeURIComponent(district) : "/ai"} className="eco-page-action">
+          {t("Open EcoGene AI chat", "ಇಕೋಜೀನ್ AI ಚಾಟ್ ತೆರೆಯಿರಿ")}
+        </Link>
         <details><summary>{t("Local report guide", "ಸ್ಥಳೀಯ ವರದಿ ಮಾರ್ಗದರ್ಶಿ")}</summary>
         <p>
           {t(

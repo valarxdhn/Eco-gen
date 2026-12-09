@@ -28,7 +28,7 @@ export function DistrictAnalytics({ districts }) {
             <CartesianGrid horizontal={false} strokeDasharray="3 3" />
             <XAxis type="number" tickCount={4} tickFormatter={displayCount} tick={{ fontSize: 10 }} label={{ value: "Number of tests", position: "insideBottom", offset: -9, fontSize: 11 }} />
             <YAxis type="category" dataKey="name" width={112} interval={0} tick={{ fontSize: 10 }} />
-            <Tooltip formatter={displayCount} />
+            <Tooltip wrapperClassName="eco-chart-tooltip" formatter={displayCount} />
             <Legend verticalAlign="top" />
             <Bar dataKey="planned" name="Planned" fill="#557e84" isAnimationActive={false} />
             <Bar dataKey="achieved" name="Achieved" fill="#175941" isAnimationActive={false} />

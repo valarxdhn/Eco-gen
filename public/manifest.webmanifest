@@ -2,6 +2,7 @@
   "name": "EcoGene",
   "short_name": "EcoGene",
   "description": "Community water quality monitoring and environmental risk reporting platform.",
+  "icons": [{ "src": "/images/ecogene-mark.svg", "sizes": "any", "type": "image/svg+xml" }],
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F5F7FA",

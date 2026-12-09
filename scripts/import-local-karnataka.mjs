@@ -38,7 +38,7 @@ export function importResource(db, kind, {csv,total}) {
   db.exec("BEGIN IMMEDIATE");
   try {
     const previous = db.prepare("SELECT * FROM feeds WHERE kind=?").get(kind);
-    if (previous?.digest === digest && previous.total === total) {
+    if (previous?.digest === digest && previous.total === total && db.prepare("SELECT json_type(record, '$.station.block') AS field FROM observations WHERE kind=? LIMIT 1").get(kind)?.field) {
       db.prepare("UPDATE feeds SET checked=? WHERE kind=?").run(checked,kind);
       db.exec("COMMIT");
       return {kind, unchanged:true, total};
@@ -57,7 +57,7 @@ export function importResource(db, kind, {csv,total}) {
       const r = normalizeGroundwaterRecord(raw,kind);
       const district = canonicalDistrict(raw.District);
       if (!r || !district) { excluded++; continue; }
-      const station = {id:r.stationKey,station_name:r.station,state:r.state,district:r.district,latitude:r.latitude,longitude:r.longitude};
+      const station = {id:r.stationKey,station_name:r.station,state:r.state,district:r.district,block:r.block ?? null,village:r.village ?? null,latitude:r.latitude,longitude:r.longitude};
       const record = kind === "level"
         ? {id:r.recordKey,station,observed_at:r.observedAt,measured_value:r.level,unit:"m"}
         : {id:r.recordKey,station,sample_collection_date:r.observedAt.slice(0,10),parameters:r.parameters.map(p=>({parameter_name:p.name,measured_value:p.value,unit:p.unit}))};

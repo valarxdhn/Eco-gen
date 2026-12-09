@@ -102,8 +102,6 @@
 .eco-sidebar { background: #fcfdfb; border-bottom: 1px solid var(--eco-line); }
 .eco-sidebar-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 0 1rem; }
 .eco-brand { display: inline-flex; align-items: center; gap: .65rem; min-height: 4.25rem; font-size: 1.075rem; font-weight: 760; letter-spacing: -.03em; }
-.eco-brand-mark { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .7rem; background: #164e3d; color: #fff; }
-.eco-brand-secondary { color: var(--eco-green); }
 .eco-menu-toggle { padding: .45rem; border: 1px solid var(--eco-line); border-radius: .55rem; }
 .eco-navigation { display: none; flex-direction: column; gap: .2rem; width: 100%; padding: .35rem 0 1rem; }
 .eco-navigation[data-open="true"] { display: flex; }
@@ -313,3 +311,71 @@
 @media print {
   .cit-panel { box-shadow: none; border: 0; }
 }
+
+.eco-logo { flex: none; object-fit: contain; }
+.eco-ai-heading, .eco-footer-brand { display: flex; align-items: center; gap: .6rem; }
+
+
+/* Feedback, controls and surfaces shared across the public workspace. */
+.eco-workspace {
+  --eco-radius: .65rem;
+  --eco-control-radius: .45rem;
+  --eco-focus: #166487;
+  --eco-tint: #edf4ef;
+}
+.eco-surface, .eco-metric, .eco-figure, .cit-panel { border-radius: var(--eco-radius); }
+.eco-figure { border-color: var(--eco-line); }
+.eco-page-action, .eco-select, .cit-panel :is(input, select),
+.eco-report-form :is(input, select, textarea), .eco-workspace [data-slot="button"] {
+  border-radius: var(--eco-control-radius);
+}
+.eco-workspace :is(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--eco-focus);
+  outline-offset: 3px;
+}
+.eco-workspace .eco-hero :focus-visible { outline-color: #fff; }
+.eco-ai-brand:is(:hover, [aria-current="page"]), .eco-menu-toggle:hover { background: var(--eco-tint); }
+.eco-workspace :is(.eco-page-action, .eco-ai-brand, .eco-nav-link) svg { flex: none; }
+.cit-panel button:not(:disabled):hover { box-shadow: inset 0 0 0 1px currentColor; }
+.eco-workspace :is(button, input, select, textarea):disabled { cursor: not-allowed; }
+.eco-report-form label { margin-bottom: .35rem; }
+.eco-report-form :is(input, select, textarea):user-invalid { border-color: #a23828; }
+.eco-loading, .eco-feedback {
+  padding: .8rem 1rem;
+  border: 1px solid var(--eco-line);
+  border-radius: var(--eco-radius);
+  background: #f5f8f6;
+  color: var(--eco-muted);
+  font-size: .875rem;
+}
+.eco-feedback[role="alert"] { background: #fff3ed; color: #862f22; border-color: #eac2b6; }
+.eco-loading span { display: block; width: min(70%, 19rem); height: .625rem; margin-top: .7rem; border-radius: 1rem; background: #dce8e1; }
+.eco-map-tooltip.leaflet-tooltip {
+  border: 1px solid #b9cfd8;
+  border-radius: var(--eco-control-radius);
+  padding: .35rem .6rem;
+  color: #173e52;
+  font-weight: 650;
+}
+.eco-chart-tooltip .recharts-default-tooltip {
+  border-radius: var(--eco-control-radius);
+  box-shadow: 0 3px 10px #192e231b;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+  max-width: min(16rem, 68vw);
+  white-space: normal !important;
+}
+.eco-chart-tooltip .recharts-tooltip-label { color: var(--eco-ink); font-weight: 700; }
+@media (max-width: 36rem) {
+  .eco-report-form > .grid > div, .eco-topbar-tools { min-width: 0; }
+  .eco-topbar .eco-frame { padding-block: .25rem; }
+}
+
+
+.eco-user-location {
+  background: #1262a3;
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #1262a3, 0 0 0 6px #1262a337;
+}
+.eco-user-location:focus-visible { outline: 3px solid #173e52; outline-offset: 4px; }
