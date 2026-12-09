@@ -1,4 +1,4 @@
-# This branch is used for CI verification without automatic database migrations.
+# Apply reviewed production changes separately from GitHub verification.
 [db.migrations]
 enabled = false
 

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import snapshot from "../data/official/wqmis-karnataka-2026-12-08.json" with { type: "json" };
 import { buildReadingsCsv } from "../src/lib/csv.js";
 import { listGovRecords } from "../src/lib/dataService.js";
-import { inKarnataka, publicDistrict } from "../src/lib/karnatakaScope.js";
+import { dayAfter, inKarnataka, publicDateRange, publicDistrict } from "../src/lib/karnatakaScope.js";
 import { fetchWaterQualitySamples, isWqmisMeasurement } from "../src/lib/supabaseDataLayer.js";
 import { districtCoverage, districtReports, laboratoryDirectory, laboratoryTesting, loadDistrictReports } from "../src/lib/wqmisPublished.js";
 import { upsertWqmisRecords } from "../src/lib/wqmisService.js";
@@ -16,6 +16,21 @@ const places = [
   { id: "inside2", state: "Karnataka", district: "Kolar", station_name: "Kolar second site" },
   { id: "other", state: "Karnataka", district: "Mysore", station_name: "Mysuru monitoring site" },
 ];
+
+test("water filters reject invalid calendar dates and include the final whole UTC day", async t => {
+  for (const date of ["2026", "2026-02-31", "2025-02-29", "2026-01-01T24:00:00Z", "9 Dec 2026", "2026-02-31T15:00:00+05:30"]) {
+    assert.throws(() => publicDateRange(date), { code: "ECOGENE_PUBLIC_FILTER" });
+  }
+  assert.doesNotThrow(() => publicDateRange("2024-02-29", "2024-02-29"));
+  assert.doesNotThrow(() => publicDateRange("2026-04-30T23:59:59.999Z", "2026-04-30"));
+  assert.throws(() => publicDateRange("2026-05-01", "2026-04-30"), { code: "ECOGENE_PUBLIC_FILTER" });
+  assert.equal(dayAfter("2026-04-30"), "2026-05-01T00:00:00.000Z");
+  installReadFixture(t, url => {
+    assert.equal(url.searchParams.get("sample_date"), "lt.2026-05-01T00:00:00.000Z");
+    return [];
+  });
+  await listGovRecords({ to: "2026-04-30" });
+});
 
 function configureFixtureCredentials(t) {
   for (const [name, value] of Object.entries({

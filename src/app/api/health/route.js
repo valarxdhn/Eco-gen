@@ -23,7 +23,7 @@ export async function GET() {
       const admin = createAdminSupabaseClient();
       const { error } = await measureSupabaseRequest(
         "wqmis_normalized_records", "health_probe",
-        admin.from("wqmis_normalized_records").select("id").limit(1)
+        admin.from("wqmis_normalized_records").select("id").limit(1).abortSignal(AbortSignal.timeout(6500))
       );
       if (error) {
         errorCode = classifyDatabaseError(error).errorCode;

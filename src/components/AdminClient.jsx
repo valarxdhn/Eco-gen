@@ -10,11 +10,12 @@ import {
 } from "@/components/StatusBadges";
 import { DEFAULT_THRESHOLDS } from "@/lib/anomaly";
 import { formatLocalDateTime } from "@/lib/format";
+import { ACTIVE_WATER_SCOPE } from "@/lib/karnatakaScope";
 import { INDIA_STATE_DISTRICTS, OSM_INFRA_CATEGORIES } from "@/lib/osmAreas";
 
 export function AdminClient() {
-  const [session, setSession] = useState({ authenticated: false, role: "viewer", mode: "demo" });
-  const [email, setEmail] = useState("admin@ecogene.local");
+  const [session, setSession] = useState({ authenticated: false, role: "viewer", mode: null });
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState(null);
 
@@ -44,7 +45,7 @@ export function AdminClient() {
   const [wqmisState, setWqmisState] = useState("Karnataka");
   const [wqmisDistrict, setWqmisDistrict] = useState("");
   const [wqmisReportType, setWqmisReportType] = useState("WQ4");
-  const [wqmisFinYear, setWqmisFinYear] = useState("2025-2026");
+  const [wqmisFinYear, setWqmisFinYear] = useState(ACTIVE_WATER_SCOPE.financialYear);
   const [wqmisSyncing, setWqmisSyncing] = useState(false);
   const [wqmisSyncResult, setWqmisSyncResult] = useState(null);
   const [wqmisFile, setWqmisFile] = useState(null);
@@ -751,6 +752,7 @@ export function AdminClient() {
                 aria-label="Financial Year"
                 className="rounded border border-[#C6D5E0] bg-white px-2.5 py-1.5"
               >
+                <option value={ACTIVE_WATER_SCOPE.financialYear}>FY {ACTIVE_WATER_SCOPE.financialYearLabel}</option>
                 <option value="2025-2026">FY 2025-2026</option>
                 <option value="2024-2025">FY 2024-2025</option>
                 <option value="2023-2024">FY 2023-2024</option>

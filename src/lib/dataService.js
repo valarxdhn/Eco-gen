@@ -20,7 +20,7 @@ import { measureSupabaseRequest } from "./performance.js";
 import {
   PUBLIC_GOVERNMENT_PORTALS,
 } from "./publicDataPolicy.js";
-import { inKarnataka, invalidPublicFilter, publicDateRange, publicPagination, scopeKarnatakaQuery } from "./karnatakaScope.js";
+import { dayAfter, inKarnataka, invalidPublicFilter, publicDateRange, publicPagination, scopeKarnatakaQuery } from "./karnatakaScope.js";
 
 function sanitizeDevice(device) {
   if (!device) return null;
@@ -105,11 +105,13 @@ export async function listReadings({
   page = 1,
   limit = 25,
 } = {}) {
+  publicDateRange(from, to);
+  const end = dayAfter(to);
   if (isDemoDataMode()) {
     let rows = [...demoReadings];
     if (deviceId) rows = rows.filter((r) => r.device_id === deviceId);
     if (from) rows = rows.filter((r) => Date.parse(r.recorded_at) >= Date.parse(from));
-    if (to) rows = rows.filter((r) => Date.parse(r.recorded_at) <= Date.parse(to));
+    if (to) rows = rows.filter((r) => end ? Date.parse(r.recorded_at) < Date.parse(end) : Date.parse(r.recorded_at) <= Date.parse(to));
     rows.sort((a, b) => Date.parse(b.recorded_at) - Date.parse(a.recorded_at));
     const safePage = Math.max(1, Number(page) || 1);
     const safeLimit = Math.min(500, Math.max(1, Number(limit) || 25));
@@ -133,7 +135,7 @@ export async function listReadings({
 
     if (deviceId) query = query.eq("device_id", deviceId);
     if (from) query = query.gte("recorded_at", from);
-    if (to) query = query.lte("recorded_at", to);
+    if (to) query = end ? query.lt("recorded_at", end) : query.lte("recorded_at", to);
 
     const start = (safePage - 1) * safeLimit;
     const { data, count, error } = await measureSupabaseRequest(
@@ -161,6 +163,7 @@ export async function listGovRecords({
   publicOnly = true,
 } = {}) {
   publicDateRange(from, to);
+  const end = dayAfter(to);
   if (parameter && !["tds_ppm", "turbidity_ntu"].includes(parameter)) throw invalidPublicFilter("Unknown parameter.");
   const { page: safePage, limit: safeLimit } = publicPagination(page, limit, 500);
   const start = (safePage - 1) * safeLimit;
@@ -170,7 +173,7 @@ export async function listGovRecords({
     let rows = demoGovernmentRecords.filter(row => (!publicOnly || inKarnataka(row, district)) && available(row));
     if (agency) rows = rows.filter((r) => r.source_agency === agency);
     if (from) rows = rows.filter((r) => Date.parse(r.sample_date) >= Date.parse(from));
-    if (to) rows = rows.filter((r) => Date.parse(r.sample_date) <= Date.parse(to));
+    if (to) rows = rows.filter((r) => end ? Date.parse(r.sample_date) < Date.parse(end) : Date.parse(r.sample_date) <= Date.parse(to));
     rows.sort((a, b) => Date.parse(b.sample_date) - Date.parse(a.sample_date));
     return {
       records: rows.slice(start, start + safeLimit),
@@ -193,7 +196,7 @@ export async function listGovRecords({
 
     if (agency) query = query.eq("source_agency", agency);
     if (from) query = query.gte("sample_date", from);
-    if (to) query = query.lte("sample_date", to);
+    if (to) query = end ? query.lt("sample_date", end) : query.lte("sample_date", to);
 
     const { data, count, error } = await query.range(start, start + safeLimit - 1);
     if (error) throw error;

@@ -26,8 +26,13 @@ export function LabRecordsClient() {
     const results = await Promise.allSettled([
       read("/api/gov-data?limit=50").then((json) => setGovRecords(json.records || [])),
       (async () => {
-        const session = await read("/api/auth/session").catch(() => null);
-        const json = await read(session?.authenticated ? "/api/lab-records?scope=staff" : "/api/lab-records");
+        const session = await read("/api/auth/session");
+        if (!session.authenticated) {
+          setRecords([]);
+          setStaffOnly(true);
+          return;
+        }
+        const json = await read("/api/lab-records?scope=staff");
         setRecords(json.records || []);
         setStaffOnly(json.access === "staff_only");
       })(),

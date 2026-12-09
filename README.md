@@ -15,7 +15,7 @@ EcoGene Watch is a software-only water-quality information platform. It brings t
 
 The Next.js App Router serves the dashboard and API routes. Route handlers call JavaScript services for WQMIS collection, government API retrieval, normalization, imports, mapping, and database access. Supabase stores raw source records separately from normalized water-quality records so imports remain traceable.
 
-The app defaults to live mode. If a data source or Supabase configuration is unavailable, the API reports an error or an empty state; the app does not silently substitute simulated records. Demo fixtures remain in the repository for existing tests and explicitly selected local previews. Production always resolves to live mode.
+The app defaults to live mode. A missing source or database connection produces an unavailable or empty state. Demo fixtures are available for tests and explicit local previews. Production always resolves to live mode. District report counts, individual tests, and field screening retain separate source labels and units.
 
 ## Local setup
 
@@ -82,13 +82,17 @@ npm run build
 
 GitHub Actions runs the same lint, unit-test, and production-build commands on pushes and pull requests.
 
+Run `node scripts/verify-public-api.js http://localhost:3001` against a running live-mode fixture or authorized staging app. The smoke check verifies Karnataka scope, date validation, private endpoints, and response formats. It accepts empty datasets and sends no application writes.
+
 ## Deployment
 
 Deploy the Next.js project to Vercel or another Node.js host. Set the server-side Supabase service-role key, browser-safe Supabase URL/key, `NEXT_PUBLIC_APP_DATA_MODE=live`, and any government API/cron values in the host’s environment settings. Apply only reviewed migrations after comparing them to the live migration history. Configure scheduled syncs with `CRON_SECRET`, then verify health, authentication, RLS, storage, source retrieval, and persistence in the target environment.
 
+Repository configuration keeps Vercel auto-deployments disabled for `master` and `fix/audit-and-real-data-flow`. Supabase automatic migrations and seeding are disabled in `supabase/config.toml`. Production release and migration approval happen separately from GitHub CI.
+
 ## Local live verification
 
-See [the remediation and verification report](docs/REMEDIATION_STATUS.md) for the latest observed service results and outstanding checks. The audit and risk register describe the earlier state.
+See [the consolidation report](docs/CONSOLIDATION_REPORT.md) for current repository verification and [the historical remediation report](docs/REMEDIATION_STATUS.md) for earlier service observations.
 
 For an empty Supabase staging project, use `psql -f supabase/bootstrap.psql` with a privileged staging connection. This transaction creates the baseline, initializes threshold configuration, and applies the ordered incremental migrations. It stops if public tables already exist. Existing projects require ledger reconciliation and incremental migrations.
 
