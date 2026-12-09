@@ -161,7 +161,7 @@ The repository is [valarxdhn/Eco-gen](https://github.com/valarxdhn/Eco-gen). **m
 2. Run checks, then open a scoped PR. For an exact clean checkout preview, link the existing project with `vercel link` and run `vercel deploy --environment preview`. Keep credentials scoped to the intended environment. Confirm the build revision and Ready status before testing.
 3. With explicit production approval, merge a reviewed release to `main` and check the linked production deployment and live URL. Confirm health, samples, district scoping, map and configured AI.
 4. To roll back a release, use the Vercel project deployment history to restore a known-good deployment. Coordinate any corresponding Git revert so a future main build stays aligned. Database changes have their own review and recovery workflow.
-
+[valarxdhn/Vercel](https://ecogene-watch.vercel.app/)
 ## Troubleshooting and roadmap
 
 | Symptom | What to check |
