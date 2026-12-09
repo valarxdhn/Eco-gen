@@ -76,7 +76,11 @@ export function isSupabaseAdminConfigured() {
 }
 
 export function publicReadClient() {
-  if (!isSupabaseConfigured()) throw new Error("Supabase public connection is not configured.");
+  if (!isSupabaseConfigured()) {
+    throw Object.assign(new Error("Supabase public connection is not configured."), {
+      code: "ECOGENE_SERVER_DB_CONFIG",
+    });
+  }
   return createClient(getSupabaseUrl(), getSupabasePublicKey(), {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });

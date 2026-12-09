@@ -14,4 +14,8 @@ set local search_path=public,extensions,pg_catalog;
 \ir migrations/20261208131356_ecogene_distinct_official_samples.sql
 \ir migrations/20261208131447_ecogene_previous_import_identity.sql
 \ir migrations/20261208131834_ecogene_limit_client_table_privileges.sql
+\ir migrations/20261208145347_wqmis_district_snapshots.sql
+\ir migrations/20261208151326_wqmis_detail_snapshots.sql
+-- The baseline already contains the NWDP tables and incident approval constraints.
+\ir migrations/20261209120000_karnataka_public_water_scope.sql
 commit;

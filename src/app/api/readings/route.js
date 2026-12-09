@@ -3,7 +3,7 @@ import { listGovRecords, listReadings } from "@/lib/dataService";
 import { classifyDatabaseError, requireAdminSupabaseClient, isDemoDataMode } from "@/lib/supabase";
 import { buildReadingsCsv } from "@/lib/csv";
 import { getStaffSession } from "@/lib/auth";
-import { invalidPublicFilter, publicDistrict, publicPagination } from "@/lib/karnatakaScope";
+import { dayAfter, invalidPublicFilter, publicDateRange, publicDistrict, publicPagination } from "@/lib/karnatakaScope";
 
 export async function GET(request) {
   try {
@@ -22,24 +22,7 @@ export async function GET(request) {
     let from = searchParams.get("from") || undefined;
     const to = searchParams.get("to") || undefined;
 
-    if (from && Number.isNaN(Date.parse(from))) {
-      return NextResponse.json(
-        { success: false, errorCode: "invalid_filter", error: "Invalid 'from' date filter." },
-        { status: 400 }
-      );
-    }
-    if (to && Number.isNaN(Date.parse(to))) {
-      return NextResponse.json(
-        { success: false, errorCode: "invalid_filter", error: "Invalid 'to' date filter." },
-        { status: 400 }
-      );
-    }
-    if (from && to && Date.parse(from) > Date.parse(to)) {
-      return NextResponse.json(
-        { success: false, errorCode: "invalid_filter", error: "'from' date must be before 'to' date." },
-        { status: 400 }
-      );
-    }
+    publicDateRange(from, to);
 
     if (!from && preset && preset !== "all") {
       const days = preset === "daily" ? 1 : preset === "weekly" ? 7 : 30;
@@ -69,7 +52,8 @@ export async function GET(request) {
       let query = requireAdminSupabaseClient().from("staff_measurements").select("*", { count: "exact" })
         .order("recorded_at", { ascending: false }).order("data_source").order("id");
       if (from) query = query.gte("recorded_at", from);
-      if (to) query = query.lte("recorded_at", to);
+      const end = dayAfter(to);
+      if (to) query = end ? query.lt("recorded_at", end) : query.lte("recorded_at", to);
       if (deviceId) query = query.eq("device_id", deviceId);
       const start = (page - 1) * limit;
       const { data, count } = await query.range(start, start + limit - 1).throwOnError();

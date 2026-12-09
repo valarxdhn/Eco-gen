@@ -80,3 +80,17 @@ export function parseCsvTable(text) {
   if (row.some(Boolean) && !row[0].startsWith("#")) rows.push(row);
   return rows;
 }
+
+export function parseCsvRecords(text, limit) {
+  const [headers = [], ...values] = parseCsvTable(text);
+  if (values.length > limit) throw new Error(`File exceeds the ${limit} row limit.`);
+  if (!values.length) return { headers: [], rows: [] };
+  if (headers.some(header => !header) || new Set(headers.map(header => header.toLowerCase())).size !== headers.length) {
+    throw new Error("CSV column names must be non-empty and unique.");
+  }
+  const rows = values.map((row, index) => {
+    if (row.length > headers.length) throw new Error(`CSV record ${index + 1} contains more fields than the header.`);
+    return Object.fromEntries(headers.map((header, column) => [header, row[column] ?? ""]));
+  });
+  return { headers, rows };
+}

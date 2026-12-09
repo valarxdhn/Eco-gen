@@ -70,9 +70,29 @@ export function publicPagination(page, limit, maximum = 200) {
   return { page: current, limit: Math.min(size, maximum) };
 }
 
+const isoDay = /^\d{4}-\d{2}-\d{2}$/;
+const isoTime = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/i;
+
+function validFilterDate(value) {
+  if ((!isoDay.test(value) && !isoTime.test(value)) || !Number.isFinite(Date.parse(value))) return false;
+  const day = value.slice(0, 10);
+  const parsed = new Date(`${day}T00:00:00Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === day;
+}
+
+export function dayAfter(value) {
+  if (!value || !isoDay.test(value)) return null;
+  const midnight = new Date(`${value}T00:00:00Z`);
+  midnight.setUTCDate(midnight.getUTCDate() + 1);
+  return Number.isFinite(midnight.getTime()) ? midnight.toISOString() : null;
+}
+
 export function publicDateRange(from, to) {
-  if ((from && !Number.isFinite(Date.parse(from))) ||
-      (to && !Number.isFinite(Date.parse(to))) || (from && to && Date.parse(from) > Date.parse(to))) {
+  if ((from && !validFilterDate(from)) || (to && !validFilterDate(to))) {
+    throw invalidPublicFilter("Choose a valid date range.");
+  }
+  const end = dayAfter(to);
+  if (from && to && (end ? Date.parse(from) >= Date.parse(end) : Date.parse(from) > Date.parse(to))) {
     throw invalidPublicFilter("Choose a valid date range.");
   }
 }

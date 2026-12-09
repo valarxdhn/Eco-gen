@@ -1,5 +1,6 @@
 import * as XLSX from "xlsx";
 import { suggestColumnMapping } from "./wqmisNormalizer.js";
+import { parseCsvRecords } from "./csv.js";
 
 export const MAX_WQMIS_IMPORT_ROWS = 25000;
 const MAX_XLSX_EXPANDED_BYTES = 64 * 1024 * 1024;
@@ -34,30 +35,6 @@ function validateXlsxArchive(buffer) {
     position += 46 + buffer.readUInt16LE(position + 28) + buffer.readUInt16LE(position + 30) + buffer.readUInt16LE(position + 32);
     if (position > directoryEnd) throw new Error("The XLSX archive directory is malformed.");
   }
-}
-
-function parseCsvLine(line) {
-  const cells = [];
-  let cur = "";
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        cur += '"';
-        i++;
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (ch === "," && !inQuotes) {
-      cells.push(cur.trim());
-      cur = "";
-    } else {
-      cur += ch;
-    }
-  }
-  cells.push(cur.trim());
-  return cells;
 }
 
 function decodeHtmlEntities(str) {
@@ -147,25 +124,7 @@ export function parseWqmisUpload(buffer, filename = "upload.csv") {
   }
 
   // 3. CSV text
-  const text = buffer.toString("utf8");
-  const lines = text
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => l.length > 0 && !l.startsWith("#"));
-  if (lines.length - 1 > MAX_WQMIS_IMPORT_ROWS) throw new Error(`File exceeds the ${MAX_WQMIS_IMPORT_ROWS} row limit.`);
-  if (lines.length < 2) {
-    return { format: "csv", headers: [], rows: [], suggestedMapping: {} };
-  }
-  const headers = parseCsvLine(lines[0]);
-  const rows = [];
-  for (let i = 1; i < lines.length; i++) {
-    const vals = parseCsvLine(lines[i]);
-    const obj = {};
-    headers.forEach((h, idx) => {
-      obj[h] = vals[idx] ?? "";
-    });
-    rows.push(obj);
-  }
+  const { headers, rows } = parseCsvRecords(buffer.toString("utf8"), MAX_WQMIS_IMPORT_ROWS);
   return {
     format: "csv",
     headers,

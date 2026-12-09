@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "fix/audit-and-real-data-flow": false
+      "fix/audit-and-real-data-flow": false,
+      "master": false
     }
   }
 }

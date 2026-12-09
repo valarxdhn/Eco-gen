@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { parseWqmisUpload } from "./wqmisFileParser.js";
+import { MAX_WQMIS_IMPORT_ROWS, parseWqmisUpload } from "./wqmisFileParser.js";
+import { parseCsvRecords } from "./csv.js";
 import { elapsedMs, logPerformance, startTimer } from "./performance.js";
 
 export const GovRecordNormalizedSchema = z.object({
@@ -14,36 +15,13 @@ export const GovRecordNormalizedSchema = z.object({
   raw_payload: z.record(z.string(), z.unknown()).default({}),
 });
 
-function parseCsvRow(line) {
-  const cells = [];
-  let current = "";
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        current += '"';
-        i++;
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (ch === "," && !inQuotes) {
-      cells.push(current.trim());
-      current = "";
-    } else {
-      current += ch;
-    }
-  }
-  cells.push(current.trim());
-  return cells;
-}
-
 function toOptionalNumber(val) {
   if (val === null || val === undefined) return null;
   const str = String(val).trim();
   if (!str || str === "-" || str.toLowerCase() === "na" || str.toLowerCase() === "bdl") {
     return null;
   }
+  if (!/^[+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(str)) return null;
   const n = Number(str.replace(/,/g, ""));
   return Number.isFinite(n) ? n : null;
 }
@@ -148,12 +126,8 @@ export function parseGovCsvText(csvText, { sourceAgency = "CPCB / NWIC / JJM WQM
     return { records: [], errors: ["CSV content is empty."], totalRows: 0 };
   }
 
-  const lines = csvText
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => l.length > 0 && !l.startsWith("#"));
-
-  if (lines.length < 2) {
+  const { rows } = parseCsvRecords(csvText, MAX_WQMIS_IMPORT_ROWS);
+  if (!rows.length) {
     return {
       records: [],
       errors: ["CSV must contain a header row and at least one data row."],
@@ -161,22 +135,11 @@ export function parseGovCsvText(csvText, { sourceAgency = "CPCB / NWIC / JJM WQM
     };
   }
 
-  const headers = parseCsvRow(lines[0]);
-  const rows = [];
-  for (let i = 1; i < lines.length; i++) {
-    const values = parseCsvRow(lines[i]);
-    const rowObj = {};
-    headers.forEach((h, idx) => {
-      rowObj[h] = values[idx] ?? "";
-    });
-    rows.push(rowObj);
-  }
-
-  return parseGovRows(rows, { sourceAgency, totalRows: lines.length - 1 });
+  return parseGovRows(rows, { sourceAgency });
 }
 
 export function parseGovRows(rows, { sourceAgency = "CPCB / NWIC / JJM WQMIS", resourceId = "", totalRows = rows.length } = {}) {
-  if (rows.length > 25000) throw new Error("Import exceeds the 25,000 row limit.");
+  if (rows.length > MAX_WQMIS_IMPORT_ROWS) throw new Error("Import exceeds the 25,000 row limit.");
   const records = [];
   const errors = [];
   rows.forEach((row, index) => {

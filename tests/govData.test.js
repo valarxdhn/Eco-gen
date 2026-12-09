@@ -1,8 +1,21 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { fetchDataGovInRecords, normalizeGovRow, parseGovCsvText } from "../src/lib/govData.js";
+import { parseWqmisUpload } from "../src/lib/wqmisFileParser.js";
 
 describe("official government data parsing & attribution", () => {
+  it("shares CSV parsing across imports and preserves quoted multiline fields", () => {
+    const text = '\uFEFF# Capture notes\r\nstation_name,sample_date,tds,remarks\r\n"Kolar\r\nIntake",2026-05-20,0,"Read once, then verified"';
+    const parsed = parseGovCsvText(text);
+    assert.equal(parsed.totalRows, 1);
+    assert.equal(parsed.records[0].station_name, "Kolar\r\nIntake");
+    assert.equal(parsed.records[0].tds_ppm, 0);
+    assert.deepEqual(parseWqmisUpload(Buffer.from(text), "fixture.csv").rows[0], parsed.records[0].raw_payload);
+    assert.throws(() => parseGovCsvText('station,date,tds\n"unfinished'), /unterminated quoted field/);
+    assert.throws(() => parseGovCsvText('station,date,tds,TDS\nKolar,2026-05-20,0,1'), /unique/);
+    assert.throws(() => parseGovCsvText('station,date,tds\nKolar,2026-05-20,0,extra'), /more fields/);
+    assert.equal(normalizeGovRow({ station: "Kolar", date: "2026-05-20", tds: "0x10" }, { sourceAgency: "Fixture" }), null);
+  });
   it("parses CPCB / JJM CSV rows with quoted fields and maps columns", () => {
     const csv = [
       "station_name,district,state,sample_date,turbidity (ntu),tds (mg/l)",
