@@ -4,7 +4,7 @@ import snapshot from "../data/official/wqmis-karnataka-2026-12-08.json" with { t
 import wq4Snapshot from "../data/official/wqmis-karnataka-2026-27-wq4.json" with { type: "json" };
 import { buildReadingsCsv } from "../src/lib/csv.js";
 import { listGovRecords } from "../src/lib/dataService.js";
-import { dayAfter, inKarnataka, publicDateRange, publicDistrict } from "../src/lib/karnatakaScope.js";
+import { canonicalDistrict, dayAfter, inKarnataka, publicDateRange, publicDistrict, scopeKarnatakaQuery } from "../src/lib/karnatakaScope.js";
 import { fetchWaterQualitySamples, isWqmisMeasurement, upsertRelationalWqmisBatch } from "../src/lib/supabaseDataLayer.js";
 import { districtCoverage, districtReports, laboratoryDirectory, laboratoryTesting, loadDistrictReports, loadWq4Parameters } from "../src/lib/wqmisPublished.js";
 import { upsertWqmisRecords } from "../src/lib/wqmisService.js";
@@ -17,6 +17,22 @@ const places = [
   { id: "inside2", state: "Karnataka", district: "Kolar", station_name: "Kolar second site" },
   { id: "other", state: "Karnataka", district: "Mysore", station_name: "Mysuru monitoring site" },
 ];
+
+test("Bengaluru South and Ramanagara select the same district without rewriting source names", () => {
+  const params = new URLSearchParams("district=Bengaluru%20South&district=Ramanagara");
+  assert.equal(publicDistrict(params), "Ramanagara");
+  assert.equal(canonicalDistrict("Bangalore South"), "Ramanagara");
+  assert.equal(inKarnataka({ state: "Karnataka", district: "Bengaluru South" }, "Ramanagara"), true);
+  assert.equal(inKarnataka({ state: "Delhi", district: "Bengaluru South" }, "Ramanagara"), false);
+  const query = {
+    ilike(column, value) { assert.equal(column, "state"); assert.equal(value, "Karnataka"); return this; },
+    or(filter) {
+      assert.equal(filter, "district.ilike.Ramanagara,district.ilike.Ramanagar,district.ilike.Bengaluru South,district.ilike.Bangalore South");
+      return this;
+    },
+  };
+  assert.equal(scopeKarnatakaQuery(query, { district: publicDistrict(params) }), query);
+});
 
 test("WQ4 district reports reject inconsistent totals and geography", () => {
   assert.equal(loadWq4Parameters(wq4Snapshot)?.parameters.length, 16);

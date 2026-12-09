@@ -12,7 +12,7 @@ returns boolean language sql immutable strict set search_path = '' as $$
     'chikkamagaluru', 'chikmagalur', 'chitradurga', 'dakshina kannada', 'davangere',
     'davanagere', 'dharwad', 'gadag', 'hassan', 'haveri', 'kalaburagi', 'gulbarga',
     'kodagu', 'kolar', 'koppal', 'mandya', 'mysuru', 'mysore', 'raichur',
-    'ramanagara', 'ramanagar', 'shivamogga', 'shimoga', 'tumakuru', 'tumkur',
+    'ramanagara', 'ramanagar', 'bengaluru south', 'bangalore south', 'shivamogga', 'shimoga', 'tumakuru', 'tumkur',
     'udupi', 'uttara kannada', 'vijayanagar', 'vijayanagara', 'vijayapura', 'bijapur', 'yadgir'
   );
 $$;

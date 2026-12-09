@@ -14,7 +14,7 @@ const districts = [
   ["Chikkamagaluru", "Chikmagalur"], ["Chitradurga"], ["Dakshina Kannada"],
   ["Davangere", "Davanagere"], ["Dharwad"], ["Gadag"], ["Hassan"], ["Haveri"],
   ["Kalaburagi", "Gulbarga"], ["Kodagu"], ["Kolar"], ["Koppal"], ["Mandya"],
-  ["Mysuru", "Mysore"], ["Raichur"], ["Ramanagara", "Ramanagar"],
+  ["Mysuru", "Mysore"], ["Raichur"], ["Ramanagara", "Ramanagar", "Bengaluru South", "Bangalore South"],
   ["Shivamogga", "Shimoga"], ["Tumakuru", "Tumkur"], ["Udupi"], ["Uttara Kannada"],
   ["Vijayanagar", "Vijayanagara"], ["Vijayapura", "Bijapur"], ["Yadgir"],
 ];
