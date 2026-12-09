@@ -94,6 +94,7 @@ export const TRANSLATIONS = {
       statuses: {
         submitted: "Submitted",
         under_review: "Under Review",
+        verified: "Verified", rejected: "Rejected",
         resolved: "Resolved",
       },
     },
@@ -219,6 +220,7 @@ export const TRANSLATIONS = {
       statuses: {
         submitted: "ಸಲ್ಲಿಕೆಯಾಗಿದೆ",
         under_review: "ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ",
+        verified: "ಪರಿಶೀಲಿಸಲಾಗಿದೆ", rejected: "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ",
         resolved: "ಪರಿಹಾರವಾಗಿದೆ",
       },
     },
@@ -344,6 +346,7 @@ export const TRANSLATIONS = {
       statuses: {
         submitted: "दर्ज की गई",
         under_review: "जांच जारी है",
+        verified: "सत्यापित", rejected: "अस्वीकृत",
         resolved: "समाधान हो गया",
       },
     },

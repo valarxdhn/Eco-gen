@@ -162,6 +162,16 @@ async function postWqmisDataTable(path, session, params, { start = 0, length = 5
   return JSON.parse(text);
 }
 
+export async function getKarnatakaVillageReport(year) {
+  const session = await initWqmisSession();
+  const filters = {fy:year, stid:15, dtid:0, blid:0, gpid:0, schemetype:1, typeid:2, delivery_point_check:1};
+  const report = await postWqmisDataTable("/Report/get_both_structure_delivery_remedial", session,
+    Object.fromEntries(Object.entries(filters).map(([key,value])=>[key,enCriptedAES(value)])),
+    {length:50,orderColName:"DistrictName"});
+  if (Number(report.recordsTotal) !== 31 || report.data?.length !== 31) throw new Error("Incomplete Karnataka district summary");
+  return report.data;
+}
+
 /**
  * Parse DD/MM/YYYY date string from WQMIS into ISO YYYY-MM-DD without inventing dates.
  */

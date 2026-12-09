@@ -1196,6 +1196,7 @@ export function AdminClient() {
                   >
                     Resolve
                   </Button>
+                  {["verified", "rejected"].map(status => <Button key={status} type="button" variant="outline" size="sm" onClick={() => handleModerateReport(rep.id, status, undefined, false)}>{status === "verified" ? "Verify" : "Reject"}</Button>)}
                   {rep.status === "resolved" && (
                     <Button type="button" size="sm" variant="outline"
                       onClick={() => handleModerateReport(rep.id, rep.status, undefined, !rep.publicly_approved)}>

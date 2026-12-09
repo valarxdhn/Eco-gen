@@ -28,10 +28,11 @@ function clusterPins(pins, zoom) {
   return result;
 }
 
-export function RiskMapInner({ pins = [], selectedPin, onSelectPin, label = "Water monitoring, OSM infrastructure, and community spatial map" }) {
+export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, label = "Water monitoring, OSM infrastructure, and community spatial map" }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const layerRef = useRef(null);
+  const fittedExtent = useRef("");
   const [zoomLevel, setZoomLevel] = useState(9);
   const [tileStatus, setTileStatus] = useState("loading");
   const tileLoadedRef = useRef(false);
@@ -87,6 +88,7 @@ export function RiskMapInner({ pins = [], selectedPin, onSelectPin, label = "Wat
       map.remove();
       mapRef.current = null;
       layerRef.current = null;
+      fittedExtent.current = "";
       tileLoadedRef.current = false;
     };
   }, []);
@@ -138,10 +140,17 @@ export function RiskMapInner({ pins = [], selectedPin, onSelectPin, label = "Wat
       }
     }
 
-    if (bounds.length > 0 && zoomLevel === 9) {
+    const extent = pins.map(pin => [pin.lat, pin.lng].join(",")).join("|");
+    if (bounds.length > 0 && fittedExtent.current !== extent) {
+      fittedExtent.current = extent;
       mapRef.current.fitBounds(bounds, { padding: [36, 36], maxZoom: 13, animate: false });
     }
   }, [pins, selectedPin, onSelectPin, zoomLevel]);
+
+  const latitude = focus?.[0], longitude = focus?.[1];
+  useEffect(() => {
+    if (Number.isFinite(latitude) && Number.isFinite(longitude)) mapRef.current?.setView([latitude, longitude], 12, {animate:false});
+  }, [latitude,longitude]);
 
   return (
     <div className="relative">

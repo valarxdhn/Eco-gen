@@ -8,7 +8,8 @@ import { useLanguage } from "@/context/LanguageContext";
 import { SUPPORTED_LANGUAGES } from "@/lib/i18n";
 
 const navigation = [
-  ["/", "Overview", LayoutGrid],
+  ["/", "My water", LayoutGrid],
+  ["/research", "Data & Research", Database],
   ["/districts", "Districts", Map],
   ["/water-quality", "Water Quality", Droplets],
   ["/analytics", "Analytics", ChartNoAxesCombined],
@@ -51,8 +52,9 @@ export function AppShell({ children }) {
             {navigation.map(([href, label, Icon]) => {
               const active = current?.[0] === href;
               return <Link key={href} href={href} aria-current={active ? "page" : undefined} onClick={() => setOpen(false)}
-                className="eco-nav-link"><Icon aria-hidden="true" size={17} strokeWidth={1.75} />{label}</Link>;
+                className="eco-nav-link"><Icon aria-hidden="true" size={17} strokeWidth={1.75} />{lang === "kn" ? ({"My water":"ನನ್ನ ನೀರು","Data & Research":"ದತ್ತಾಂಶ ಮತ್ತು ಸಂಶೋಧನೆ","Districts":"ಜಿಲ್ಲೆಗಳು","Water Quality":"ನೀರಿನ ಗುಣಮಟ್ಟ","Analytics":"ವಿಶ್ಲೇಷಣೆ","Groundwater":"ಅಂತರ್ಜಲ","Laboratories":"ಪ್ರಯೋಗಾಲಯಗಳು","Data Sources":"ಮಾಹಿತಿ ಮೂಲಗಳು"}[label] || label) : label}</Link>;
             })}
+            <Link href="/#ecogene-ai" className="eco-ai-brand" onClick={() => setOpen(false)}><Droplets aria-hidden="true" size={16} /> EcoGene AI</Link>
           </nav>
         </div>
       </header>
@@ -61,10 +63,10 @@ export function AppShell({ children }) {
         <span>{current?.[1] ?? (staff ? "Staff tools" : "EcoGene Watch")}</span>
         <span className="eco-scope"><Map aria-hidden="true" size={14} /> Karnataka</span>
       </div></div>
-      {staff && <div className="eco-frame flex justify-end gap-2 pt-4" role="group" aria-label="Language selection">
-        {SUPPORTED_LANGUAGES.map(item => <button key={item.code} type="button" aria-pressed={lang === item.code}
-          onClick={() => setLang(item.code)} className="rounded border border-emerald-950/25 px-2 py-1 text-sm aria-pressed:bg-emerald-950 aria-pressed:text-white">{item.label}</button>)}
-      </div>}
+      <div className="eco-frame no-print flex justify-end gap-2 pt-4" role="group" aria-label="Language selection">
+        {SUPPORTED_LANGUAGES.filter(item => staff || item.code !== "hi").map(item => <button key={item.code} type="button" aria-pressed={lang === item.code}
+          onClick={() => setLang(item.code)} className="min-h-11 rounded border border-emerald-950/25 px-2 py-1 text-sm aria-pressed:bg-emerald-950 aria-pressed:text-white">{item.label}</button>)}
+      </div>
       <main id="main-content" tabIndex={-1} className="eco-frame eco-main">{children}</main>
       <footer className="eco-frame eco-footer no-print">
         <span>EcoGene Watch</span><Link href="/sources">Data sources and coverage</Link>

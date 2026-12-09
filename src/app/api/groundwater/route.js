@@ -9,6 +9,11 @@ const STATION = "station:locations!inner(id,station_name,state,district,latitude
 export async function GET(request) {
   try {
     const district = publicDistrict(new URL(request.url).searchParams);
+    if (process.env.NODE_ENV === "development") {
+      const { readLocalGroundwater } = await import("@/lib/localGroundwater");
+      const staged = readLocalGroundwater(district, MAX_OBSERVATIONS);
+      if (staged) return NextResponse.json(staged, {headers: {"Cache-Control": "no-store"}});
+    }
     const db = requireAdminSupabaseClient();
     const signal = AbortSignal.any([request.signal, AbortSignal.timeout(6500)]);
     const [levels, quality] = await Promise.all([

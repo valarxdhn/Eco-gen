@@ -2,7 +2,7 @@ import { Droplets } from "lucide-react";
 import { ReleaseHeader } from "@/components/ReleaseLayout";
 import { WaterQualityResults } from "@/components/WaterQualityResults";
 import { ACTIVE_WATER_SCOPE, canonicalDistrict } from "@/lib/karnatakaScope";
-import { districtTable } from "@/lib/wqmisPublished";
+import { districtTable, captureDay } from "@/lib/wqmisPublished";
 
 export const metadata = { title: "Water Quality · EcoGene Watch" };
 
@@ -12,7 +12,7 @@ export default async function WaterQuality({ searchParams }) {
     <ReleaseHeader title="Water quality results" icon={Droplets}>
       <p>Individual Karnataka measurements for FY {ACTIVE_WATER_SCOPE.financialYearLabel}. Field test kits provide screening results. The results below cover only the parameters measured in each sample.</p>
     </ReleaseHeader>
-    <WaterQualityResults districts={districtTable.map(row => row.name)} initialDistrict={canonicalDistrict(search.district) ?? ""}
+    <WaterQualityResults districts={districtTable} captured={captureDay} initialDistrict={canonicalDistrict(search.district) ?? ""}
       initialSource={["laboratory", "ftk"].includes(search.source) ? search.source : ""} />
   </>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ReportPhotoCheck } from "./ReportPhotoCheck";
 import Link from "next/link";
 import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -56,6 +57,7 @@ export function ReportsClient() {
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [description, setDescription] = useState("");
   const [imageFile, setImageFile] = useState(null);
+  const imageInput = useRef(null);
   const [website, setWebsite] = useState("");
 
   const loadReports = useCallback(async () => {
@@ -77,7 +79,7 @@ export function ReportsClient() {
     if (queued.length === 0) return;
 
     const remaining = [];
-    let syncedCount = 0;
+    const receipts = [];
     for (const item of queued) {
       try {
         const res = await fetch("/api/reports", {
@@ -86,7 +88,7 @@ export function ReportsClient() {
           body: JSON.stringify(item),
         });
         if (res.ok) {
-          syncedCount++;
+          receipts.push((await res.json()).report.id);
         } else {
           remaining.push(item);
         }
@@ -96,8 +98,8 @@ export function ReportsClient() {
     }
     writeOfflineQueue(remaining);
     setOfflineQueue(remaining);
-    if (syncedCount > 0) {
-      setSuccessMsg(`${syncedCount} offline report(s) synced.`);
+    if (receipts.length) {
+      setSuccessMsg(`ID · ${receipts.join(", ")}`);
       loadReports();
     }
   }, [loadReports]);
@@ -139,6 +141,7 @@ export function ReportsClient() {
     };
 
     if (typeof navigator !== "undefined" && !navigator.onLine) {
+      if (imageFile) { setError(lang === "kn" ? "ಫೋಟೋ ಕಳುಹಿಸಲು ಇಂಟರ್ನೆಟ್ ಅಗತ್ಯ." : "Reconnect to submit your photograph."); setSubmitting(false); return; }
       const nextQueue = [...readOfflineQueue(), jsonPayload];
       writeOfflineQueue(nextQueue);
       setOfflineQueue(nextQueue);
@@ -146,6 +149,7 @@ export function ReportsClient() {
       setArea("");
       setDescription("");
       setImageFile(null);
+      if (imageInput.current) imageInput.current.value = "";
       setSuccessMsg(t.reports.savedOffline);
       setSubmitting(false);
       return;
@@ -175,11 +179,12 @@ export function ReportsClient() {
       setArea("");
       setDescription("");
       setImageFile(null);
-      setSuccessMsg(t.reports.successOnline);
+      if (imageInput.current) imageInput.current.value = "";
+      setSuccessMsg(t.reports.successOnline + " · ID " + json.report.id);
       await loadReports();
     } catch (err) {
       // Network failure fallback -> queue offline
-      if (err instanceof TypeError) {
+      if (err instanceof TypeError && !imageFile) {
         const nextQueue = [...readOfflineQueue(), jsonPayload];
         writeOfflineQueue(nextQueue);
         setOfflineQueue(nextQueue);
@@ -349,13 +354,16 @@ export function ReportsClient() {
               <label htmlFor="rep-img" className="block text-xs font-semibold text-[#101C2C] mb-1">
                 {t.reports.fieldImage}
               </label>
+              <p className="mb-2 text-xs text-[#3D566B]">{lang === "kn" ? "ಫೋಟೋ ಆಯ್ಕೆ ಮಾಡಿದಾಗ ಅದನ್ನು ಮತ್ತು ವರದಿ ವಿವರಣೆಯನ್ನು AI ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ. ಫೋಟೋದಿಂದ ರಾಸಾಯನಿಕ ಮಾಲಿನ್ಯವನ್ನು ದೃಢಪಡಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ." : "Choosing a photo sends it and your report details for an AI relevance check. A photo cannot establish chemical contamination."}</p>
               <input
+                ref={imageInput}
                 id="rep-img"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 onChange={(e) => setImageFile(e.target.files?.[0] || null)}
                 className="w-full text-xs text-[#3D566B]"
               />
+              {imageFile && <ReportPhotoCheck file={imageFile} category={category} description={description} language={lang} />}
             </div>
 
             <Button

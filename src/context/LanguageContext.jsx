@@ -37,6 +37,8 @@ export function LanguageProvider({ children }) {
     }
   }, []);
 
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
 
   return (

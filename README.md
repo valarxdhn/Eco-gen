@@ -103,3 +103,7 @@ After editing the ignored .env.local file, stop the server, run npm run build an
 For authentic government data, sign in as an administrator in Admin, select the CSV / Excel importer, enter the issuing agency and upload the official export. Supply each data worksheet with station_name, sample_date (YYYY-MM-DD) and at least one measurement, such as TDS (mg/l) or turbidity (NTU). Inspect the inserted, duplicate and rejected row counts. WQMIS exports use the separate report-specific preview and mapping controls.
 
 The five historical Delhi groundwater observations in data/official/dpcc-bawana-2020-07-01.csv are transcribed from the [DPCC Water Laboratory report, page 36](https://www.dpcc.delhigovt.nic.in/uploads/common/1c5e967ee6fa16da0252cbbe9d36f9a2.pdf#page=36). Each row preserves the source URL and date. NIL turbidity remains unquantified.
+
+## EcoGene AI
+
+The citizen homepage includes a water-information chat with selectable providers and dated public records. See the [setup and source coverage](docs/ECOGENE_AI.md) and [Mithya integration audit](docs/ECOGENE_AI_INTEGRATION_AUDIT.md).

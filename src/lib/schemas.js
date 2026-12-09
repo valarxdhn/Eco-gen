@@ -8,7 +8,7 @@ export const REPORT_CATEGORIES = [
   "Other environmental concerns",
 ];
 
-export const REPORT_STATUSES = ["submitted", "under_review", "resolved"];
+export const REPORT_STATUSES = ["submitted", "under_review", "verified", "resolved", "rejected"];
 export const ALERT_STATUSES = ["active", "acknowledged", "resolved"];
 export const DEVICE_STATUSES = ["online", "offline", "inactive"];
 
@@ -41,7 +41,7 @@ export const CommunityReportCreateSchema = z.object({
   title: z.string().trim().min(4).max(120),
   description: z.string().trim().min(10).max(2000),
   area: z.string().trim().min(3).max(160),
-  concern_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD"),
+  concern_date: z.iso.date(),
   category: z.enum(REPORT_CATEGORIES),
   image_path: z.string().max(300).nullable().optional(),
   image_mime: z.string().max(80).nullable().optional(),

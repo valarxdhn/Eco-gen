@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
+import { DistrictCoverage } from "./DistrictCoverage";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
 import { ACTIVE_WATER_SCOPE } from "@/lib/karnatakaScope";
 import { displayCount, displayDay, panel, SourceNote } from "./ReleaseLayout";
 
-export function WaterQualityResults({ districts, initialDistrict, initialSource }) {
+export function WaterQualityResults({ districts, captured, initialDistrict, initialSource }) {
   const [query, setQuery] = useState({ district: initialDistrict, source: initialSource, page: 1 });
   const [response, setResponse] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -27,6 +29,7 @@ export function WaterQualityResults({ districts, initialDistrict, initialSource 
     return () => controller.abort();
   }, [url, attempt]);
 
+  const summary = districts.find(row => row.name === district);
   const current = response?.url === url ? response : null;
   const updateFilter = (name, value) => setQuery(previous => ({ ...previous, [name]: value, page: 1 }));
   return <>
@@ -34,7 +37,7 @@ export function WaterQualityResults({ districts, initialDistrict, initialSource 
       <label>District
         <select className="eco-select" value={district} onChange={event => updateFilter("district", event.target.value)}>
           <option value="">All Karnataka districts</option>
-          {districts.map(name => <option key={name}>{name}</option>)}
+          {districts.map(row => <option key={row.id}>{row.name}</option>)}
         </select>
       </label>
       <label>Test method
@@ -43,13 +46,23 @@ export function WaterQualityResults({ districts, initialDistrict, initialSource 
         </select>
       </label>
     </div>
+    {summary ? <section className={panel}>
+      <h2 className="eco-card-title">{summary.name} testing coverage</h2>
+      <p>WQMIS district totals across test methods · Snapshot {displayDay(captured)}</p>
+      <dl>{[["Source tests achieved",summary.sourceTests],["Storage structures tested",summary.storage],["Villages tested",summary.villages]].map(([label,value]) =>
+        <div className="eco-value-row" key={label}><dt>{label}</dt><dd>{displayCount(value)}</dd></div>)}</dl>
+      <div className="flex flex-wrap gap-4 mt-3"><Link className="eco-page-action" href={`/districts/${summary.id}`}>Full district report</Link>
+      <Link className="eco-page-action" href={`/groundwater?district=${encodeURIComponent(district)}&dataset=quality`}>Historical groundwater chemistry</Link></div>
+    </section> : <details className={panel}><summary className="cursor-pointer">View testing coverage for all {districts.length} Karnataka districts</summary>
+      <p>WQMIS district totals across test methods · Snapshot {displayDay(captured)}</p><DistrictCoverage districts={districts}/></details>}
+    <h2 className="eco-card-title mt-5">Individual sample measurements</h2>
     {!current && <p className="eco-status" role="status">Loading published sample results…</p>}
     {current?.failed && <section className={panel}>
       <p className="eco-status" role="alert">Published sample results are temporarily unavailable.</p>
       <button type="button" className="eco-page-action" onClick={() => { setResponse(null); setAttempt(value => value + 1); }}>Retry</button>
     </section>}
     {current?.data && <>
-      <p className="eco-status mb-2" role="status">{current.data.total ? `${displayCount(current.data.total)} matching ${current.data.total === 1 ? "sample" : "samples"} · Page ${page}` : "No published sample results for this selection."}</p>
+      <p className="eco-status mb-2" role="status">{current.data.total ? `${displayCount(current.data.total)} matching ${current.data.total === 1 ? "sample" : "samples"} · Page ${page}` : "No individual sample measurements are available here for this district and test-method selection in FY 2026–27."}</p>
       <div className="grid gap-4 md:grid-cols-2">
         {current.data.samples.map(sample => {
           const place = sample.locations;

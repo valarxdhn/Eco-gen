@@ -1,2 +1,2 @@
 import { redirect } from "next/navigation";
-export default function MapPage() { redirect("/groundwater#stations"); }
+export default function MapPage() { redirect("/#water-map"); }

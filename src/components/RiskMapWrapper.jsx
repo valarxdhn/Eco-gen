@@ -71,7 +71,14 @@ export function RiskMapWrapper() {
         fetch(`/api/osm/infrastructure?${osmQs.toString()}`),
         fetch("/api/groundwater?district=" + encodeURIComponent(districtFilter)),
       ])).map(r => r.status === "fulfilled" ? r.value : Response.error());
-      if (ground.ok) setStations((await ground.json()).stations || []);
+      if (ground.ok) {
+        const { levels } = await ground.json();
+        const latest = new Map();
+        for (const row of levels || []) {
+          if (!latest.has(row.station.id)) latest.set(row.station.id, {...row, ...row.station, location_id:row.station.id});
+        }
+        setStations([...latest.values()]);
+      } else setStations([]);
       const failed = Object.entries({ devices: dRes, measurements: gRes, community: repRes, readings: rRes, infrastructure: oRes, groundwater: ground }).filter(([,r]) => !r.ok);
       if (failed.length) setError("Map layers unavailable: " + failed.map(([name]) => name).join(", "));
       if (dRes.ok) setDevices((await dRes.json()).devices || []);
@@ -181,16 +188,16 @@ export function RiskMapWrapper() {
         const position = coords(station);
         if (!position) continue;
         all.push({ id: "gw-" + station.location_id, kind: "CGWB groundwater level",
-          title: station.village || station.district || station.agency, lat: position[0], lng: position[1],
+          title: station.station_name || station.village || station.district || station.agency, lat: position[0], lng: position[1],
           fillColor: "#166384", strokeColor: "#102d46",
           summary: `Groundwater level: ${station.measured_value} ${station.unit} · ${formatLocalDateTime(station.observed_at)}` });
       }
     }
     if (!["esp32", "gov", "community", "groundwater"].includes(categoryFilter)) {
       for (const osm of osmInfra) {
-        const lat = Number(osm.latitude);
-        const lng = Number(osm.longitude);
-        if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+        const position = coords(osm);
+        if (!position) continue;
+        const [lat,lng] = position;
         all.push({
           id: `osm-${osm.osm_type}-${osm.osm_id}`,
           kind: `OpenStreetMap (${(osm.infrastructure_type || "water_feature").replace("_", " ")})`,
