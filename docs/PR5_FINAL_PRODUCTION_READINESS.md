@@ -35,3 +35,7 @@ The feedback draft was corrected to describe scripted HTTP requests. The documen
 The WQ6/L1 report request timed out. The L2 report page returned HTTP 200, but a reachable report page does not establish statewide individual-record coverage. Read-only hosted counts remain 31 WQ6 district rows with 31 distinct source IDs and missing testing dates, and 1,991 distinct L2-linked sample IDs in Yadgir. The [coverage report](WQ6_L1_L2_COVERAGE_REPORT.md) distinguishes these from other WQMIS sample records.
 
 The latest Yadgir checkpoint replay exited with errors after two tested-list counts disagreed with the saved totals. No hosted import was requested. A current policy comparison found all 13 candidate policies absent and confirmed the hosted profiles table has zero rows. Anonymous access still returned five Delhi rows. Staff authentication, authenticated public-user requests and staff-view access therefore remain unresolved in the hosted environment.
+
+## Public staff sign-in removed
+
+At the project owner's request, the public navigation no longer offers staff sign-in and `/admin` redirects to the overview. Links that directed public users to administration were removed. Existing private API authorization and staff-related database objects remain protected for possible future use. Hosted staff authentication and the combined view have not been verified, but are not part of the current public workflow. The hosted public data scope gap remains a release blocker.

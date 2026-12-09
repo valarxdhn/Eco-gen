@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { FlaskConical, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LabVerifiedBadge } from "@/components/StatusBadges";
@@ -74,12 +73,6 @@ export function LabRecordsClient() {
             <RefreshCw className="h-4 w-4 mr-1.5" aria-hidden="true" />
             Refresh
           </Button>
-          <Link
-            href="/admin"
-            className="inline-flex h-8 items-center rounded-lg bg-[#101C2C] px-3 text-sm font-medium text-[#F5F7FA]"
-          >
-            Add / Verify in Admin
-          </Link>
         </div>
       </div>
 
@@ -113,7 +106,7 @@ export function LabRecordsClient() {
               {records.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-6 text-center text-[#3D566B]">
-                    {staffOnly ? "Staff sign-in is required to view private laboratory records."
+                    {staffOnly ? "Private laboratory records are unavailable."
                       : loading ? "Loading laboratory records..." : error ? "Laboratory results are unavailable." : "No laboratory records yet."}
                   </td>
                 </tr>
@@ -183,11 +176,7 @@ export function LabRecordsClient() {
               {govRecords.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-6 text-center text-[#3D566B]">
-                    No official government datasets synced or imported yet. Use{" "}
-                    <Link href="/admin" className="font-semibold text-[#0E7C76] underline">
-                      Administration
-                    </Link>{" "}
-                    to sync data.gov.in or import a CPCB/JJM CSV.
+                    No official government datasets synced or imported yet.
                   </td>
                 </tr>
               ) : (

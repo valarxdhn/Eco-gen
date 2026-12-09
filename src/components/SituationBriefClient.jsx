@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
@@ -135,7 +134,7 @@ export function SituationBriefClient() {
           <div className="text-lg font-bold text-[#101C2C] mt-1">{summary.tdsAvg} ppm</div>
         </div>
       </section>
-      {summary.staff === null && <p className="text-sm"><Link href="/admin" className="underline">Staff sign-in</Link> is required to see incident and laboratory records.</p>}
+      {summary.staff === null && <p className="text-sm">Private incident and laboratory records are unavailable.</p>}
       {summary.staff?.unavailable && <p role="status" className="text-sm">Staff records are temporarily unavailable.</p>}
       {summary.staff && !summary.staff.unavailable && <section className="grid gap-4 sm:grid-cols-2 text-xs" aria-label="Staff records">
         <div className="eco-figure">

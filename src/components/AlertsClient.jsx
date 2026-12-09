@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
@@ -115,10 +114,7 @@ export function AlertsClient() {
 
         {!isStaff && (
           <p className="text-xs text-[#3D566B]">
-            Only approved alerts appear here. Staff can sign in to see internal alerts.{" "}
-            <Link href="/admin" className="font-semibold text-[#0E7C76] underline">
-              Admin Sign In
-            </Link>
+            Only approved alerts appear here.
           </p>
         )}
       </div>

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, ChartNoAxesCombined, Database, Droplets, FlaskConical, LayoutGrid, Map, Menu, Waves, X } from "lucide-react";
+import { ChartNoAxesCombined, Database, Droplets, FlaskConical, LayoutGrid, Map, Menu, Waves, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { SUPPORTED_LANGUAGES } from "@/lib/i18n";
 
@@ -53,7 +53,6 @@ export function AppShell({ children }) {
               return <Link key={href} href={href} aria-current={active ? "page" : undefined} onClick={() => setOpen(false)}
                 className="eco-nav-link"><Icon aria-hidden="true" size={17} strokeWidth={1.75} />{label}</Link>;
             })}
-            <Link href="/admin" onClick={() => setOpen(false)} className="eco-staff-link">Staff access <ArrowUpRight aria-hidden="true" size={15} /></Link>
           </nav>
         </div>
       </header>
