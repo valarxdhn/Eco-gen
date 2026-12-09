@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { fetchDataGovInRecords, normalizeGovRow, parseGovCsvText } from "../src/lib/govData.js";
 import { parseWqmisUpload } from "../src/lib/wqmisFileParser.js";
+import { parseCsvRecords } from "../src/lib/csv.js";
 
 describe("official government data parsing & attribution", () => {
   it("shares CSV parsing across imports and preserves quoted multiline fields", () => {
@@ -10,6 +11,8 @@ describe("official government data parsing & attribution", () => {
     assert.equal(parsed.totalRows, 1);
     assert.equal(parsed.records[0].station_name, "Kolar\r\nIntake");
     assert.equal(parsed.records[0].tds_ppm, 0);
+    assert.equal(parseGovCsvText('station,date,tds\n"#3 tap",2026-05-20,1').records[0].station_name, "#3 tap");
+    assert.throws(() => parseCsvRecords("station,date,tds\nA,2026-05-20,1\nB,2026-05-20,2", 1), /exceeds the 1 row limit/);
     assert.deepEqual(parseWqmisUpload(Buffer.from(text), "fixture.csv").rows[0], parsed.records[0].raw_payload);
     assert.throws(() => parseGovCsvText('station,date,tds\n"unfinished'), /unterminated quoted field/);
     assert.throws(() => parseGovCsvText('station,date,tds,TDS\nKolar,2026-05-20,0,1'), /unique/);

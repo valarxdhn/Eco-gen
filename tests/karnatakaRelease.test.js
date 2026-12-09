@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import snapshot from "../data/official/wqmis-karnataka-2026-12-08.json" with { type: "json" };
+import wq4Snapshot from "../data/official/wqmis-karnataka-2026-27-wq4.json" with { type: "json" };
 import { buildReadingsCsv } from "../src/lib/csv.js";
 import { listGovRecords } from "../src/lib/dataService.js";
 import { dayAfter, inKarnataka, publicDateRange, publicDistrict } from "../src/lib/karnatakaScope.js";
-import { fetchWaterQualitySamples, isWqmisMeasurement } from "../src/lib/supabaseDataLayer.js";
-import { districtCoverage, districtReports, laboratoryDirectory, laboratoryTesting, loadDistrictReports } from "../src/lib/wqmisPublished.js";
+import { fetchWaterQualitySamples, isWqmisMeasurement, upsertRelationalWqmisBatch } from "../src/lib/supabaseDataLayer.js";
+import { districtCoverage, districtReports, laboratoryDirectory, laboratoryTesting, loadDistrictReports, loadWq4Parameters } from "../src/lib/wqmisPublished.js";
 import { upsertWqmisRecords } from "../src/lib/wqmisService.js";
 
 const places = [
@@ -16,6 +17,27 @@ const places = [
   { id: "inside2", state: "Karnataka", district: "Kolar", station_name: "Kolar second site" },
   { id: "other", state: "Karnataka", district: "Mysore", station_name: "Mysuru monitoring site" },
 ];
+
+test("WQ4 district reports reject inconsistent totals and geography", () => {
+  assert.equal(loadWq4Parameters(wq4Snapshot)?.parameters.length, 16);
+  const altered = structuredClone(wq4Snapshot);
+  altered.parameters[0].records[0].metrics.sources++;
+  assert.equal(loadWq4Parameters(altered), null);
+  const wrongDistrict = structuredClone(wq4Snapshot);
+  wrongDistrict.parameters[0].records[0].district = "Delhi";
+  assert.equal(loadWq4Parameters(wrongDistrict), null);
+});
+
+test("WQMIS relational persistence rejects a reused village ID across districts before a relational write", async () => {
+  const admin = { from: () => assert.fail("Invalid geographic batches must not reach the relational tables") };
+  const first = {
+    source: "JJM_WQMIS", source_record_id: "source-a", report_type: "WQ2",
+    testing_date: "2026-05-20", sample_id: "sample-a", tds: 0,
+    state: "Karnataka", district: "Kolar", village_code: "fixture-42",
+  };
+  const second = { ...first, source_record_id: "source-b", sample_id: "sample-b", district: "Mandya" };
+  await assert.rejects(upsertRelationalWqmisBatch(admin, [first, second]), /conflicting states or districts/);
+});
 
 test("water filters reject invalid calendar dates and include the final whole UTC day", async t => {
   for (const date of ["2026", "2026-02-31", "2025-02-29", "2026-01-01T24:00:00Z", "9 Dec 2026", "2026-02-31T15:00:00+05:30"]) {

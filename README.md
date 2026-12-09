@@ -92,7 +92,7 @@ Repository configuration keeps Vercel auto-deployments disabled for `master` and
 
 ## Local live verification
 
-See [the consolidation report](docs/CONSOLIDATION_REPORT.md) for current repository verification and [the historical remediation report](docs/REMEDIATION_STATUS.md) for earlier service observations.
+See the [stabilization report](docs/FINAL_REPOSITORY_STABILIZATION_REPORT.md) and [tracked-file inventory](docs/TRACKED_FILE_AUDIT.md) for current verification. Earlier decisions and service observations remain in the [consolidation report](docs/CONSOLIDATION_REPORT.md) and [remediation report](docs/REMEDIATION_STATUS.md). The [WQMIS extraction report](docs/WQMIS_DATA_EXTRACTION_REPORT.md) records source coverage and the [historical archive](docs/history/) contains previous implementation and source audits.
 
 For an empty Supabase staging project, use `psql -f supabase/bootstrap.psql` with a privileged staging connection. This transaction creates the baseline, initializes threshold configuration, and applies the ordered incremental migrations. It stops if public tables already exist. Existing projects require ledger reconciliation and incremental migrations.
 

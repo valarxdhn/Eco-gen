@@ -185,7 +185,7 @@ export function parseWqmisLatLong(val) {
   const s = String(val ?? "").trim();
   if (!s || s === "-/ -" || s === "-/-") return { latitude: null, longitude: null };
   const parts = s.split("/").map((p) => Number(p.trim()));
-  if (parts.length === 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1]) && parts[0] !== 0 && parts[1] !== 0) {
+  if (parts.length === 2 && Math.abs(parts[0]) <= 90 && Math.abs(parts[1]) <= 180 && parts[0] !== 0 && parts[1] !== 0) {
     return { latitude: parts[0], longitude: parts[1] };
   }
   return { latitude: null, longitude: null };

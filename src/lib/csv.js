@@ -58,32 +58,42 @@ export function buildReadingsCsv(rows = []) {
   ].join("\n");
 }
 
-export function parseCsvTable(text) {
+export function parseCsvTable(text, maxRecords = Infinity) {
   const rows = [];
   let row = [], cell = "", quoted = false;
+  let quotedFirstField = false;
+  const finishRow = () => {
+    row.push(cell.trim());
+    if (row.some(Boolean) && (quotedFirstField || !row[0].startsWith("#"))) {
+      if (rows.length > maxRecords) throw new Error(`File exceeds the ${maxRecords} row limit.`);
+      rows.push(row);
+    }
+    row = [];
+    cell = "";
+    quotedFirstField = false;
+  };
   const input = text.replace(/^\uFEFF/, "");
   for (let i = 0; i < input.length; i++) {
     const ch = input[i];
     if (ch === '"') {
       if (quoted && input[i + 1] === '"') { cell += '"'; i++; }
-      else quoted = !quoted;
+      else {
+        if (!quoted && !row.length && !cell.trim()) quotedFirstField = true;
+        quoted = !quoted;
+      }
     } else if (!quoted && ch === ",") { row.push(cell.trim()); cell = ""; }
     else if (!quoted && (ch === "\n" || ch === "\r")) {
       if (ch === "\r" && input[i + 1] === "\n") i++;
-      row.push(cell.trim());
-      if (row.some(Boolean) && !row[0].startsWith("#")) rows.push(row);
-      row = []; cell = "";
+      finishRow();
     } else cell += ch;
   }
   if (quoted) throw new Error("CSV contains an unterminated quoted field.");
-  row.push(cell.trim());
-  if (row.some(Boolean) && !row[0].startsWith("#")) rows.push(row);
+  finishRow();
   return rows;
 }
 
 export function parseCsvRecords(text, limit) {
-  const [headers = [], ...values] = parseCsvTable(text);
-  if (values.length > limit) throw new Error(`File exceeds the ${limit} row limit.`);
+  const [headers = [], ...values] = parseCsvTable(text, limit);
   if (!values.length) return { headers: [], rows: [] };
   if (headers.some(header => !header) || new Set(headers.map(header => header.toLowerCase())).size !== headers.length) {
     throw new Error("CSV column names must be non-empty and unique.");

@@ -18,7 +18,7 @@ Existing modified files and untracked inputs, captured separately from the audit
 
 ```text
 .env.example
-ECOGENE_WATCH_IMPLEMENTATION_REPORT.md
+docs/history/ECOGENE_WATCH_IMPLEMENTATION_REPORT.md
 README.md
 package-lock.json
 package.json
