@@ -7,6 +7,7 @@ import { requireAdminSupabaseClient } from "../src/lib/supabase.js";
 const { values: options } = parseArgs({ options: {
   "captured-on": { type: "string" }, "financial-year": { type: "string" },
   "checkpoint-dir": { type: "string" }, district: { type: "string", multiple: true },
+  "verify-panchayat-totals": { type: "boolean" },
 } });
 const capturedOn = options["captured-on"];
 const year = options["financial-year"];
@@ -126,32 +127,44 @@ async function recover(parent) {
   reconcile(additiveDistrictMetrics,blocks,id);
   const records = new Map();
   const failures = [];
-  function add(level,block,gp,child) {
+  const blockMismatches = [];
+  const directlyVerified = new Set();
+  function add(level,block,gp,child,directOnly = false) {
     const area_key = [id, block, ...(gp ? [gp] : []), ...(level === "village" ? [child.child] : [])].join("/");
     const row = {...scope,test_mode:"all",geographic_level:level,district_id:id,block_id:String(block),gram_panchayat_id:gp ? String(gp) : null,
-      area_name:child.name,area_key,metrics:child.metrics,source_url:"https://ejalshakti.gov.in/WQMIS/Report/Report_L"};
+      area_name:child.name,area_key,metrics:directOnly ? {...child.metrics, block_rollup_verified:false} : child.metrics,
+      source_url:"https://ejalshakti.gov.in/WQMIS/Report/Report_L"};
     if (records.has(area_key)) {
       if (!isDeepStrictEqual(row,records.get(area_key))) throw Error("Conflicting identity " + area_key);
       duplicates++;
     }
     records.set(area_key,row);
+    if (directOnly) directlyVerified.add(area_key);
   }
   for (const block of blocks) {
     add("block",block.child,null,block);
     let gps;
     try {
       gps = await fetchGroup(block.child);
-      reconcile(block.metrics,gps,block.name);
     } catch (error) {
       failures.push({ block: block.name, error: error.message });
       continue;
     }
+    let directOnly = false;
+    try {
+      reconcile(block.metrics,gps,block.name);
+    } catch (error) {
+      blockMismatches.push({ block: block.name, block_id: block.child, error: error.message });
+      if (!options["verify-panchayat-totals"]) continue;
+      directOnly = true;
+    }
     for (const gp of gps) {
-      add("gram_panchayat",block.child,gp.child,gp);
+      if (!directOnly) add("gram_panchayat",block.child,gp.child,gp);
       try {
         const villages = await fetchGroup(block.child,gp.child);
         reconcile(gp.metrics,villages,block.name + "/" + gp.name);
-        for (const v of villages) add("village",block.child,gp.child,v);
+        if (directOnly) add("gram_panchayat",block.child,gp.child,gp,true);
+        for (const v of villages) add("village",block.child,gp.child,v,directOnly);
       } catch (error) {
         failures.push({ block: block.name, panchayat: gp.name, error: error.message });
       }
@@ -161,7 +174,8 @@ async function recover(parent) {
   function check(rows) {
     for (const row of rows) if (!isDeepStrictEqual(records.get(row.area_key),row)) throw Error("Stored row conflict: " + row.area_key);
   }
-  const verifiedRows = rows => failures.length ? rows.filter(row => records.has(row.area_key)) : rows;
+  const verifiedRows = rows => failures.length || blockMismatches.length
+    ? rows.filter(row => records.has(row.area_key)) : rows;
   const before = verifiedRows(await stored(id));
   check(before);
   const present = new Set(before.map(r=>r.area_key));
@@ -179,10 +193,12 @@ async function recover(parent) {
   const gpCount = after.filter(r=>r.geographic_level === "gram_panchayat").length;
   const result = {district:parent.district,id,blocks:blocks.length,panchayats:gpCount,
     villages:after.filter(r=>r.geographic_level === "village").length,inserted,updated:0,
-    duplicates:duplicates+after.length-inserted,failures};
-  await save(path.join(dir,"verified.json"),result);
+    duplicates:duplicates+after.length-inserted,failures,block_mismatches:blockMismatches,
+    direct_panchayat_rows:after.filter(row=>directlyVerified.has(row.area_key) && row.geographic_level === "gram_panchayat").length,
+    direct_village_rows:after.filter(row=>directlyVerified.has(row.area_key) && row.geographic_level === "village").length};
+  await save(path.join(dir,options["verify-panchayat-totals"] ? "verified-direct-panchayats.json" : "verified.json"),result);
   console.log(JSON.stringify(result));
-  return failures.length;
+  return failures.length + blockMismatches.length;
 }
 const errors = [];
 for (const district of districts) {

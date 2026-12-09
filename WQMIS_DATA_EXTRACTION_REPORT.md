@@ -5,6 +5,50 @@
 **Report Portal:** `https://ejalshakti.gov.in/WQMIS/Main/report`<br>
 **Verification Date:** 7 December 2026<br>
 
+## 9 December 2026 follow-up
+
+GitHub accepted commit `0c52a80` on the requested branch before this follow-up began.
+
+Cloud Browser reached the L2 household sample drilldown through Delivery Point → Individual house tap water. The reviewed Yadgir summary listed 3,020 tested samples and 91 contaminated samples across six blocks. The sample endpoint returned independently paginated lists for both totals. [Official L2 report](https://ejalshakti.gov.in/WQMIS/Report/Labtesting_source_deleivery)
+
+| Yadgir block | Published tested | Published contaminated | Samples verified in Supabase | Newly inserted |
+|---|---:|---:|---:|---:|
+| Gurumitkal | 220 | 6 | 6 | 6 |
+| Hunasagi | 310 | 1 | 310 | 310 |
+| Shahapur | 439 | 23 | 439 | 439 |
+| Shorapur | 840 | 26 | 26 | 25 |
+| Wadagera | 534 | 17 | 534 | 534 |
+| Yadgir | 677 | 18 | 677 | 677 |
+| **Total** | **3,020** | **91** | **1,992** | **1,991** |
+
+One Shorapur sample was already present from a previous report. The independent read-back matched all 1,992 sample IDs and testing dates and counted 26,789 parameter rows for the newly linked L2 samples, including 18,977 rows with numeric measurements. The verified samples cover 253 village names scoped by block and panchayat. The tested drilldowns reported 219 for Gurumitkal and 838 for Shorapur after a recheck. Only the independently reconciled contaminated lists were imported for those two blocks. The other 30 districts and non-household L2 categories were outside this extraction.
+
+Cloud Browser reached the WQMIS homepage from both official WQ6/L1 host variants. Supabase still holds the previous 31 WQ6 district rows. [Official WQ6/L1 report](https://ejalshakti.gov.in/WQMIS/Report/Contaminantwise)
+
+The WQ1 recovery checked each village roll-up against its immediate panchayat report. It recovered 302 panchayat and 1,560 village rows across the nine previously excluded branches. Those rows carry `metrics.block_rollup_verified = false` in Supabase because the block-to-panchayat discrepancies persist. [Official WQ1 report](https://ejalshakti.gov.in/WQMIS/Report/Report_L)
+
+Five districts with older WQ1 village counts below the WQ5 comparison figures were also refreshed.
+
+| District | Earlier WQ1 villages | Refreshed WQ1 villages | WQ5 villages |
+|---|---:|---:|---:|
+| Bagalkote | 587 | 596 | 596 |
+| Bengaluru Urban | 560 | 560 | 564 |
+| Chikkaballapura | 1,273 | 1,273 | 1,274 |
+| Kolar | 1,511 | 1,511 | 1,523 |
+| Shivamogga | 1,423 | 1,423 | 1,424 |
+
+The independent Supabase read-back verified 8,124 new WQ1 snapshot rows, comprising 33 blocks, 1,168 panchayats and 6,923 villages. The latest available snapshot per district, using the 8 and 9 December captures, totals 234 blocks, 5,989 panchayats and 26,572 villages. WQ1 and WQ5 have different village counts in 11 districts. The comparison records the difference between the two report scopes.
+
+```powershell
+node --env-file=.env.local scripts/recover-wq1.mjs --financial-year 2026-2027 --captured-on 2026-12-09 --verify-panchayat-totals --district 197 --district 198 --district 199 --district 202 --district 203 --district 205 --district 209
+```
+
+The L2 collector consumes the captured household block totals, checkpoints each public page and reuses the relational sample and parameter import.
+
+```powershell
+node --env-file=.env.local scripts/sync-wqmis-l2-households.mjs --scope .data/wqmis/2026-12-09/l2-yadgir-household/scope.json --import
+```
+
 ## Karnataka FY 2026–27 refresh, 9 December 2026
 
 The 9 December district capture contains ten official workbooks. Each workbook has 31 Karnataka district rows. The importer reconciled 109 additive columns to their published totals. WQ5 All also matched the sum of FTK and Lab sample counts in each district.
