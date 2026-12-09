@@ -15,7 +15,10 @@ export function proxy(request) {
   if (request.method === "OPTIONS") return NextResponse.next();
   const origin = request.headers.get("origin");
   const crossSite = request.headers.get("sec-fetch-site") === "cross-site";
-  const expected = process.env.ECOGENE_APP_ORIGIN || request.nextUrl.origin;
+  const host = request.headers.get("host") || "";
+  const localDevelopment = process.env.NODE_ENV !== "production" && /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host);
+  const expected = process.env.ECOGENE_APP_ORIGIN ||
+    (localDevelopment ? `${request.nextUrl.protocol}//${host}` : request.nextUrl.origin);
   if (crossSite || (origin && origin !== expected)) {
     return NextResponse.json({ error: "Request origin is not allowed." }, { status: 403 });
   }
