@@ -198,7 +198,7 @@ export async function fetchOverpassInfrastructure({
           method: "POST",
           headers: {
             "Content-Type": "application/x-www-form-urlencoded",
-            "User-Agent": "EcoGeneWatch/1.0 (Community Water Telemetry; ODbL)",
+            "User-Agent": "EcoGene/1.0 (Community Water Telemetry; ODbL)",
           },
           body: `data=${encodeURIComponent(query)}`,
           signal: AbortSignal.timeout(Math.max(1, Math.min(10000, deadline - Date.now()))),

@@ -50,7 +50,7 @@
   --ring: #16B8B0;
   --radius: 0.5rem;
 
-  /* EcoGene Watch Scientific Palette */
+  /* EcoGene Scientific Palette */
   --eg-navy: #101C2C;
   --eg-teal: #16B8B0;
   --eg-teal-dark: #0E7C76;
@@ -219,3 +219,22 @@
 }
 @media (min-width: 79rem) { .eco-coverage-layout { grid-template-columns: minmax(0, 1fr) 14rem; } }
 @media print { .eco-workspace { display: block; background: #fff; } }
+
+.citizen { display:grid; gap:1.4rem; }
+.citizen .eco-hero { margin:0; }
+.cit-panel { background:white; border:1px solid #cbd9d1; border-radius:16px; padding:clamp(1rem,3vw,2rem); min-width:0; }
+.cit-panel h2 { font-size:clamp(1.45rem,3vw,2rem); font-weight:650; color:#193e32; }
+.cit-panel h3 { margin-top:1rem; font-weight:650; }
+.cit-panel p,.cit-panel small { color:#40574c; margin:.5rem 0; }
+.cit-panel article { border-top:1px solid #d7e3dc; margin-top:.8rem; padding:.8rem 0; overflow-wrap:anywhere; }
+.cit-panel label { display:grid; gap:.3rem; font-weight:600; margin:.7rem 0; }
+.cit-panel input,.cit-panel select { width:100%; min-width:0; border:1px solid #718a7c; border-radius:6px; padding:.6rem; color:#173e32; background:white; min-height:44px; }
+.cit-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr)); gap:.75rem; }
+.cit-panel button,.cit-panel .eco-page-action { border:1px solid #216149; color:#194d3a; border-radius:7px; min-height:44px; padding:.6rem 1rem; margin:.5rem 0; font-weight:600; }
+.cit-panel button:disabled { opacity:.55; }
+.cit-panel a { text-decoration:underline; }
+.cit-reading { display:grid; gap:.15rem; margin:.6rem 0; border-left:3px solid #81a593; padding-left:.8rem; }
+.citizen :focus-visible { outline:3px solid #176aab; outline-offset:2px; }
+@media print { .citizen .no-print,.eco-content > [role=group] { display:none !important; } .cit-panel { border:0; padding:0; } .cit-panel article { break-inside:avoid; } }
+
+.eco-ai-brand {display:flex;align-items:center;gap:.5rem;margin-top:auto;padding:.85rem .65rem;border-top:1px solid var(--eco-line);font-size:.85rem;font-weight:600;color:var(--eco-green)}

@@ -1,6 +1,6 @@
 # JJM WQMIS Data Extraction & Integration Report
 
-**Project:** EcoGene Watch<br>
+**Project:** EcoGene<br>
 **Official Source:** `https://ejalshakti.gov.in/WQMIS/`<br>
 **Report Portal:** `https://ejalshakti.gov.in/WQMIS/Main/report`<br>
 **Verification Date:** 7 December 2026<br>
@@ -285,4 +285,4 @@ Example retrieved & persisted sample record:
 
 - **WQ6 (`Contaminantwise`):** Endpoint redirects to `/WQMIS/` on the government portal and is not publicly available.
 - **Staff Auth for `/admin` UI:** Live Supabase has zero Auth users in `profiles`, so browser-based `/admin` login requires creating a staff/admin user in Supabase Auth first; automated/cron sync works via `CRON_SECRET` (`POST /api/wqmis/sync`).
-- **Missing fields:** When WQMIS returns `"-/ -"` for `Lat_Long` or omits unmeasured parameters, EcoGene Watch stores `NULL` rather than fabricating coordinates, dates, or zero values.
+- **Missing fields:** When WQMIS returns `"-/ -"` for `Lat_Long` or omits unmeasured parameters, EcoGene stores `NULL` rather than fabricating coordinates, dates, or zero values.

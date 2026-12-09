@@ -1,4 +1,4 @@
-# Git Branch Audit — EcoGene Watch
+# Git Branch Audit — EcoGene
 
 **Repository:** `https://github.com/valarxdhn/Eco-gen.git`  
 **Owner:** `valarxdhn`  

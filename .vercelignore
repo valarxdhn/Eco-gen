@@ -1,0 +1,9 @@
+.env*
+.data
+.git
+.next
+node_modules
+*.tmp
+supabase/.temp
+*.pem
+*.key

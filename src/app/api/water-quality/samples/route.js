@@ -7,6 +7,13 @@ export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
     const district = publicDistrict(searchParams);
+    if (searchParams.get("report") === "local-wq2") {
+      if (process.env.NODE_ENV !== "development" || !district) return NextResponse.json({error:"Local district preview required."},{status:404});
+      const { readFlaggedVillageSamples } = await import("@/lib/localGroundwater");
+      const report = readFlaggedVillageSamples(district);
+      return report ? NextResponse.json(report,{headers:{"Cache-Control":"no-store"}}) :
+        NextResponse.json({error:"Verified local snapshot unavailable."},{status:503});
+    }
     const { page, limit } = publicPagination(searchParams.get("page"), searchParams.get("limit"), 100);
     const sampleSource = searchParams.get("source") || undefined;
     if (sampleSource && !["laboratory", "ftk"].includes(sampleSource)) throw invalidPublicFilter("Unknown test method.");

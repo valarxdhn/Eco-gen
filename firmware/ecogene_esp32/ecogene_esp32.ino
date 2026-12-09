@@ -1,5 +1,5 @@
 /*
- * EcoGene Watch — ESP32 Water Quality Telemetry Sketch
+ * EcoGene — ESP32 Water Quality Telemetry Sketch
  * Reads Turbidity (analog) & TDS (analog) sensors, buffers offline readings,
  * syncs UTC time via NTP, and posts JSON payloads over HTTPS to /api/ingest.
  *

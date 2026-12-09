@@ -1,4 +1,4 @@
--- EcoGene Watch — Supabase PostgreSQL Schema, Indexes & RLS Policies
+-- EcoGene — Supabase PostgreSQL Schema, Indexes & RLS Policies
 -- Run this in your Supabase SQL Editor to initialize the database.
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";

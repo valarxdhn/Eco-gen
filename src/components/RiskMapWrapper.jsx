@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
@@ -53,54 +53,72 @@ export function RiskMapWrapper() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const loadMapData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const osmQs = new URLSearchParams({ limit: "500" });
-      if (districtFilter) osmQs.set("district", districtFilter);
-      if (categoryFilter !== "all" && !["esp32", "gov", "community", "groundwater"].includes(categoryFilter)) {
-        osmQs.set("type", categoryFilter);
-      }
-
-      const [dRes, gRes, repRes, rRes, oRes, ground] = (await Promise.allSettled([
-        fetch("/api/devices"),
-        fetch("/api/gov-data?limit=50"),
-        fetch("/api/reports"),
-        fetch("/api/readings?source=live&limit=50"),
-        fetch(`/api/osm/infrastructure?${osmQs.toString()}`),
-        fetch("/api/groundwater?district=" + encodeURIComponent(districtFilter)),
-      ])).map(r => r.status === "fulfilled" ? r.value : Response.error());
-      if (ground.ok) setStations((await ground.json()).stations || []);
-      const failed = Object.entries({ devices: dRes, measurements: gRes, community: repRes, readings: rRes, infrastructure: oRes, groundwater: ground }).filter(([,r]) => !r.ok);
-      if (failed.length) setError("Map layers unavailable: " + failed.map(([name]) => name).join(", "));
-      if (dRes.ok) setDevices((await dRes.json()).devices || []);
-      if (gRes.ok) setGovRecords((await gRes.json()).records || []);
-      if (repRes.ok) setReports((await repRes.json()).reports || []);
-      if (rRes.ok) setReadings((await rRes.json()).readings || []);
-
-      if (oRes.ok) {
-        const oJson = await oRes.json();
-        setOsmInfra(oJson.infrastructure || []);
-        if (oJson.correlationUnavailable) setError("WQMIS geographic associations are unavailable.");
-        setWqmisCorr(oJson.wqmisCorrelation || { matchedPairs: [], unmatchedWqmis: [] });
-      } else {
-        const errJson = await oRes.json().catch(() => ({}));
-        setError(errJson.error || "OSM infrastructure data unavailable; other map layers are still shown.");
-      }
-    } catch (err) {
-      setError(err.message || "Error loading map layers.");
-    } finally {
-      setLoading(false);
-    }
-  }, [categoryFilter, districtFilter]);
+  const cache = useRef(new Map());
+  const [refresh, setRefresh] = useState(0);
+  const loadMapData = () => {
+    cache.current.clear();
+    setRefresh(value => value + 1);
+  };
 
   useEffect(() => {
-    const id = setTimeout(() => {
-      loadMapData();
-    }, 0);
-    return () => clearTimeout(id);
-  }, [loadMapData]);
+    const controller = new AbortController();
+    const all = categoryFilter === "all";
+    const osm = !["esp32", "gov", "community", "groundwater"].includes(categoryFilter);
+    const query = new URLSearchParams({limit:"500"});
+    if (districtFilter) query.set("district", districtFilter);
+    if (!all && osm) query.set("type", categoryFilter);
+    const feeds = [];
+    if (all || categoryFilter === "esp32") {
+      feeds.push(["devices","/api/devices",data => setDevices(data.devices || [])],
+        ["readings","/api/readings?source=live&limit=50",data => setReadings(data.readings || [])]);
+    }
+    if (all || categoryFilter === "gov")
+      feeds.push(["measurements","/api/gov-data?limit=50",data => setGovRecords(data.records || [])]);
+    if (all || categoryFilter === "community")
+      feeds.push(["community","/api/reports",data => setReports(data.reports || [])]);
+    if (all || categoryFilter === "groundwater")
+      feeds.push(["groundwater","/api/groundwater?dataset=level&district="+encodeURIComponent(districtFilter),data => {
+        const latest = new Map();
+        for (const row of data.levels || []) {
+          if (!latest.has(row.station.id)) latest.set(row.station.id,{...row,...row.station,location_id:row.station.id});
+        }
+        setStations([...latest.values()]);
+      }]);
+    if (osm) feeds.push(["infrastructure","/api/osm/infrastructure?"+query,data => {
+      setOsmInfra(data.infrastructure || []);
+      setWqmisCorr(data.wqmisCorrelation || {matchedPairs:[],unmatchedWqmis:[]});
+      if (data.correlationUnavailable) setError("WQMIS geographic associations are unavailable.");
+    }]);
+    async function load() {
+      setLoading(true);
+      setError(null);
+      setSelectedPin(null);
+      const failures = await Promise.all(feeds.map(async ([name,url,apply]) => {
+        try {
+          const cached = cache.current.get(url);
+          if (cached && Date.now()-cached.time < 60000) {apply(cached.data); return;}
+          const response = await fetch(url,{signal:controller.signal});
+          if (!response.ok) throw Error();
+          const data = await response.json();
+          if (controller.signal.aborted) return;
+          if (["groundwater","infrastructure","measurements"].includes(name)) {
+            if (cache.current.size >= 16) cache.current.delete(cache.current.keys().next().value);
+            cache.current.set(url,{time:Date.now(),data});
+          }
+          apply(data);
+        } catch {
+          if (!controller.signal.aborted) apply({});
+          return name;
+        }
+      }));
+      if (!controller.signal.aborted) {
+        if (failures.some(Boolean)) setError("Map layers unavailable: "+failures.filter(Boolean).join(", "));
+        setLoading(false);
+      }
+    }
+    const timer=setTimeout(load, districtFilter ? 200 : 0);
+    return () => {clearTimeout(timer);controller.abort();};
+  }, [categoryFilter, districtFilter, refresh]);
 
   const pins = useMemo(() => {
     const all = [];
@@ -181,16 +199,16 @@ export function RiskMapWrapper() {
         const position = coords(station);
         if (!position) continue;
         all.push({ id: "gw-" + station.location_id, kind: "CGWB groundwater level",
-          title: station.village || station.district || station.agency, lat: position[0], lng: position[1],
+          title: station.station_name || station.village || station.district || station.agency, lat: position[0], lng: position[1],
           fillColor: "#166384", strokeColor: "#102d46",
           summary: `Groundwater level: ${station.measured_value} ${station.unit} · ${formatLocalDateTime(station.observed_at)}` });
       }
     }
     if (!["esp32", "gov", "community", "groundwater"].includes(categoryFilter)) {
       for (const osm of osmInfra) {
-        const lat = Number(osm.latitude);
-        const lng = Number(osm.longitude);
-        if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+        const position = coords(osm);
+        if (!position) continue;
+        const [lat,lng] = position;
         all.push({
           id: `osm-${osm.osm_type}-${osm.osm_id}`,
           kind: `OpenStreetMap (${(osm.infrastructure_type || "water_feature").replace("_", " ")})`,

@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { NextResponse } from "next/server";
 import {
   CommunityReportCreateSchema,
@@ -48,7 +49,10 @@ export async function GET(request) {
 
 export async function POST(request) {
   const ip = getClientIp(request);
-  const rl = checkRateLimit(`reports:${ip}`, 10, 60_000);
+  let rl;
+  try { rl = await checkRateLimit(`reports:${ip}`, 10, 60_000); } catch {
+    return NextResponse.json({error:"Report submissions are temporarily unavailable."}, {status:503});
+  }
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many submissions. Please wait before submitting again." },
@@ -56,17 +60,42 @@ export async function POST(request) {
     );
   }
 
+  const maxBytes = MAX_REPORT_IMAGE_BYTES + 32768;
+  if (Number(request.headers.get("content-length")) > maxBytes) {
+    return NextResponse.json({ error: "Report exceeds the upload limit." }, { status: 413 });
+  }
+  const reader = request.body?.getReader();
+  if (!reader) return NextResponse.json({ error: "Missing report." }, { status: 400 });
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const {done,value} = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > maxBytes) {
+        await reader.cancel();
+        return NextResponse.json({ error: "Report exceeds the upload limit." }, { status: 413 });
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return NextResponse.json({ error: "Incomplete report." }, { status: 400 });
+  }
+  const body = new Response(new Blob(chunks), {headers: request.headers});
   const contentType = request.headers.get("content-type") || "";
   let payload;
   let uploadedFile = null;
 
   if (contentType.includes("multipart/form-data")) {
-    const form = await request.formData();
+    let form;
+    try { form = await body.formData(); } catch { return NextResponse.json({ error: "Invalid report form." }, { status: 400 }); }
     // Basic honeypot spam check
     if (form.get("website")) {
       return NextResponse.json({ error: "Submission rejected." }, { status: 400 });
     }
     payload = {
+      submission_id: form.get("submission_id") || undefined,
       title: String(form.get("title") || ""),
       description: String(form.get("description") || ""),
       area: String(form.get("area") || ""),
@@ -87,11 +116,16 @@ export async function POST(request) {
       if (!(await validateUploadSignature(file))) {
         return NextResponse.json({ error: "Image content does not match its declared type." }, { status: 400 });
       }
-      uploadedFile = { file, safeName: check.safeName };
+      try {
+        uploadedFile = await sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 25000000 })
+          .rotate().resize({width:2000,height:2000,fit:"inside",withoutEnlargement:true}).webp({quality:82}).toBuffer();
+      } catch {
+        return NextResponse.json({ error: "Cannot decode this photo. Choose a smaller valid image." }, { status: 400 });
+      }
     }
   } else {
     try {
-      const json = await request.json();
+      const json = await body.json();
       if (json.website) {
         return NextResponse.json({ error: "Submission rejected." }, { status: 400 });
       }
@@ -115,10 +149,10 @@ export async function POST(request) {
   try {
     const admin = isDemoDataMode() ? null : requireAdminSupabaseClient();
     if (uploadedFile) {
-      const objectName = `reports/${Date.now()}-${uploadedFile.safeName}`;
-      image_mime = uploadedFile.file.type;
+      const objectName = `reports/${crypto.randomUUID()}`;
+      image_mime = "image/webp";
       if (admin) {
-        const buffer = Buffer.from(await uploadedFile.file.arrayBuffer());
+        const buffer = uploadedFile;
         const { error: uploadErr } = await admin.storage
           .from("community-report-images")
           .upload(objectName, buffer, { contentType: image_mime, upsert: false });

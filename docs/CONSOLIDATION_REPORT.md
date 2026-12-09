@@ -1,4 +1,4 @@
-# EcoGene Watch consolidation report
+# EcoGene consolidation report
 
 ## Branch audit and recovery
 

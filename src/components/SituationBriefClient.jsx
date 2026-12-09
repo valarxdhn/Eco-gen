@@ -112,7 +112,7 @@ export function SituationBriefClient() {
 
       <header className="border-b border-[#101C2C] pb-3">
         <h1 className="eco-page-title">
-          EcoGene Watch — Community Water Situation Brief
+          EcoGene — Community Water Situation Brief
         </h1>
         <p className="text-xs text-[#3D566B] mt-1">
           {summary.generatedAt && <>Generated {formatLocalDateTime(summary.generatedAt)} · </>}

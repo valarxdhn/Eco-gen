@@ -182,7 +182,7 @@ export async function fetchWaterQualitySamples({
   let query = admin
     .from("water_quality_samples")
     .select(publicOnly
-      ? "id,sample_id,source,source_record_id,sample_source,laboratory_name,sample_collection_date,sample_tested_date,locations!inner(station_name,state,district,block,gram_panchayat,village),water_quality_parameters!inner(id,parameter_name,unit,measured_value)"
+      ? "id,sample_id,source,source_record_id,sample_source,laboratory_name,sample_collection_date,sample_tested_date,locations!inner(station_name,state,district,block,gram_panchayat,village),water_quality_parameters!inner(id,parameter_name,unit,measured_value,acceptable_limit,permissible_limit,result_status)"
       : "*, locations(*), water_quality_parameters(*)", { count: "exact" })
     .order("sample_collection_date", { ascending: false, nullsFirst: false })
     .order("id");

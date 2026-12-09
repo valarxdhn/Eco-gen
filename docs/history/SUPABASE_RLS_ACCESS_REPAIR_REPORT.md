@@ -1,9 +1,9 @@
-# EcoGene Watch Supabase access repair
+# EcoGene Supabase access repair
 
 **Project** `ytbzwvtcptjdswrgumyz`<br>
 **Verification date** 8 December 2026 (Asia/Kolkata)
 
-The live project intentionally denies direct anonymous table access. Dated government measurements remain available through selected fields in the EcoGene Watch server API. Staff records, attachments, and internal telemetry use separate authorized paths.
+The live project intentionally denies direct anonymous table access. Dated government measurements remain available through selected fields in the EcoGene server API. Staff records, attachments, and internal telemetry use separate authorized paths.
 
 ## 1. Root causes and request paths
 

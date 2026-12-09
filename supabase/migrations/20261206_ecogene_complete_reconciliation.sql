@@ -1,5 +1,5 @@
 -- ============================================================================
--- EcoGene Watch — Complete Consolidated Non-Destructive Supabase Reconciliation
+-- EcoGene — Complete Consolidated Non-Destructive Supabase Reconciliation
 -- File: supabase/migrations/20261206_ecogene_complete_reconciliation.sql
 -- Safe to run on the live database: preserves all existing tables & rows,
 -- reconciles missing columns/constraints, creates missing tables in FK order,

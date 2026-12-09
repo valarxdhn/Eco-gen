@@ -1,4 +1,4 @@
-# EcoGene Watch Complete Technical Audit
+# EcoGene Complete Technical Audit
 
 **Audit date:** 7 December 2026<br>
 **Scope:** Read-only repository, live Supabase metadata/data, API smoke checks, code inspection, tests/lint/build, and local production HTTP timing. No source, config, schema, policy or database row was changed. This is the only new file.

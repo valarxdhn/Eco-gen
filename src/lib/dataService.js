@@ -384,9 +384,9 @@ export async function listPublishedReports() {
   return [];
 }
 
-export async function createReport(payload) {
+export async function createReport({ submission_id, ...payload }) {
   const record = {
-    id: crypto.randomUUID(),
+    id: submission_id || crypto.randomUUID(),
     ...payload,
     status: "submitted",
     review_notes: "",

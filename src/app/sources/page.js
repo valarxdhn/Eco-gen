@@ -4,7 +4,7 @@ import { ACTIVE_WATER_SCOPE } from "@/lib/karnatakaScope";
 import { groundwaterDatasets, groundwaterSourceLink } from "@/lib/nwdpGroundwater";
 import { captureDay, districtFields, districtReports, laboratoryCapture, laboratoryDirectory, laboratoryTesting } from "@/lib/wqmisPublished";
 
-export const metadata = { title: "Data Sources · EcoGene Watch" };
+export const metadata = { title: "Data Sources · EcoGene" };
 
 export default function Sources() {
   return <>

@@ -1,4 +1,4 @@
-# EcoGene Watch remediation results
+# EcoGene remediation results
 
 8 December 2026. **Partially working — external dependencies remain.** Public pages can display genuine historical measurements from the configured Supabase project. Automated acquisition of fresh records from both government providers remains unverified. Counts below describe the database at verification time.
 

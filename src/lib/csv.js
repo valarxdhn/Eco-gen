@@ -16,7 +16,7 @@ function escapeCsvCell(value) {
  */
 export function buildReadingsCsv(rows = []) {
   const disclaimer =
-    "# EcoGene Watch water measurements. Not a replacement for certified laboratory testing.";
+    "# EcoGene water measurements. Not a replacement for certified laboratory testing.";
   const headers = [
     "source_or_device_id",
     "recorded_at_utc",

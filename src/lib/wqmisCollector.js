@@ -86,7 +86,7 @@ export async function initWqmisSession(
   partialParams = { type: "1" }
 ) {
   const pageRes = await fetchWithRetry(`${WQMIS_BASE_URL}${pagePath}`, {
-    headers: { "User-Agent": "EcoGeneWatch/1.0 (Public Water Quality Sync)", Accept: "text/html" },
+    headers: { "User-Agent": "EcoGene/1.0 (Public Water Quality Sync)", Accept: "text/html" },
   });
   const cookieHeader = extractCookies(pageRes);
   const html = await pageRes.text();
@@ -97,7 +97,7 @@ export async function initWqmisSession(
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
-        "User-Agent": "EcoGeneWatch/1.0 (Public Water Quality Sync)",
+        "User-Agent": "EcoGene/1.0 (Public Water Quality Sync)",
         ...(cookieHeader ? { Cookie: cookieHeader } : {}),
       },
       body: new URLSearchParams(partialParams),
@@ -160,6 +160,16 @@ async function postWqmisDataTable(path, session, params, { start = 0, length = 5
     throw new Error(`WQMIS ${path} returned non-JSON response (len=${text.length})`);
   }
   return JSON.parse(text);
+}
+
+export async function getKarnatakaVillageReport(year) {
+  const session = await initWqmisSession();
+  const filters = {fy:year, stid:15, dtid:0, blid:0, gpid:0, schemetype:1, typeid:2, delivery_point_check:1};
+  const report = await postWqmisDataTable("/Report/get_both_structure_delivery_remedial", session,
+    Object.fromEntries(Object.entries(filters).map(([key,value])=>[key,enCriptedAES(value)])),
+    {length:50,orderColName:"DistrictName"});
+  if (Number(report.recordsTotal) !== 31 || report.data?.length !== 31) throw new Error("Incomplete Karnataka district summary");
+  return report.data;
 }
 
 /**
@@ -278,7 +288,7 @@ function computeContaminationStatus(core, additionalParams, { pType, remedialDat
 }
 
 /**
- * Normalize one WQ2 sample row into EcoGene Watch's wqmis_normalized_records shape.
+ * Normalize one WQ2 sample row into EcoGene's wqmis_normalized_records shape.
  */
 export function normalizeWq2SampleRow(sampleRow, villageRow, { state, financialYear, pType }) {
   const sampleId = String(sampleRow.SampleId || "").trim();

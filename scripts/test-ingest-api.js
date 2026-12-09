@@ -1,5 +1,5 @@
 /**
- * EcoGene Watch — Lightweight /api/ingest Integration Test Script
+ * EcoGene — Lightweight /api/ingest Integration Test Script
  * Strictly for automated API verification (requires a provisioned device_id + key).
  * Do not persist test payloads as real environmental monitoring data.
  */

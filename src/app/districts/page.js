@@ -4,7 +4,7 @@ import { displayDay, ReleaseHeader } from "@/components/ReleaseLayout";
 import { ACTIVE_WATER_SCOPE } from "@/lib/karnatakaScope";
 import { captureDay, districtTable } from "@/lib/wqmisPublished";
 
-export const metadata = { title: "Districts · EcoGene Watch" };
+export const metadata = { title: "Districts · EcoGene" };
 
 export default function Districts() {
   return <>

@@ -1,4 +1,4 @@
--- EcoGene Watch — Initial Non-Fake Configuration Seed
+-- EcoGene — Initial Non-Fake Configuration Seed
 -- Only initializes default threshold settings. No synthetic readings or fake records are inserted.
 
 INSERT INTO public.threshold_settings (

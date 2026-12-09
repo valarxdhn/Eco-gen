@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { MapPin } from "lucide-react";
-import { GroundwaterDashboard } from "./GroundwaterDashboard";
+const GroundwaterDashboard = dynamic(() => import("./GroundwaterDashboard").then(m => m.GroundwaterDashboard), { loading: () => <p role="status">Loading groundwater charts…</p> });
 import { panel } from "./ReleaseLayout";
 
 const StationMap = dynamic(() => import("./RiskMapInner").then(module => module.RiskMapInner), {
@@ -11,9 +11,9 @@ const StationMap = dynamic(() => import("./RiskMapInner").then(module => module.
   loading: () => <p role="status">Loading station map…</p>,
 });
 
-export function GroundwaterRelease({ districts }) {
-  const [district, setDistrict] = useState("");
-  const [type, setType] = useState("levels");
+export function GroundwaterRelease({ districts, initialDistrict = "", initialType = "levels" }) {
+  const [district, setDistrict] = useState(initialDistrict);
+  const [type, setType] = useState(initialType);
   const [selected, setSelected] = useState(null);
   const [response, setResponse] = useState(null);
   const url = district ? `/api/groundwater?district=${encodeURIComponent(district)}` : "/api/groundwater";
@@ -29,13 +29,22 @@ export function GroundwaterRelease({ districts }) {
   }, [url]);
   const current = response?.url === url ? response : null;
   const data = current?.data;
-  const pins = useMemo(() => [...new Map((data?.[type] || []).map(({ station }) => [station.id, station])).values()]
-    .filter(station => Number.isFinite(station.latitude) && Number.isFinite(station.longitude) &&
-      Math.abs(station.latitude) <= 90 && Math.abs(station.longitude) <= 180 &&
-      station.latitude !== 0 && station.longitude !== 0)
-    .map(station => ({ id: station.id, title: `${station.station_name} · ${station.district}`,
-      lat: station.latitude, lng: station.longitude, strokeColor: "#12392e", fillColor: "#388364" })), [data, type]);
-  const selectedPin = pins.find(pin => pin.id === selected?.id);
+  // Both API datasets are ordered newest first. Keep the first observation for each station.
+  const pins = useMemo(() => {
+    const stations = new Map();
+    for (const observation of data?.[type] || []) {
+      const station = observation.station;
+      if (!station || stations.has(station.id) || !Number.isFinite(station.latitude) ||
+          !Number.isFinite(station.longitude) || Math.abs(station.latitude) > 90 ||
+          Math.abs(station.longitude) > 180 || !station.latitude || !station.longitude) continue;
+      stations.set(station.id, { id: station.id, title: station.station_name + " · " + station.district,
+        lat: station.latitude, lng: station.longitude, strokeColor: "#12392e", fillColor: "#388364", observation });
+    }
+    return [...stations.values()];
+  }, [data, type]);
+  const selectedPin = pins.find(pin => pin.id === selected);
+  const observation = selectedPin?.observation;
+  const source = data?.sources?.[type === "levels" ? "level" : "quality"];
   return <div className="space-y-5">
     <div className={`${panel} eco-filter-row`}>
     <label>District
@@ -63,12 +72,23 @@ export function GroundwaterRelease({ districts }) {
       {current?.error && <p role="alert" className="eco-status">Station locations are temporarily unavailable.</p>}
       {data && (data[type] === null ? <p role="alert" className="eco-status">Stations for this dataset are unavailable.</p> :
         pins.length ? <>
-          <StationMap key={`${url}:${type}`} pins={pins} selectedPin={selectedPin} onSelectPin={setSelected}
+          <StationMap pins={pins} selectedPin={selectedPin} onSelectPin={pin => setSelected(pin.id)} focus={selectedPin && [selectedPin.lat, selectedPin.lng]}
             label="CGWB groundwater monitoring stations" />
-          {selectedPin && <p className="mt-3 text-sm" role="status">{selectedPin.title}</p>}
-          <details className="mt-3"><summary className="cursor-pointer">View mapped stations</summary>
-            <ul className="mt-2 space-y-1 text-sm">{pins.map(pin => <li key={pin.id}>{pin.title}</li>)}</ul>
-          </details>
+          <label className="eco-field mt-3">Station details
+            <select className="eco-select" value={selected || ""} onChange={event => setSelected(event.target.value)}>
+              <option value="">Select a marker or choose a station</option>
+              {pins.map(pin => <option key={pin.id} value={pin.id}>{pin.title}</option>)}
+            </select>
+          </label>
+          {observation && <article aria-live="polite" aria-label="Selected station observation" className="mt-3 rounded-lg border p-4">
+            <h3 className="eco-card-title">{selectedPin.title}</h3>
+            <p>Latest available observation · {(observation.observed_at || observation.sample_collection_date)?.slice(0,10) || "Date unavailable"}</p>
+            {type === "levels" ? <p>Groundwater level · {observation.measured_value ?? "Unavailable"} {observation.unit}</p> :
+              <dl>{observation.parameters.map(parameter => <div key={parameter.parameter_name} className="eco-value-row">
+                <dt>{parameter.parameter_name}</dt><dd>{parameter.measured_value ?? "Unavailable"} {parameter.unit}</dd>
+              </div>)}</dl>}
+            {source && <a className="underline" href={source.link}>{source.title}</a>}
+          </article>}
         </> : <p className="eco-status">No station coordinates are available for this selection.</p>)}
     </section>
     <GroundwaterDashboard key={url} data={data} state={{ status: current ? "loaded" : "loading", error: current?.error }} />
