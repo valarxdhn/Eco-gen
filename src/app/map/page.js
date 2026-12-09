@@ -1,5 +1,2 @@
-import { RiskMapWrapper } from "@/components/RiskMapWrapper";
-
-export default function MapPage() {
-  return <RiskMapWrapper />;
-}
+import { redirect } from "next/navigation";
+export default function MapPage() { redirect("/groundwater#stations"); }

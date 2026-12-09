@@ -1,7 +1,18 @@
 import { NextResponse } from "next/server";
+import { publicDistrict } from "./lib/karnatakaScope.js";
 
 export function proxy(request) {
-  if (["GET", "HEAD", "OPTIONS"].includes(request.method)) return NextResponse.next();
+  if (["GET", "HEAD"].includes(request.method)) {
+    const scoped = /^(?:\/api\/(?:gov-data|readings|water-quality\/samples|groundwater|wqmis\/records|government-laboratories|osm\/infrastructure|alerts|reports))\/?$/.test(request.nextUrl.pathname);
+    if (!scoped || request.nextUrl.searchParams.get("scope") === "staff") return NextResponse.next();
+    try {
+      publicDistrict(request.nextUrl.searchParams);
+    } catch (error) {
+      return NextResponse.json({ error: error.message, errorCode: "invalid_filter" }, { status: 400 });
+    }
+    return NextResponse.next();
+  }
+  if (request.method === "OPTIONS") return NextResponse.next();
   const origin = request.headers.get("origin");
   const crossSite = request.headers.get("sec-fetch-site") === "cross-site";
   const expected = process.env.ECOGENE_APP_ORIGIN || request.nextUrl.origin;

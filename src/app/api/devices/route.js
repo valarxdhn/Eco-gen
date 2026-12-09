@@ -10,12 +10,10 @@ import {
 
 export async function GET(request) {
   try {
-    if (!isDemoDataMode()) {
-      const { searchParams } = new URL(request.url);
-      if (searchParams.get("scope") !== "staff") return NextResponse.json({ devices: [], access: "staff_only" });
-      if (!(await getStaffSession())) {
-        return NextResponse.json({ error: "Staff sign-in is required to view device details." }, { status: 401 });
-      }
+    const { searchParams } = new URL(request.url);
+    if (searchParams.get("scope") !== "staff") return NextResponse.json({ devices: [], access: "staff_only" });
+    if (!(await getStaffSession())) {
+      return NextResponse.json({ error: "Staff sign-in is required to view device details." }, { status: 401 });
     }
     const devices = await listDevices();
     return NextResponse.json({ devices }, { headers: { "Cache-Control": "private, no-store" } });

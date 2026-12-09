@@ -1,15 +1,14 @@
 import { NextResponse } from "next/server";
-import { listWqmisRecords, listWqmisSyncHistory } from "@/lib/wqmisService";
+import { listWqmisRecords } from "@/lib/wqmisService";
 import { classifyDatabaseError } from "@/lib/supabase";
-import { publicWqmisSync } from "@/lib/publicDataPolicy";
+import { publicDistrict } from "@/lib/karnatakaScope";
 
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
     const data = await listWqmisRecords({
         publicOnly: true,
-        state: searchParams.get("state") || undefined,
-        district: searchParams.get("district") || undefined,
+        district: publicDistrict(searchParams),
         block: searchParams.get("block") || undefined,
         gramPanchayat: searchParams.get("gramPanchayat") || undefined,
         village: searchParams.get("village") || undefined,
@@ -17,25 +16,11 @@ export async function GET(request) {
         reportType: searchParams.get("reportType") || undefined,
         from: searchParams.get("from") || undefined,
         to: searchParams.get("to") || undefined,
-        page: Number(searchParams.get("page")) || 1,
-        limit: Number(searchParams.get("limit")) || 25,
+        page: searchParams.get("page") ?? undefined,
+        limit: searchParams.get("limit") ?? undefined,
       });
 
-    let lastSync = null;
-    try {
-      const history = await listWqmisSyncHistory(5);
-      lastSync = publicWqmisSync(history.find((entry) => entry.status === "success" || entry.status === "partial"));
-    } catch (historyErr) {
-      console.warn(
-        "[/api/wqmis/records] sync history unavailable:",
-        historyErr?.message || historyErr
-      );
-    }
-
-    return NextResponse.json({
-      ...data,
-      lastSync,
-    });
+    return NextResponse.json(data);
   } catch (err) {
     console.error("[/api/wqmis/records] error:", err);
     const classified = classifyDatabaseError(err);

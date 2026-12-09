@@ -18,9 +18,9 @@ const notoDevanagari = Noto_Sans_Devanagari({
 });
 
 export const metadata = {
-  title: "EcoGene Watch — Community Water Monitoring & Risk Reporting",
+  title: "EcoGene Watch · Karnataka Water Quality",
   description:
-    "Preliminary community water quality telemetry (turbidity & TDS), official government data integration, rule-based anomaly detection, laboratory records, and community concern reporting.",
+    "Karnataka district water-quality reports, published sample results and historical groundwater monitoring.",
   manifest: "/manifest.webmanifest",
 };
 

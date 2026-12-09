@@ -4,12 +4,12 @@ import { useState } from "react";
 import {
   Bar, BarChart, CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis,
 } from "recharts";
-import { formatLocalDateTime } from "@/lib/format";
+import { canonicalDistrict } from "@/lib/karnatakaScope";
 
 const ALL = "";
 const dateLabel = (value) => new Date(value).toISOString().slice(0, 10);
 const datePoint = (date, value) => ({ time: Date.parse(`${date.slice(0, 10)}T00:00:00Z`), value });
-const districtLabel = (station) => station?.district || "District unavailable";
+const districtLabel = (station) => canonicalDistrict(station?.district) || "District unavailable";
 
 const selectClass = "mt-1 block max-w-full rounded-md border border-[#A5B9C9] bg-white px-2 py-1.5";
 
@@ -60,7 +60,6 @@ function preferredStation(stations, selected, rows) {
 }
 
 function GroundwaterCharts({ data }) {
-  const [area, setArea] = useState(ALL);
   const [levelStation, setLevelStation] = useState(ALL);
   const [qualityStation, setQualityStation] = useState(ALL);
   const [parameter, setParameter] = useState(ALL);
@@ -73,9 +72,8 @@ function GroundwaterCharts({ data }) {
     const district = districtLabel(station);
     districts.set(district, (districts.get(district) || 0) + 1);
   }
-  const byDistrict = (row) => !area || districtLabel(row.station) === area;
-  const districtLevels = level.filter(byDistrict);
-  const districtQuality = quality.filter(byDistrict);
+  const districtLevels = level;
+  const districtQuality = quality;
   const levelStations = new Map(districtLevels.map(({ station }) => [station.id, station]));
   const qualityStations = new Map(districtQuality.map(({ station }) => [station.id, station]));
   const activeLevelStation = preferredStation(levelStations, levelStation, districtLevels);
@@ -92,15 +90,7 @@ function GroundwaterCharts({ data }) {
 
   return (
     <>
-      <div className="mt-3 flex flex-wrap gap-4 text-sm">
-        <label>District
-          <select value={area} onChange={(event) => setArea(event.target.value)} className={selectClass}>
-            <option value={ALL}>All imported districts</option>
-            {[...districts.keys()].sort().map((name) => <option key={name}>{name}</option>)}
-          </select>
-        </label>
-        <p className="self-end">{data.levelTotal ?? "Unavailable"} level observations · {data.qualityTotal ?? "Unavailable"} chemistry samples</p>
-      </div>
+      <p className="mt-3 text-sm">{data.levelTotal ?? "Unavailable"} level observations · {data.qualityTotal ?? "Unavailable"} chemistry samples</p>
       {(data.levelTotal > level.length || data.qualityTotal > quality.length) &&
         <p className="mt-2 text-sm">Charts and station counts show the most recent records returned for this view.</p>}
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
@@ -183,8 +173,7 @@ export function GroundwaterDashboard({ data, state }) {
       {data && <>
         <p className="mt-2 text-sm">
           <a className="underline" href={data.sources.level.link}>Level dataset</a>{" · "}
-          <a className="underline" href={data.sources.quality.link}>Chemistry dataset</a>{" · "}
-          {data.lastSync ? `Last data sync ${formatLocalDateTime(data.lastSync)}` : "Sync date unavailable"}
+          <a className="underline" href={data.sources.quality.link}>Chemistry dataset</a>
         </p>
         {data.levels === null && <p role="alert" className="text-sm text-red-800">Level observations could not be loaded.</p>}
         {data.quality === null && <p role="alert" className="text-sm text-red-800">Chemistry observations could not be loaded.</p>}

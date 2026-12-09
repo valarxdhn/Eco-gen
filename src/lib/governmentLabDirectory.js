@@ -206,6 +206,14 @@ export async function persistGovernmentLabDataset(admin, dataset) {
     if ((savedRows || []).length !== rows.length) {
       throw new Error(`Supabase returned ${savedRows?.length || 0} saved rows for ${rows.length} valid State/UT records.`);
     }
+    const { data: verified, error: verificationError } = await admin.from("government_lab_statistics")
+      .select("state_ut,lab_total_count,accredited_total_count").eq("sync_id", sync.id);
+    if (verificationError) throw verificationError;
+    const stored = new Map((verified || []).map(row => [row.state_ut, row]));
+    if (stored.size !== rows.length || rows.some(row => {
+      const saved = stored.get(row.state_ut);
+      return !saved || saved.lab_total_count !== row.lab_total_count || saved.accredited_total_count !== row.accredited_total_count;
+    })) throw new Error("Stored laboratory statistics did not match the source totals.");
     const totalLaboratories = dataset.records.reduce((total, row) => total + row.lab_total_count, 0);
     const totalAccredited = dataset.records.reduce((total, row) => total + (row.accredited_total_count ?? 0), 0);
     const completedAt = new Date().toISOString();
@@ -246,7 +254,7 @@ export async function persistGovernmentLabDataset(admin, dataset) {
   }
 }
 
-export async function fetchLatestGovernmentLabStatistics(admin) {
+export async function fetchLatestGovernmentLabStatistics(admin, { state } = {}) {
   if (!admin) throw new Error("A privileged Supabase client is required to read government laboratory statistics.");
   const { data: sync, error: syncError } = await admin.from("government_lab_syncs")
     .select("id,source,resource_id,dataset_title,reporting_date,status,completed_at")
@@ -256,19 +264,23 @@ export async function fetchLatestGovernmentLabStatistics(admin) {
     .maybeSingle();
   if (syncError) throw syncError;
   if (!sync) return { sync: null, records: [], summary: null };
-  const { data: records, error: rowsError } = await admin.from("government_lab_statistics")
+  let query = admin.from("government_lab_statistics")
     .select("id,state_ut,lab_state_count,lab_district_regional_count,lab_block_subdivision_mobile_count,lab_wtp_facility_count,lab_total_count,accredited_state_count,accredited_district_regional_count,accredited_block_subdivision_mobile_count,accredited_wtp_facility_count,accredited_total_count")
     .eq("sync_id", sync.id)
     .order("lab_total_count", { ascending: false })
     .order("state_ut", { ascending: true });
+  if (state) query = query.ilike("state_ut", state);
+  const { data: records, error: rowsError } = await query;
   if (rowsError) throw rowsError;
   const saved = records || [];
+  if (!saved.length) return { sync: null, records: [], summary: null };
   return {
     sync,
     records: saved,
     summary: {
       totalLaboratories: saved.reduce((sum, row) => sum + row.lab_total_count, 0),
-      totalAccreditedLaboratories: saved.reduce((sum, row) => sum + (row.accredited_total_count ?? 0), 0),
+      totalAccreditedLaboratories: saved.every(row => row.accredited_total_count === null)
+        ? null : saved.reduce((sum, row) => sum + (row.accredited_total_count ?? 0), 0),
       statesAndUnionTerritories: saved.length,
       statesMissingAccreditedTotal: saved.filter((row) => row.accredited_total_count === null).length,
       categories: Object.fromEntries([

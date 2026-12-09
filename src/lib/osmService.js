@@ -125,11 +125,15 @@ export async function listOsmInfrastructure({
   district,
   infrastructureType,
   limit = 500,
+  publicOnly = false,
 } = {}) {
   if (isDemoDataMode()) {
     let rows = [...demoInfrastructure];
-    if (state) rows = rows.filter((r) => r.state?.toLowerCase().includes(state.toLowerCase()));
-    if (district) rows = rows.filter((r) => r.district?.toLowerCase().includes(district.toLowerCase()));
+    if (publicOnly) rows = rows.filter(row => inKarnataka(row, district));
+    else {
+      if (state) rows = rows.filter((r) => r.state?.toLowerCase().includes(state.toLowerCase()));
+      if (district) rows = rows.filter((r) => r.district?.toLowerCase().includes(district.toLowerCase()));
+    }
     if (infrastructureType) rows = rows.filter((r) => r.infrastructure_type === infrastructureType);
     return rows.slice(0, Math.min(2000, Number(limit) || 500));
   }
@@ -139,12 +143,19 @@ export async function listOsmInfrastructure({
     const admin = requireAdminSupabaseClient();
     let query = admin
       .from("osm_water_infrastructure")
-      .select("*")
+      .select(publicOnly
+        ? "id,osm_id,osm_type,name,infrastructure_type,latitude,longitude,village,gram_panchayat,block,district,state,source,retrieved_at"
+        : "*")
       .order("retrieved_at", { ascending: false })
       .limit(Math.min(2000, Number(limit) || 500));
 
-    if (state) query = query.ilike("state", `%${state}%`);
-    if (district) query = query.ilike("district", `%${district}%`);
+    if (publicOnly) {
+      query = scopeKarnatakaQuery(query, { district }).not("latitude", "is", null).not("longitude", "is", null)
+        .gte("latitude", -90).lte("latitude", 90).gte("longitude", -180).lte("longitude", 180);
+    } else {
+      if (state) query = query.ilike("state", `%${state}%`);
+      if (district) query = query.ilike("district", `%${district}%`);
+    }
     if (infrastructureType) query = query.eq("infrastructure_type", infrastructureType);
 
     const { data, error } = await query;
@@ -213,3 +224,4 @@ export async function matchOsmWithWqmis({ state, district } = {}) {
     unmatchedWqmis,
   };
 }
+import { inKarnataka, scopeKarnatakaQuery } from "./karnatakaScope.js";

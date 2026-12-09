@@ -101,11 +101,15 @@ function toNullableDate(val) {
   const dmy = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
   if (dmy) {
     const [, dd, mm, yyyy] = dmy;
-    return `${yyyy}-${mm.padStart(2, "0")}-${dd.padStart(2, "0")}`;
+    const day = `${yyyy}-${mm.padStart(2, "0")}-${dd.padStart(2, "0")}`;
+    const parsed = new Date(day);
+    return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === day ? day : null;
   }
   const d = new Date(s);
   if (!Number.isNaN(d.getTime())) {
-    return d.toISOString().slice(0, 10);
+    const day = d.toISOString().slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s) && s !== day) return null;
+    return day;
   }
   return null;
 }
@@ -138,7 +142,7 @@ function deriveContaminationStatus(norm, rawStatus) {
   ].every(Number.isFinite) && bacteriologicalStatus === "negative";
   const lowerStatus = String(rawStatus || "").toLowerCase();
   const saysSafe = lowerStatus.includes("safe") || lowerStatus.includes("within") || lowerStatus.includes("pass");
-  if (lowerStatus.includes("contamin") || lowerStatus.includes("unsafe") || lowerStatus.includes("fail")) {
+  if (/\b(?:contaminated|unsafe|fail(?:ed)?)\b/.test(lowerStatus.replace(/\bnot\s+contaminated\b/g, ""))) {
     return "contaminated";
   }
 
@@ -155,8 +159,8 @@ function deriveContaminationStatus(norm, rawStatus) {
     (norm.report_type === "WQ4" && norm.residual_chlorine > BIS_LIMITS.residual_chlorine.permissible) ||
     (norm.ph !== null && (norm.ph < 6.5 || norm.ph > 8.5));
 
-  if (exceeded) return "contaminated";
-
+  // A numeric screening flag in a partial panel is not a sample classification.
+  if (exceeded) return completeParameterPanel ? "contaminated" : "unknown";
   if (completeParameterPanel && saysSafe) return "safe";
 
   // A partial or parameter-wise result cannot establish sample safety.
@@ -194,7 +198,9 @@ function buildBaseRecord(rawRow, { reportType, stateFallback, columnMapping }) {
   const village = String(read("village") || "").trim();
   const village_code = String(read("village_code") || "").trim();
   const sample_id = String(read("sample_id") || "").trim();
-  const testing_date = toNullableDate(read("testing_date"));
+  const rawDate = read("testing_date");
+  const testing_date = toNullableDate(rawDate);
+  if (String(rawDate ?? "").trim() && !testing_date) return { ok: false, error: "Invalid test date." };
 
   if (!state && !district && !village) {
     return { ok: false, error: "Row lacks state, district, and village identifiers." };
@@ -268,7 +274,13 @@ export function parseWq4Row(rawRow, ctx = {}) {
   const observedVal = toNullableNumber(read("observed_value"));
   const targetField = mapParameterNameToField(paramName);
   if (targetField && record[targetField] === null && observedVal !== null) {
-    record[targetField] = observedVal;
+    const unit = String(read("unit") ?? "").normalize("NFKC").toLowerCase().replace(/\s/g, "");
+    const concentration = !["ph", "turbidity"].includes(targetField);
+    if (unit && !(targetField === "ph" ? ["ph", "na"].includes(unit) : targetField === "turbidity"
+      ? unit === "ntu" : ["mg/l", "mg/litre", "μg/l", "ug/l", "ppm"].includes(unit))) {
+      return { ok: false, error: "The measurement unit does not match the parameter." };
+    }
+    record[targetField] = concentration && ["μg/l", "ug/l"].includes(unit) ? observedVal / 1000 : observedVal;
   }
 
   const hasMeasuredParameter = [
@@ -278,10 +290,6 @@ export function parseWq4Row(rawRow, ctx = {}) {
   if (!hasMeasuredParameter) {
     return { ok: false, error: "WQ4 row has no measured water-quality parameter." };
   }
-  if (!record.sample_id && !record.testing_date) {
-    return { ok: false, error: "WQ4 row lacks a sample ID and test date." };
-  }
-
   record.contamination_status = deriveContaminationStatus(record, read("contamination_status"));
   record._officialSafeClaim = String(read("contamination_status") || "");
   return { ok: true, record: finalizeRecordId(record) };

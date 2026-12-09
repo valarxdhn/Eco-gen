@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { listGovRecords, listReadings } from "@/lib/dataService";
-import { classifyDatabaseError, publicReadClient, isDemoDataMode } from "@/lib/supabase";
+import { classifyDatabaseError, requireAdminSupabaseClient, isDemoDataMode } from "@/lib/supabase";
 import { buildReadingsCsv } from "@/lib/csv";
 import { getStaffSession } from "@/lib/auth";
+import { invalidPublicFilter, publicDistrict, publicPagination } from "@/lib/karnatakaScope";
 
 export async function GET(request) {
   try {
@@ -11,10 +12,13 @@ export async function GET(request) {
     if (internal && !(await getStaffSession())) {
       return NextResponse.json({ error: "Staff sign-in is required to view private telemetry." }, { status: 401 });
     }
-    const canReadLive = internal || isDemoDataMode();
+    const district = internal ? undefined : publicDistrict(searchParams);
+    const canReadLive = internal;
     const deviceId = searchParams.get("deviceId") || undefined;
     const source = searchParams.get("source") || "all"; // live | gov | all
     const preset = searchParams.get("preset") || undefined;
+    const parameter = searchParams.get("parameter") || undefined;
+    if (parameter && !["tds_ppm", "turbidity_ntu"].includes(parameter)) throw invalidPublicFilter("Unknown parameter.");
     let from = searchParams.get("from") || undefined;
     const to = searchParams.get("to") || undefined;
 
@@ -43,10 +47,11 @@ export async function GET(request) {
     }
 
     const format = searchParams.get("format") || "json";
-    const page = Math.max(1, Number(searchParams.get("page")) || 1);
-    const limit = format === "csv" ? 500 : Math.min(200, Number(searchParams.get("limit")) || 25);
+    const { page, limit } = publicPagination(searchParams.get("page"),
+      searchParams.get("limit") ?? (format === "csv" ? 500 : undefined), format === "csv" ? 500 : 200);
 
-    if (!["all", "live", "gov"].includes(source) || !Number.isInteger(page) || !Number.isInteger(limit) || limit < 1) return NextResponse.json({ error: "Invalid source or pagination." }, { status: 400 });
+    if (!["all", "live", "gov"].includes(source) || !["json", "csv"].includes(format) ||
+      (preset && !["all", "daily", "weekly", "monthly"].includes(preset))) throw invalidPublicFilter("Unknown reading filter.");
 
     let combined = [];
     let total = 0;
@@ -57,11 +62,11 @@ export async function GET(request) {
       combined = liveRes.readings;
       total = liveRes.total;
     } else if (source === "gov" || !canReadLive) {
-      const govRes = await listGovRecords({ from, to, page, limit });
+      const govRes = await listGovRecords({ from, to, page, limit, district, parameter, publicOnly: !internal });
       combined = govRes.records;
       total = govRes.total;
     } else if (!isDemoDataMode()) {
-      let query = publicReadClient().from("published_measurements").select("*", { count: "exact" })
+      let query = requireAdminSupabaseClient().from("staff_measurements").select("*", { count: "exact" })
         .order("recorded_at", { ascending: false }).order("data_source").order("id");
       if (from) query = query.gte("recorded_at", from);
       if (to) query = query.lte("recorded_at", to);
@@ -73,7 +78,7 @@ export async function GET(request) {
     } else {
       const [liveRes, govRes] = await Promise.all([
         listReadings({ deviceId, from, to, page: 1, limit: 500 }),
-        listGovRecords({ from, to, page: 1, limit: 500 }),
+        listGovRecords({ from, to, page: 1, limit: 500, publicOnly: false }),
       ]);
       const allRows = [...liveRes.readings, ...govRes.records].sort(
         (a, b) =>
@@ -112,7 +117,7 @@ export async function GET(request) {
       hasDeviceReadings,
       message:
         combined.length === 0
-          ? "No telemetry readings available yet."
+          ? "No measurements match the selected filters."
           : undefined,
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (err) {

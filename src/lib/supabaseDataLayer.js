@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { requireAdminSupabaseClient } from "./supabase.js";
 import { BIS_LIMITS } from "./wqmisNormalizer.js";
-import { PUBLIC_SAMPLE_SOURCES } from "./publicDataPolicy.js";
+import { scopeKarnatakaQuery } from "./karnatakaScope.js";
 
 const PARAM_SPECS = [
   { key: "ph", name: "pH", unit: "pH", acceptable: 6.5, permissible: 8.5 },
@@ -35,43 +35,11 @@ function nullableMeasuredNumber(value) {
   return Number.isFinite(number) ? number : null;
 }
 
-function governmentKey(record) {
-  return `${record.source_agency}|${record.station_name}|${new Date(record.sample_date).toISOString()}`;
-}
-
-/** Idempotently map saved government rows into the relational sample graph. */
-export async function upsertRelationalGovBatch(admin, inputRecords = []) {
+/** Map independently verified government rows into the relational sample graph. */
+export async function upsertRelationalGovBatch(admin, records = []) {
   if (!admin) throw new Error("A privileged Supabase client is required for government data mapping.");
-  if (!inputRecords.length) return { locations: 0, samples: 0, parameters: 0 };
-  const agencies = [...new Set(inputRecords.map((record) => record.source_agency))];
-  const stations = [...new Set(inputRecords.map((record) => record.station_name))];
-  const dates = inputRecords.map((record) => new Date(record.sample_date).toISOString());
-  const earliest = dates.reduce((a, b) => (a < b ? a : b));
-  const latest = dates.reduce((a, b) => (a > b ? a : b));
-  const govRows = [];
-  for (const agency of agencies) {
-    for (let offset = 0; ; offset += 1000) {
-      let query = admin.from("gov_water_records")
-        .select("id, source_agency, station_name, state, district, sample_date, sample_id, raw_payload, raw_parameters")
-        .eq("source_agency", agency)
-        .in("station_name", stations)
-        .gte("sample_date", earliest)
-        .lte("sample_date", latest)
-        .order("sample_date", { ascending: true })
-        .range(offset, offset + 999);
-      const { data, error } = await query;
-      if (error) throw new Error(`Government record resolution failed: ${error.message}`);
-      govRows.push(...(data || []));
-      if (!data || data.length < 1000) break;
-      if (offset >= 20000) throw new Error("Government mapping exceeded the 20,000-row safety bound.");
-    }
-  }
-  const wanted = new Set(inputRecords.map(governmentKey));
-  const records = govRows.filter((row) => wanted.has(governmentKey(row)));
-  const resolvedKeys = new Set(records.map(governmentKey));
-  if (resolvedKeys.size !== wanted.size) {
-    throw new Error(`Government record mapping resolved ${resolvedKeys.size} of ${wanted.size} records.`);
-  }
+  if (!records.length) return { locations: 0, samples: 0, parameters: 0 };
+  if (records.some(row => !row.id)) throw new Error("Government records must be read back before sample mapping.");
 
   const now = new Date().toISOString();
   const locations = [...new Map(records.map((record) => {
@@ -188,6 +156,9 @@ export async function fetchLocations({ state, district, village, page = 1, limit
 export async function fetchWaterQualitySamples({
   sampleSource,
   contaminationStatus,
+  district,
+  from,
+  to,
   page = 1,
   limit = 25,
   publicOnly = false,
@@ -200,18 +171,33 @@ export async function fetchWaterQualitySamples({
   let query = admin
     .from("water_quality_samples")
     .select(publicOnly
-      ? "id,source,sample_source,sample_collection_date,sample_tested_date,contamination_status,locations(station_name,state,district),water_quality_parameters(id,parameter_name,unit,measured_value,result_status)"
+      ? "id,sample_id,source,source_record_id,sample_source,laboratory_name,sample_collection_date,sample_tested_date,locations!inner(station_name,state,district,block,gram_panchayat,village),water_quality_parameters!inner(id,parameter_name,unit,measured_value)"
       : "*, locations(*), water_quality_parameters(*)", { count: "exact" })
     .order("sample_collection_date", { ascending: false, nullsFirst: false })
-    .order("id")
-    .range(start, start + safeLimit - 1);
+    .order("id");
   if (sampleSource) query = query.eq("sample_source", sampleSource);
-  if (publicOnly) query = query.in("source", PUBLIC_SAMPLE_SOURCES);
+  if (publicOnly) {
+    query = scopeKarnatakaQuery(query, { district, relation: "locations" })
+      .eq("source", "JJM_WQMIS").in("sample_source", ["laboratory", "ftk"])
+      .not("sample_id", "is", null).neq("sample_id", "").not("sample_tested_date", "is", null)
+      .not("water_quality_parameters.measured_value", "is", null)
+      .not("water_quality_parameters.unit", "is", null).neq("water_quality_parameters.unit", "");
+  }
+  if (from) query = query.gte("sample_tested_date", from.slice(0, 10));
+  if (to) query = query.lte("sample_tested_date", to.slice(0, 10));
   if (contaminationStatus) query = query.eq("contamination_status", contaminationStatus);
 
-  const { data, count, error } = await query;
+  const { data, count, error } = await query.range(start, start + safeLimit - 1);
   if (error) throw error;
-  return { samples: data || [], total: count || 0, page: safePage, limit: safeLimit };
+  const samples = publicOnly ? (data || []).map(({ source_record_id, ...row }) => ({
+    ...row,
+    source_url: "https://ejalshakti.gov.in/WQMIS/Report/" + (
+      source_record_id?.startsWith("l2:") ? "Labtesting_source_deleivery" :
+      source_record_id?.startsWith("wq2:") ? "Report_remedial" :
+      row.sample_source === "ftk" ? "rpt_ftk_testing_village" : "../"
+    ),
+  })) : data || [];
+  return { samples, total: count || 0, page: safePage, limit: safeLimit };
 }
 
 export async function fetchParameterResults({ sampleId, parameterName, page = 1, limit = 50 } = {}) {
@@ -354,8 +340,18 @@ export async function fetchSyncLogs({ limit = 25 } = {}) {
  * The REST API does not provide a multi-table transaction; reruns repair a
  * partially completed batch by resolving all persisted IDs before proceeding.
  */
+export function isWqmisMeasurement(record) {
+  if (!["WQ2", "WQ4", "WQ5", "L2"].includes(record.report_type) || !record.sample_id?.trim() ||
+      !record.state?.trim() || !record.district?.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(record.testing_date)) return false;
+  const date = new Date(`${record.testing_date}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === record.testing_date &&
+    (PARAM_SPECS.some(parameter => Number.isFinite(record[parameter.key])) ||
+      (Array.isArray(record.additional_parameters) && record.additional_parameters.some(parameter => Number.isFinite(parameter.numericValue))));
+}
+
 export async function upsertRelationalWqmisBatch(admin, normalizedRecords = []) {
   if (!admin) throw new Error("A privileged Supabase client is required for relational persistence.");
+  normalizedRecords = normalizedRecords.filter(isWqmisMeasurement);
   if (normalizedRecords.length === 0) return { locations: 0, samples: 0, parameters: 0 };
   for (const record of normalizedRecords) {
     if (!record.source || !record.report_type || !record.source_record_id) {
@@ -405,17 +401,19 @@ export async function upsertRelationalWqmisBatch(admin, normalizedRecords = []) 
     const externalIds = locRows.filter((row) => row.source === source).map((row) => row.external_id);
     const { data: storedLocs, error: locationReadError } = await admin
     .from("locations")
-      .select("id, external_id, source")
+      .select("id, external_id, source, state, district")
       .eq("source", source)
       .in("external_id", externalIds);
     if (locationReadError) throw new Error(`Location resolution failed: ${locationReadError.message}`);
     for (const location of storedLocs || []) {
-      locationIdsBySource.set(`${location.source}|${location.external_id}`, location.id);
+      locationIdsBySource.set(`${location.source}|${location.external_id}`, location);
     }
   }
   for (const location of locRows) {
-    if (!locationIdsBySource.has(`${location.source}|${location.external_id}`)) {
-      throw new Error(`Location resolution returned no ID for source ${location.source}.`);
+    const stored = locationIdsBySource.get(`${location.source}|${location.external_id}`);
+    if (!stored || stored.state?.toLowerCase() !== location.state.toLowerCase() ||
+        stored.district?.toLowerCase() !== location.district.toLowerCase()) {
+      throw new Error(`Stored location does not match the source geography for ${location.external_id}.`);
     }
   }
 
@@ -436,16 +434,11 @@ export async function upsertRelationalWqmisBatch(admin, normalizedRecords = []) 
 
     return {
       id: crypto.randomUUID(),
-      location_id: locationIdsBySource.get(`${r.source || "JJM_WQMIS"}|${extId}`) || null,
+      location_id: locationIdsBySource.get(`${r.source || "JJM_WQMIS"}|${extId}`).id,
       source: r.source || "JJM_WQMIS",
       source_record_id: r.source_record_id,
       sample_id: r.sample_id || "",
-      sample_source:
-        r.report_type === "WQ5"
-          ? "ftk"
-          : r.report_type === "WQ6"
-            ? "contaminant_summary"
-            : "laboratory",
+      sample_source: r.report_type === "WQ5" ? "ftk" : "laboratory",
       laboratory_name: r.laboratory_name || "",
       sample_collection_date: r.sample_collection_date || null,
       sample_tested_date: r.testing_date || null,
@@ -469,22 +462,24 @@ export async function upsertRelationalWqmisBatch(admin, normalizedRecords = []) 
     const sourceRecordIds = sampleRows.filter((row) => row.source === source).map((row) => row.source_record_id);
     const { data: storedSamples, error: sampleReadError } = await admin
       .from("water_quality_samples")
-      .select("id, source_record_id")
+      .select("id, source_record_id, sample_id, location_id, sample_tested_date")
       .eq("source", source)
       .in("source_record_id", sourceRecordIds);
     if (sampleReadError) throw new Error(`Sample ID resolution failed: ${sampleReadError.message}`);
-    for (const sample of storedSamples || []) sampleIdsBySourceId.set(`${source}|${sample.source_record_id}`, sample.id);
+    for (const sample of storedSamples || []) sampleIdsBySourceId.set(`${source}|${sample.source_record_id}`, sample);
   }
   for (const sample of sampleRows) {
-    if (!sampleIdsBySourceId.has(`${sample.source}|${sample.source_record_id}`)) {
-      throw new Error(`Sample ID resolution returned no ID for ${sample.source_record_id}.`);
+    const stored = sampleIdsBySourceId.get(`${sample.source}|${sample.source_record_id}`);
+    if (!stored || stored.sample_id !== sample.sample_id || stored.sample_tested_date !== sample.sample_tested_date ||
+        stored.location_id !== sample.location_id) {
+      throw new Error(`Stored sample does not match ${sample.source_record_id}.`);
     }
   }
 
   // 3. Upsert water_quality_parameters (NULL preserved for missing measurements)
   const paramRows = [];
   for (const r of normalizedRecords) {
-    const sampleUuid = sampleIdsBySourceId.get(`${r.source || "JJM_WQMIS"}|${r.source_record_id}`);
+    const sampleUuid = sampleIdsBySourceId.get(`${r.source || "JJM_WQMIS"}|${r.source_record_id}`).id;
     const seenParamNames = new Set();
     for (const p of PARAM_SPECS) {
       const val = r[p.key] ?? null;
@@ -543,6 +538,19 @@ export async function upsertRelationalWqmisBatch(admin, normalizedRecords = []) 
       .from("water_quality_parameters")
       .upsert(paramRows, { onConflict: "sample_id,parameter_name", ignoreDuplicates: true });
     if (parameterError) throw new Error(`Parameter persistence failed: ${parameterError.message}`);
+    const sampleIds = [...new Set(paramRows.map(row => row.sample_id))];
+    const parameterKey = row => JSON.stringify([row.sample_id, row.parameter_name]);
+    const actual = new Map();
+    for (let offset = 0; offset < sampleIds.length; offset += 10) {
+      const { data, error } = await admin.from("water_quality_parameters")
+        .select("sample_id,parameter_name,measured_value,unit").in("sample_id", sampleIds.slice(offset, offset + 10));
+      if (error) throw error;
+      for (const row of data || []) actual.set(parameterKey(row), row);
+    }
+    if (paramRows.some(row => {
+      const stored = actual.get(parameterKey(row));
+      return !stored || stored.measured_value !== row.measured_value || stored.unit !== row.unit;
+    })) throw new Error("Stored WQMIS parameter values did not match the import.");
   }
   return {
     locations: locRows.length,

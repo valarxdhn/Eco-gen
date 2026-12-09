@@ -1,5 +1,2 @@
-import { MonitoringClient } from "@/components/MonitoringClient";
-
-export default function MonitoringPage() {
-  return <MonitoringClient />;
-}
+import { redirect } from "next/navigation";
+export default function Monitoring() { redirect("/water-quality"); }

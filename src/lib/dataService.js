@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
-import { createAdminSupabaseClient, requireAdminSupabaseClient, isSupabaseConfigured, isDemoDataMode, hashApiKey } from "./supabase.js";
+import { isDeepStrictEqual } from "node:util";
+import { createAdminSupabaseClient, requireAdminSupabaseClient, publicReadClient, isSupabaseConfigured, isDemoDataMode, hashApiKey } from "./supabase.js";
 import { getDemoStore, saveDemoStore } from "./demoStore.js";
 import {
   demoDevices,
@@ -17,8 +18,9 @@ import { dispatchCriticalNotification } from "./notifications.js";
 import { upsertRelationalGovBatch } from "./supabaseDataLayer.js";
 import { measureSupabaseRequest } from "./performance.js";
 import {
-  PUBLIC_ALERT_TYPES, PUBLIC_GOVERNMENT_PORTALS, PUBLIC_REPORT_CATEGORIES, publicAlert, publicReport,
+  PUBLIC_GOVERNMENT_PORTALS,
 } from "./publicDataPolicy.js";
+import { inKarnataka, invalidPublicFilter, publicDateRange, publicPagination, scopeKarnatakaQuery } from "./karnatakaScope.js";
 
 function sanitizeDevice(device) {
   if (!device) return null;
@@ -150,20 +152,26 @@ export async function listReadings({
 
 export async function listGovRecords({
   agency,
+  district,
+  parameter,
   from,
   to,
   page = 1,
   limit = 25,
+  publicOnly = true,
 } = {}) {
+  publicDateRange(from, to);
+  if (parameter && !["tds_ppm", "turbidity_ntu"].includes(parameter)) throw invalidPublicFilter("Unknown parameter.");
+  const { page: safePage, limit: safeLimit } = publicPagination(page, limit, 500);
+  const start = (safePage - 1) * safeLimit;
+  const available = (row) => parameter ? Number.isFinite(row[parameter]) :
+    Number.isFinite(row.turbidity_ntu) || Number.isFinite(row.tds_ppm);
   if (isDemoDataMode()) {
-    let rows = [...demoGovernmentRecords];
+    let rows = demoGovernmentRecords.filter(row => (!publicOnly || inKarnataka(row, district)) && available(row));
     if (agency) rows = rows.filter((r) => r.source_agency === agency);
     if (from) rows = rows.filter((r) => Date.parse(r.sample_date) >= Date.parse(from));
     if (to) rows = rows.filter((r) => Date.parse(r.sample_date) <= Date.parse(to));
     rows.sort((a, b) => Date.parse(b.sample_date) - Date.parse(a.sample_date));
-    const safePage = Math.max(1, Number(page) || 1);
-    const safeLimit = Math.min(500, Math.max(1, Number(limit) || 25));
-    const start = (safePage - 1) * safeLimit;
     return {
       records: rows.slice(start, start + safeLimit),
       total: rows.length,
@@ -171,22 +179,22 @@ export async function listGovRecords({
       limit: safeLimit,
     };
   }
-  const safePage = Math.max(1, Number(page) || 1);
-  const safeLimit = Math.min(500, Math.max(1, Number(limit) || 25));
 
   {
-    const admin = requireAdminSupabaseClient();
-    let query = admin
-      .from("gov_water_records")
-      .select("id,source_agency,source_portal,resource_id,station_name,state,district,sample_date,turbidity_ntu,tds_ppm", { count: "exact" })
-      .in("source_portal", PUBLIC_GOVERNMENT_PORTALS)
-      .order("sample_date", { ascending: false });
+    const client = publicOnly ? publicReadClient() : requireAdminSupabaseClient();
+    let query = client
+      .from(publicOnly ? "published_gov_water_records" : "gov_water_records")
+      .select("id,source_agency,source_portal,resource_id,station_name,state,district,village,sample_date,turbidity_ntu,tds_ppm,imported_at,format_type", { count: "exact" })
+      .in("source_portal", publicOnly ? PUBLIC_GOVERNMENT_PORTALS.filter(portal => !["dpcc", "jjm_wqmis"].includes(portal)) : PUBLIC_GOVERNMENT_PORTALS)
+      .order("sample_date", { ascending: false }).order("id");
+
+    if (publicOnly) query = scopeKarnatakaQuery(query, { district });
+    query = parameter ? query.not(parameter, "is", null) : query.or("turbidity_ntu.not.is.null,tds_ppm.not.is.null");
 
     if (agency) query = query.eq("source_agency", agency);
     if (from) query = query.gte("sample_date", from);
     if (to) query = query.lte("sample_date", to);
 
-    const start = (safePage - 1) * safeLimit;
     const { data, count, error } = await query.range(start, start + safeLimit - 1);
     if (error) throw error;
     return {
@@ -203,6 +211,35 @@ export async function listGovRecords({
 
 }
 
+const governmentIdentity = row => JSON.stringify([
+  row.source_agency, row.station_name, new Date(row.sample_date).toISOString(), row.resource_id || "",
+  row.state || "", row.district || "", row.raw_payload?.sample_id || row.raw_payload?.source_record_id || "",
+]);
+
+async function verifyGovBatch(admin, batch) {
+  const result = [];
+  for (const agency of new Set(batch.map(row => row.source_agency))) {
+    const expected = batch.filter(row => row.source_agency === agency);
+    const stored = await Promise.all(["gov_water_records", "gov_additional_samples"].map(table =>
+      admin.from(table)
+        .select("id,source_agency,resource_id,station_name,sample_date,state,district,sample_id,tds_ppm,turbidity_ntu,raw_payload,raw_parameters")
+        .eq("source_agency", agency).in("station_name", [...new Set(expected.map(row => row.station_name))])
+        .in("sample_date", [...new Set(expected.map(row => row.sample_date))])
+    ));
+    if (stored.some(query => query.error)) throw stored.find(query => query.error).error;
+    const actual = new Map(stored.flatMap(query => query.data || []).map(row => [governmentIdentity(row), row]));
+    for (const row of expected) {
+      const saved = actual.get(governmentIdentity(row));
+      if (!saved || !isDeepStrictEqual(row.raw_payload, saved.raw_payload) ||
+          ["tds_ppm", "turbidity_ntu"].some(key => (saved[key] ?? null) !== (row[key] ?? null))) {
+        throw new Error("Stored government record does not match the source geography or measurements.");
+      }
+      result.push(saved);
+    }
+  }
+  return result;
+}
+
 export async function upsertGovRecords(records, actor) {
   if (isDemoDataMode()) {
     return {
@@ -212,48 +249,41 @@ export async function upsertGovRecords(records, actor) {
       message: "Demo mode does not write government records to the database.",
     };
   }
-  const nowIso = new Date().toISOString();
   let insertedCount = 0;
   let duplicateCount = 0;
 
   if (isSupabaseConfigured()) {
     const admin = requireAdminSupabaseClient();
-    const seenKeys = new Set();
+    const seen = new Map();
     const uniqueRows = [];
     for (const rec of records) {
-      const key = `${rec.source_agency}|${rec.station_name}|${rec.sample_date}`;
-      if (seenKeys.has(key)) {
+      const key = governmentIdentity(rec);
+      if (seen.has(key)) {
+        if (!isDeepStrictEqual(seen.get(key), rec)) throw new Error("The import contains conflicting versions of the same observation.");
         duplicateCount++;
       } else {
-        seenKeys.add(key);
-        uniqueRows.push({
-          id: crypto.randomUUID(),
-          ...rec,
-          imported_by: actor,
-          imported_at: nowIso,
-        });
+        seen.set(key, rec);
+        uniqueRows.push(rec);
       }
     }
 
-    const batchSize = 500;
+    const batchSize = 20;
     const relational = { locations: 0, samples: 0, parameters: 0 };
     for (let i = 0; i < uniqueRows.length; i += batchSize) {
       const batch = uniqueRows.slice(i, i + batchSize);
       const { data, error } = await measureSupabaseRequest(
-        "gov_water_records",
-        "upsert",
-        admin.from("gov_water_records")
-          .upsert(batch, {
-            onConflict: "source_agency,station_name,sample_date",
-            ignoreDuplicates: true,
-          })
-          .select("id")
+        "store_gov_batch", "rpc",
+        admin.rpc("store_gov_batch", { entries: batch, actor, batch_id: crypto.randomUUID() })
       );
       if (error) throw error;
-      const batchInserted = data ? data.length : 0;
+      const batchInserted = Number(data);
+      if (!Number.isSafeInteger(batchInserted) || batchInserted < 0 || batchInserted > batch.length) {
+        throw new Error("The government importer returned an invalid inserted count.");
+      }
       insertedCount += batchInserted;
       duplicateCount += batch.length - batchInserted;
-      const mirrored = await upsertRelationalGovBatch(admin, batch);
+      const verified = await verifyGovBatch(admin, batch);
+      const mirrored = await upsertRelationalGovBatch(admin, verified);
       relational.locations += mirrored.locations;
       relational.samples += mirrored.samples;
       relational.parameters += mirrored.parameters;
@@ -261,30 +291,7 @@ export async function upsertGovRecords(records, actor) {
     return { insertedCount, duplicateCount, relational };
   }
 
-  const store = getDemoStore();
-  for (const rec of records) {
-    const row = {
-      id: crypto.randomUUID(),
-      ...rec,
-      imported_by: actor,
-      imported_at: nowIso,
-    };
-    const dup = store.govRecords.some(
-      (g) =>
-        g.source_agency === row.source_agency &&
-        g.station_name === row.station_name &&
-        g.sample_date === row.sample_date
-    );
-    if (dup) {
-      duplicateCount++;
-    } else {
-      store.govRecords.unshift(row);
-      insertedCount++;
-    }
-  }
-
-  saveDemoStore();
-  return { insertedCount, duplicateCount };
+  throw Object.assign(new Error("Supabase is required to persist government imports."), { code: "ECOGENE_SERVER_DB_CONFIG" });
 }
 
 export async function listAlerts({ status, limit = 50 } = {}) {
@@ -309,16 +316,9 @@ export async function listAlerts({ status, limit = 50 } = {}) {
 
 }
 
-export async function listPublishedAlerts({ status, limit = 50 } = {}) {
-  if (isDemoDataMode()) return listAlerts({ status, limit });
-  let query = requireAdminSupabaseClient().from("alerts")
-    .select("id,alert_type,severity,status,recorded_at,publicly_approved")
-    .eq("publicly_approved", true).in("alert_type", PUBLIC_ALERT_TYPES)
-    .order("recorded_at", { ascending: false }).limit(limit);
-  if (status) query = query.eq("status", status);
-  const { data, error } = await query;
-  if (error) throw error;
-  return data.map(publicAlert).filter(Boolean);
+export async function listPublishedAlerts() {
+  // Existing alerts have device identifiers but no verified state and district.
+  return [];
 }
 
 export async function updateAlertStatus(id, status, actor, publiclyApproved) {
@@ -376,15 +376,9 @@ export async function listReports({ status } = {}) {
 
 }
 
-export async function listPublishedReports({ status } = {}) {
-  if (isDemoDataMode()) return listReports({ status });
-  if (status && status !== "resolved") return [];
-  const { data, error } = await requireAdminSupabaseClient().from("community_reports")
-    .select("id,category,status,concern_date,publicly_approved")
-    .eq("publicly_approved", true).eq("status", "resolved").in("category", PUBLIC_REPORT_CATEGORIES)
-    .order("concern_date", { ascending: false }).limit(100);
-  if (error) throw error;
-  return data.map(publicReport).filter(Boolean);
+export async function listPublishedReports() {
+  // Area is user-entered text and cannot establish Karnataka provenance.
+  return [];
 }
 
 export async function createReport(payload) {

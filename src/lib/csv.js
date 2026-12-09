@@ -16,7 +16,7 @@ function escapeCsvCell(value) {
  */
 export function buildReadingsCsv(rows = []) {
   const disclaimer =
-    "# EcoGene Watch Preliminary Monitoring & Reference Export — Not a replacement for certified laboratory testing.";
+    "# EcoGene Watch water measurements. Not a replacement for certified laboratory testing.";
   const headers = [
     "source_or_device_id",
     "recorded_at_utc",
@@ -26,6 +26,9 @@ export function buildReadingsCsv(rows = []) {
     "tds_unit",
     "data_source",
     "agency_or_location",
+    "state",
+    "district",
+    "village",
   ];
 
   const csvRows = rows.map((r) => {
@@ -33,7 +36,7 @@ export function buildReadingsCsv(rows = []) {
     const ts = r.recorded_at || r.sample_date;
     return [
       isGov ? r.resource_id || r.source_agency : r.device_id,
-      ts ? new Date(ts).toISOString() : "",
+      ts && Number.isFinite(Date.parse(ts)) ? new Date(ts).toISOString() : "",
       r.turbidity_ntu ?? "",
       "NTU",
       r.tds_ppm ?? "",
@@ -42,6 +45,9 @@ export function buildReadingsCsv(rows = []) {
       isGov
         ? `${r.source_agency} — ${r.station_name}${r.state ? `, ${r.state}` : ""}`
         : r.device_id,
+      r.state,
+      r.district,
+      r.village,
     ];
   });
 

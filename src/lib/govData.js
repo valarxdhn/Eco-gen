@@ -51,8 +51,11 @@ function toOptionalNumber(val) {
 function toIsoDate(val) {
   if (!val) return null;
   const str = String(val).trim();
-  if (/^\d{4}$/.test(str)) {
-    return `${str}-01-01T00:00:00.000Z`;
+  if (/^\d{4}(?:[-/]\d{1,2})?$/.test(str)) return null;
+  const isoDay = /^\d{4}-\d{2}-\d{2}/.exec(str)?.[0];
+  if (isoDay) {
+    const day = new Date(isoDay);
+    if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== isoDay) return null;
   }
   const d = new Date(str);
   if (!Number.isNaN(d.getTime())) {
@@ -260,7 +263,7 @@ export async function fetchDataGovInRecords({
 
   for (const raw of rawRecords) {
     const item = normalizeGovRow(raw, { sourceAgency, resourceId });
-    if (item) normalized.push(item);
+    if (item) normalized.push({ ...item, source_portal: "data.gov.in", format_type: "JSON" });
     else skippedCount++;
   }
 

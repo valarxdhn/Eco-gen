@@ -64,7 +64,6 @@ export async function POST(request) {
       apiKey,
       offset: parsed.data.offset,
       limit: parsed.data.limit,
-      offset: parsed.data.offset,
       sourceAgency: parsed.data.source_agency,
       stateFilter: parsed.data.state_filter,
       districtFilter: parsed.data.district_filter,
@@ -90,7 +89,6 @@ export async function POST(request) {
 
     return NextResponse.json({
       ok: true,
-      nextOffset: fetched.nextOffset,
       rawTotal: fetched.rawTotal,
       offset: fetched.offset,
       nextOffset: fetched.nextOffset,
@@ -98,9 +96,9 @@ export async function POST(request) {
       ...persisted,
     });
   } catch (err) {
-    console.error("[/api/gov-data/sync] error:", err);
+    console.error("[/api/gov-data/sync] error:", err.code || err.name);
     return NextResponse.json(
-      { error: err.message || "Failed to sync data.gov.in dataset" },
+      { error: "The data.gov.in dataset could not be retrieved or the import could not be verified." },
       { status: 502 }
     );
   }

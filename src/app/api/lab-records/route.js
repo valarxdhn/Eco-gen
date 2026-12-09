@@ -20,14 +20,12 @@ import {
 
 export async function GET(request) {
   try {
-    if (!isDemoDataMode()) {
-      const { searchParams } = new URL(request.url);
-      if (searchParams.get("scope") !== "staff") {
-        return NextResponse.json({ records: [], access: "staff_only" });
-      }
-      if (!(await getStaffSession())) {
-        return NextResponse.json({ error: "Staff sign-in is required to view private laboratory records." }, { status: 401 });
-      }
+    const { searchParams } = new URL(request.url);
+    if (searchParams.get("scope") !== "staff") {
+      return NextResponse.json({ records: [], access: "staff_only" });
+    }
+    if (!(await getStaffSession())) {
+      return NextResponse.json({ error: "Staff sign-in is required to view private laboratory records." }, { status: 401 });
     }
     const records = await listLabRecords();
     return NextResponse.json({ records }, { headers: { "Cache-Control": "private, no-store" } });

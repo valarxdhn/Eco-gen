@@ -1,0 +1,6 @@
+# This branch is used for CI verification without automatic database migrations.
+[db.migrations]
+enabled = false
+
+[db.seed]
+enabled = false

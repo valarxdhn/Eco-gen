@@ -28,7 +28,7 @@ function clusterPins(pins, zoom) {
   return result;
 }
 
-export function RiskMapInner({ pins = [], selectedPin, onSelectPin }) {
+export function RiskMapInner({ pins = [], selectedPin, onSelectPin, label = "Water monitoring, OSM infrastructure, and community spatial map" }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const layerRef = useRef(null);
@@ -148,7 +148,7 @@ export function RiskMapInner({ pins = [], selectedPin, onSelectPin }) {
       <div
         ref={containerRef}
         className="h-[460px] w-full rounded-lg border border-[#D5E0E8] bg-[#EBF1F5]"
-        aria-label="Water monitoring, OSM infrastructure, and community spatial map"
+        aria-label={label}
       />
       {tileStatus === "loading" && (
         <div className="pointer-events-none absolute top-3 right-3 z-[400] rounded border border-[#D5E0E8] bg-white/95 px-2.5 py-1 text-xs text-[#3D566B]">

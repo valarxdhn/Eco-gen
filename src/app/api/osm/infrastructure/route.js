@@ -1,45 +1,33 @@
 import { NextResponse } from "next/server";
-import { listOsmInfrastructure, matchOsmWithWqmis } from "@/lib/osmService";
+import { listOsmInfrastructure } from "@/lib/osmService";
 import { classifyDatabaseError } from "@/lib/supabase";
+import { publicDistrict, publicPagination } from "@/lib/karnatakaScope";
 
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
-    const state = searchParams.get("state") || undefined;
-    const district = searchParams.get("district") || undefined;
+    const district = publicDistrict(searchParams);
     const infrastructureType = searchParams.get("type") || undefined;
-    const limit = Number(searchParams.get("limit")) || 500;
+    const { limit } = publicPagination(1, searchParams.get("limit") ?? 500, 500);
 
     const infrastructure = await listOsmInfrastructure({
-      state,
       district,
       infrastructureType,
       limit,
+      publicOnly: true,
     });
-
-    let wqmisCorrelation = { matchedPairs: [], unmatchedWqmis: [], osmCount: infrastructure.length };
-    let correlationUnavailable = false;
-    try {
-      wqmisCorrelation = await matchOsmWithWqmis({ state, district });
-    } catch {
-      correlationUnavailable = true;
-    }
 
     return NextResponse.json({
       success: true,
-      infrastructure: infrastructure.map(({ osm_tags, ...row }) => ({
-        ...row,
-        osm_tags: Object.fromEntries(
-          Object.entries(osm_tags || {}).filter(([key]) => ["man_made", "amenity", "water", "drinking_water", "operational_status"].includes(key))
-        ),
+      infrastructure: infrastructure.map(({ id, osm_id, osm_type, name, district, state, latitude, longitude,
+        infrastructure_type, retrieved_at, source }) => ({
+        id, osm_id, osm_type, name, district, state, latitude, longitude, infrastructure_type, retrieved_at, source,
       })),
       total: infrastructure.length,
       message:
         infrastructure.length === 0
           ? "No OSM water infrastructure records stored yet."
           : undefined,
-      wqmisCorrelation,
-      correlationUnavailable,
     });
   } catch (err) {
     console.error("[/api/osm/infrastructure] error:", err);

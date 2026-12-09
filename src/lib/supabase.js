@@ -35,7 +35,7 @@ export function getAppDataMode() {
     .toLowerCase();
 
   if (configured === "live") return "live";
-  return isDemoModeEnabled() ? "demo" : "live";
+  return configured === "demo" && isDemoModeEnabled() ? "demo" : "live";
 }
 
 export function isDemoDataMode() {
@@ -140,6 +140,9 @@ export function classifyDatabaseError(err) {
   const code = err?.code || "";
   const msg = err?.message || String(err || "Database error");
   const lower = msg.toLowerCase();
+  if (code === "ECOGENE_PUBLIC_FILTER") {
+    return { status: 400, errorCode: "invalid_filter", message: msg };
+  }
 
   if (
     code === "42P01" ||

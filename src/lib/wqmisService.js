@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
-import { isSupabaseConfigured, isDemoDataMode, requireAdminSupabaseClient } from "./supabase.js";
+import { isSupabaseConfigured, isDemoDataMode, publicReadClient, requireAdminSupabaseClient } from "./supabase.js";
+import { inKarnataka, invalidPublicFilter, publicDateRange, publicPagination, scopeKarnatakaQuery } from "./karnatakaScope.js";
 import { getDemoStore, saveDemoStore } from "./demoStore.js";
 import { BIS_LIMITS, normalizeWqmisRow } from "./wqmisNormalizer.js";
 import { upsertRelationalWqmisBatch } from "./supabaseDataLayer.js";
@@ -9,7 +10,33 @@ import {
   demoWqmisFailedImports,
 } from "../data/demo/index.js";
 
-const BATCH_SIZE = 500;
+const BATCH_SIZE = 100;
+const wqmisIdentity = row => JSON.stringify([row.source, row.report_type, row.source_record_id]);
+const verificationColumns = ["state", "district", "village_code", "sample_id", "testing_date", "financial_year",
+  "ph", "tds", "turbidity", "fluoride", "nitrate", "arsenic", "iron", "chloride", "residual_chlorine"];
+
+async function verifyWqmisBatch(admin, expected) {
+  const identities = "source,report_type,source_record_id";
+  for (const source of new Set(expected.map(row => row.source))) {
+    const rows = expected.filter(row => row.source === source);
+    const ids = [...new Set(rows.map(row => row.source_record_id))];
+    const [raw, normalized] = await Promise.all([
+      admin.from("wqmis_raw_records").select(identities).eq("source", source).in("source_record_id", ids),
+      admin.from("wqmis_normalized_records").select(`${identities},${verificationColumns.join(",")}`)
+        .eq("source", source).in("source_record_id", ids),
+    ]);
+    if (raw.error || normalized.error) throw new Error(formatSupabaseError(raw.error || normalized.error));
+    const rawKeys = new Set((raw.data || []).map(wqmisIdentity));
+    const stored = new Map((normalized.data || []).map(row => [wqmisIdentity(row), row]));
+    for (const row of rows) {
+      const key = wqmisIdentity(row);
+      if (!rawKeys.has(key) || !stored.has(key) ||
+          verificationColumns.some(column => stored.get(key)[column] !== row[column])) {
+        throw new Error(`Stored WQMIS record does not match the source: ${row.source_record_id}`);
+      }
+    }
+  }
+}
 
 function chunkArray(items, size = BATCH_SIZE) {
   const chunks = [];
@@ -33,58 +60,7 @@ function formatSupabaseError(err) {
   return msg;
 }
 
-function isMissingColumnError(err) {
-  const msg = err?.message || "";
-  return err?.code === "42703" || err?.code === "PGRST204" || msg.includes("Could not find the");
-}
-
-function buildGovMirrorRow(r, nowIso, triggeredBy) {
-  const stationName =
-    [r.village, r.block, r.district].filter(Boolean).join(", ") ||
-    r.state ||
-    "JJM WQMIS Station";
-  const sampleDate = r.testing_date
-    ? new Date(`${r.testing_date}T00:00:00Z`).toISOString()
-    : nowIso;
-  const rawParameters = {
-    ph: r.ph ?? null,
-    tds: r.tds ?? null,
-    turbidity: r.turbidity ?? null,
-    fluoride: r.fluoride ?? null,
-    nitrate: r.nitrate ?? null,
-    arsenic: r.arsenic ?? null,
-    iron: r.iron ?? null,
-    chloride: r.chloride ?? null,
-    residual_chlorine: r.residual_chlorine ?? null,
-  };
-  return {
-    id: crypto.randomUUID(),
-    source_agency: r.source || "JJM_WQMIS",
-    resource_id: r.report_type || "CSV",
-    station_name: stationName,
-    district: r.district || "",
-    state: r.state || "",
-    sample_date: sampleDate,
-    turbidity_ntu: r.turbidity ?? null,
-    tds_ppm: r.tds ?? null,
-    raw_payload: r.raw_data || {},
-    imported_by: triggeredBy || "wqmis-import",
-    imported_at: nowIso,
-    source_portal: (r.source || "jjm_wqmis").toLowerCase(),
-    format_type: r.report_type || "CSV",
-    block: r.block || "",
-    gram_panchayat: r.gram_panchayat || "",
-    village: r.village || "",
-    lgd_code: r.village_code || "",
-    sample_id: r.sample_id || "",
-    source_type: r.water_source_type || "",
-    is_contaminated: r.contamination_status === "contaminated",
-    raw_parameters: rawParameters,
-    sync_batch_id: r.source_record_id || "",
-  };
-}
-
-export async function upsertWqmisRecords(normalizedRecords = [], failedRows = [], triggeredBy = "wqmis-import") {
+export async function upsertWqmisRecords(normalizedRecords = [], failedRows = []) {
   if (isDemoDataMode()) {
     let importedCount = 0;
     let duplicateCount = 0;
@@ -127,7 +103,10 @@ export async function upsertWqmisRecords(normalizedRecords = [], failedRows = []
   const seenKeys = new Set();
   const uniqueRecords = [];
   for (const r of normalizedRecords) {
-    const key = `${r.source}|${r.report_type}|${r.source_record_id}`;
+    if (!r.source || !r.report_type || !r.source_record_id) {
+      throw new Error("WQMIS records require a source, report type and stable record ID.");
+    }
+    const key = wqmisIdentity(r);
     if (seenKeys.has(key)) {
       duplicateCount++;
     } else {
@@ -203,42 +182,11 @@ export async function upsertWqmisRecords(normalizedRecords = [], failedRows = []
           })
           .select("id");
         if (normErr) throw new Error(formatSupabaseError(normErr));
+        await verifyWqmisBatch(admin, normBatch);
 
         const batchImported = data ? data.length : 0;
         importedCount += batchImported;
         duplicateCount += batch.length - batchImported;
-
-        // Mirror into gov_water_records so Dashboard, Analytics, Lab Records, and Risk Map update immediately
-        const govRows = batch.map((r) => buildGovMirrorRow(r, nowIso, triggeredBy));
-        const { error: govErr } = await admin.from("gov_water_records").upsert(govRows, {
-          onConflict: "source_agency,station_name,sample_date",
-          ignoreDuplicates: true,
-        });
-        if (govErr && isMissingColumnError(govErr)) {
-          const coreGovRows = govRows.map(
-            ({
-              source_portal: _sp,
-              format_type: _ft,
-              block: _b,
-              gram_panchayat: _gp,
-              village: _v,
-              lgd_code: _lgd,
-              sample_id: _sid,
-              source_type: _st,
-              is_contaminated: _ic,
-              raw_parameters: _rp,
-              sync_batch_id: _sb,
-              ...core
-            }) => core
-          );
-          const { error: coreGovError } = await admin.from("gov_water_records").upsert(coreGovRows, {
-            onConflict: "source_agency,station_name,sample_date",
-            ignoreDuplicates: true,
-          });
-          if (coreGovError) throw new Error(`Government mirror persistence failed: ${formatSupabaseError(coreGovError)}`);
-        } else if (govErr) {
-          throw new Error(`Government mirror persistence failed: ${formatSupabaseError(govErr)}`);
-        }
 
         // Populate relational locations -> water_quality_samples -> water_quality_parameters.
         // Fail the import visibly; a rerun repairs already persisted stages idempotently.
@@ -268,61 +216,7 @@ export async function upsertWqmisRecords(normalizedRecords = [], failedRows = []
     return { importedCount, duplicateCount, failedCount, relational };
   }
 
-  const store = getDemoStore();
-  if (!store.wqmisNormalized) store.wqmisNormalized = [];
-  if (!store.wqmisRaw) store.wqmisRaw = [];
-  if (!store.wqmisFailed) store.wqmisFailed = [];
-  if (!store.govRecords) store.govRecords = [];
-
-  for (const r of uniqueRecords) {
-    const exists = store.wqmisNormalized.some(
-      (x) =>
-        x.source === r.source &&
-        x.report_type === r.report_type &&
-        x.source_record_id === r.source_record_id
-    );
-    if (exists) {
-      duplicateCount++;
-    } else {
-      store.wqmisRaw.unshift({
-        id: crypto.randomUUID(),
-        source: r.source,
-        report_type: r.report_type,
-        source_record_id: r.source_record_id,
-        raw_data: r.raw_data,
-        imported_at: nowIso,
-      });
-      store.wqmisNormalized.unshift({
-        id: crypto.randomUUID(),
-        ...r,
-        imported_at: nowIso,
-        last_updated_at: nowIso,
-      });
-      const govRow = buildGovMirrorRow(r, nowIso, triggeredBy);
-      const govDup = store.govRecords.some(
-        (g) =>
-          g.source_agency === govRow.source_agency &&
-          g.station_name === govRow.station_name &&
-          g.sample_date === govRow.sample_date
-      );
-      if (!govDup) store.govRecords.unshift(govRow);
-      importedCount++;
-    }
-  }
-
-  for (const f of failedRows) {
-    store.wqmisFailed.unshift({
-      id: crypto.randomUUID(),
-      report_type: f.report_type || "WQ4",
-      raw_data: f.raw_data || {},
-      error_message: f.error_message || "Normalization error",
-      retried: false,
-      created_at: nowIso,
-    });
-  }
-
-  saveDemoStore();
-  return { importedCount, duplicateCount, failedCount, relational };
+  throw Object.assign(new Error("Supabase is required to persist WQMIS imports."), { code: "ECOGENE_SERVER_DB_CONFIG" });
 }
 
 export async function recordWqmisSyncHistory(entry) {
@@ -451,6 +345,48 @@ export async function retryFailedWqmisImports() {
   };
 }
 
+const publicMeasurements = ["ph", "tds", "turbidity", "fluoride", "nitrate", "arsenic", "iron", "chloride", "residual_chlorine", "bacteriological_result"];
+const publicWqmisKinds = ["WQ2", "WQ4", "WQ5", "L2"];
+const publishedSampleColumns = [
+  "id", "source", "state", "district", "block", "gram_panchayat", "village", "village_code", "sample_id",
+  "laboratory_name", "water_source_type", "testing_date", "report_type", ...publicMeasurements,
+];
+
+async function publicWqmisRecords({ district, block, gramPanchayat, village, parameter, reportType, from, to, page, limit }) {
+  if (parameter && !publicMeasurements.includes(parameter)) throw invalidPublicFilter("Unknown WQMIS parameter.");
+  if (reportType && !publicWqmisKinds.includes(reportType)) throw invalidPublicFilter("Choose an individual sample report.");
+  publicDateRange(from, to);
+  const pagination = publicPagination(page, limit);
+  const start = (pagination.page - 1) * pagination.limit;
+  const names = { block, gram_panchayat: gramPanchayat, village };
+  const qualifies = row => inKarnataka(row, district) && publicWqmisKinds.includes(row.report_type) &&
+    Boolean(row.sample_id && row.testing_date) &&
+    (!reportType || row.report_type === reportType) &&
+    (!from || row.testing_date >= from.slice(0, 10)) && (!to || row.testing_date <= to.slice(0, 10)) &&
+    (parameter ? row[parameter] != null : publicMeasurements.some(key => row[key] != null)) &&
+    Object.entries(names).every(([key, value]) => !value || row[key]?.toLowerCase() === value.toLowerCase());
+  if (isDemoDataMode()) {
+    const rows = demoWqmisRecords.filter(qualifies).sort((a, b) => b.testing_date.localeCompare(a.testing_date));
+    return { records: rows.slice(start, start + pagination.limit).map(row => Object.fromEntries(
+      [...publishedSampleColumns, "is_demo", "verification_status"].map(key => [key, row[key] ?? null])
+    )), total: rows.length, ...pagination };
+  }
+  let query = scopeKarnatakaQuery(publicReadClient().from("published_wqmis_normalized_records")
+    .select(publishedSampleColumns.join(","), { count: "exact" }), { district })
+    .eq("source", "JJM_WQMIS").in("report_type", publicWqmisKinds)
+    .not("sample_id", "is", null).neq("sample_id", "").not("testing_date", "is", null);
+  for (const [field, value] of Object.entries(names)) if (value) query = query.eq(field, value);
+  if (reportType) query = query.eq("report_type", reportType);
+  if (from) query = query.gte("testing_date", from.slice(0, 10));
+  if (to) query = query.lte("testing_date", to.slice(0, 10));
+  query = parameter ? query.not(parameter, "is", null)
+    : query.or(publicMeasurements.map(key => `${key}.not.is.null`).join(","));
+  const { data, count, error } = await query.order("testing_date", { ascending: false }).order("id")
+    .range(start, start + pagination.limit - 1);
+  if (error) throw error;
+  return { records: data ?? [], total: count ?? 0, ...pagination };
+}
+
 export async function listWqmisRecords({
   state,
   district,
@@ -465,6 +401,7 @@ export async function listWqmisRecords({
   limit = 25,
   publicOnly = false,
 } = {}) {
+  if (publicOnly) return publicWqmisRecords({ district, block, gramPanchayat, village, parameter, reportType, from, to, page, limit });
   const safePage = Math.max(1, Number(page) || 1);
   const safeLimit = Math.min(200, Math.max(1, Number(limit) || 25));
 
@@ -484,19 +421,16 @@ export async function listWqmisRecords({
     if (from) allRows = allRows.filter((r) => r.testing_date && r.testing_date >= from.slice(0, 10));
     if (to) allRows = allRows.filter((r) => r.testing_date && r.testing_date <= to.slice(0, 10));
   } else {
-    if (publicOnly || isSupabaseConfigured()) {
+    if (isSupabaseConfigured()) {
       const admin = requireAdminSupabaseClient();
       const pageSize = 1000;
       const maxRows = 20000;
       for (let offset = 0; offset < maxRows; offset += pageSize) {
         let query = admin
           .from("wqmis_normalized_records")
-          .select(publicOnly
-            ? "id,source,state,district,block,gram_panchayat,village,sample_id,sample_source,sample_collection_date,sample_tested_date,financial_year,test_status,contamination_status,testing_date,report_type,village_code,water_source_type,ph,tds,turbidity,fluoride,nitrate,arsenic,iron,chloride,residual_chlorine,bacteriological_result"
-            : "*")
+          .select("*")
           .order("testing_date", { ascending: false })
           .range(offset, offset + pageSize - 1);
-        if (publicOnly) query = query.eq("source", "JJM_WQMIS");
         if (state) query = query.ilike("state", `%${state}%`);
         if (district) query = query.ilike("district", `%${district}%`);
         if (block) query = query.ilike("block", `%${block}%`);
@@ -618,7 +552,7 @@ export async function listWqmisRecords({
 
   const start = (safePage - 1) * safeLimit;
   const visibleRows = allRows.slice(start, start + safeLimit);
-  const records = publicOnly && !isDemoDataMode() ? visibleRows : visibleRows.map((r) => ({
+  const records = visibleRows.map((r) => ({
     ...r,
     sample_collection_date: r.sample_collection_date || r.raw_data?.sample_collection_date || null,
     financial_year: r.financial_year || r.raw_data?.financial_year || "",

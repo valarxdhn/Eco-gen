@@ -19,7 +19,7 @@ export const WQMIS_REPORTS = {
   WQ4: { code: "WQ4", name: "Parameter-wise Laboratory Testing", path: "/Report/Report_p" },
   WQ5: { code: "WQ5", name: "FTK Testing in Villages", path: "/Report/rpt_ftk_testing_village" },
   WQ6: { code: "WQ6", name: "Contaminant-wise Village Details", path: "/Report/Contaminantwise" },
-  L2: { code: "L2", name: "Laboratory Testing Data", path: "/Report/Report_L2" },
+  L2: { code: "L2", name: "Laboratory Testing Data", path: "/Report/Labtesting_source_deleivery" },
 };
 
 export const WQMIS_STATES = [
@@ -171,7 +171,9 @@ export function parseWqmisDmyDate(val) {
   const match = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
   if (match) {
     const [, dd, mm, yyyy] = match;
-    return `${yyyy}-${mm.padStart(2, "0")}-${dd.padStart(2, "0")}`;
+    const day = `${yyyy}-${mm.padStart(2, "0")}-${dd.padStart(2, "0")}`;
+    const parsed = new Date(`${day}T00:00:00Z`);
+    return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === day ? day : null;
   }
   return null;
 }
@@ -411,18 +413,18 @@ export async function collectWqmisReport({
     };
   }
 
-  // WQ5 is aggregate FTK village testing counts, not individual lab samples
-  if (reportType === "WQ5") {
+  if (reportType !== "WQ2") {
     return {
       status: "fallback_required",
-      failureReason: "aggregate_ftk_only",
+      failureReason: reportType === "WQ5" ? "aggregate_ftk_only" : "unsupported_sample_collector",
       reportType,
       financialYear,
       pageUrl: `${WQMIS_BASE_URL}${spec.path}`,
       districtsDiscovered: 0,
       records: [],
       failed: [],
-      message: "WQ5 provides village-level FTK aggregate counts and is kept separate from laboratory sample records.",
+      message: reportType === "WQ5" ? "WQ5 provides village-level FTK aggregate counts." :
+        `${reportType} requires its report-specific export or synchronization script.`,
     };
   }
 
