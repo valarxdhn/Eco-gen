@@ -238,3 +238,78 @@
 @media print { .citizen .no-print,.eco-content > [role=group] { display:none !important; } .cit-panel { border:0; padding:0; } .cit-panel article { break-inside:avoid; } }
 
 .eco-ai-brand {display:flex;align-items:center;gap:.5rem;margin-top:auto;padding:.85rem .65rem;border-top:1px solid var(--eco-line);font-size:.85rem;font-weight:600;color:var(--eco-green)}
+
+/* Shared public interface surfaces */
+.eco-workspace {
+  --eco-ink: #152821;
+  --eco-muted: #496157;
+  --eco-line: #d6e1da;
+  --eco-green: #175841;
+  background: #f3f6f3;
+}
+.eco-workspace textarea:focus-visible { outline: 2px solid #287c61; outline-offset: 3px; }
+.eco-brand { font-size: 1.2rem; }
+.eco-menu-toggle, .eco-nav-link { min-height: 44px; }
+.eco-nav-link { border-inline-start: 3px solid transparent; border-radius: .35rem; }
+.eco-nav-link[aria-current="page"] { border-inline-start-color: #287758; }
+.eco-topbar .eco-frame { min-height: 3.85rem; gap: .6rem; }
+.eco-topbar-tools, .eco-language { display: flex; align-items: center; gap: .45rem; }
+.eco-topbar-tools { flex-wrap: wrap; justify-content: flex-end; column-gap: 1rem; }
+.eco-language-option {
+  min-height: 44px;
+  padding: .3rem .55rem;
+  border: 1px solid transparent;
+  border-radius: .35rem;
+  color: var(--eco-green);
+}
+.eco-language-option:hover, .eco-language-option[aria-pressed="true"] {
+  background: #e3eee7;
+  border-color: #c6dbcf;
+}
+.eco-footer { margin-top: 1.75rem; }
+.eco-footer > span { color: var(--eco-ink); font-weight: 700; }
+.eco-footer a { color: var(--eco-green); }
+.eco-hero { min-height: clamp(17rem, 30vw, 23rem); border-radius: .7rem; }
+.eco-hero-copy { max-width: 43rem; }
+.eco-hero h1 { font-size: clamp(2.15rem, 4.4vw, 4.1rem); line-height: 1.05; letter-spacing: -.045em; }
+.eco-hero-period { border: 0; padding-inline: 0; }
+.eco-hero-description { max-width: 31rem; }
+.eco-action, .eco-page-action, .eco-select { min-height: 44px; }
+.eco-surface, .eco-metric, .cit-panel {
+  border-radius: .65rem;
+  border-color: var(--eco-line);
+  box-shadow: 0 2px 5px #192e2310;
+}
+.citizen [id] { scroll-margin-top: 1rem; }
+.cit-panel h2 { font-size: clamp(1.35rem, 2.2vw, 1.8rem); line-height: 1.2; letter-spacing: -.025em; }
+.cit-fields { gap: .4rem 1rem; }
+.cit-reading { background: #f5f8f6; padding: .65rem .8rem; font-variant-numeric: tabular-nums; }
+.cit-panel [role="alert"], .cit-panel [role="status"] { padding: .65rem .8rem; background: #eef4f1; border-radius: .4rem; }
+.cit-panel [role="alert"] { background: #fff2ee; color: #8a312a; }
+.eco-map-heading { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; margin-bottom: .75rem; }
+.eco-map-heading label { width: min(100%, 19rem); margin: 0; }
+.eco-map { height: clamp(20rem, 42vw, 34rem); }
+.eco-map .leaflet-control-zoom a { width: 41px; height: 41px; line-height: 41px; }
+.eco-map-meta { font-size: .875rem; margin-top: .65rem; }
+.eco-map-legend { display: flex; align-items: center; gap: .5rem; }
+.eco-map-legend::before { content: ""; width: .75rem; height: .75rem; border: 1px solid #12463d; border-radius: 50%; background: #166384; flex: none; }
+.eco-map-legend[data-layer="quality"]::before { background: #9d5417; }
+.eco-map-legend:is([data-layer="reservoir"],[data-layer="infra"])::before { background: #4381aa; }
+.eco-map-legend[data-layer="rain"] { display: none; }
+.eco-station-detail { background: #eef4f6; border-inline-start: 3px solid #4381aa; border-radius: .35rem; padding: .85rem 1rem; overflow-wrap: anywhere; }
+.eco-station-detail strong { color: #173e52; }
+.eco-report-layout { align-items: start; }
+.eco-report-form label { font-size: .875rem; }
+.eco-report-form :is(input, select, textarea):not([type="file"]) { min-height: 44px; min-width: 0; border-color: #b2c8bc; }
+.eco-report-form input[type="file"] { min-height: 44px; border: 1px dashed #a8c0b1; border-radius: .4rem; padding: .4rem; }
+.eco-report-form input::file-selector-button { min-height: 36px; padding-inline: .6rem; margin-inline-end: .5rem; background: #e6f0e9; color: #174735; border-radius: .3rem; font-weight: 650; }
+.eco-report-form .eco-report-submit { min-height: 44px; background: #174735; color: #fff; }
+.eco-report-form .eco-report-submit:hover { background: #24644b; }
+@media (max-width: 36rem) {
+  .eco-hero { background-position: 62% center; }
+  .eco-map-heading label { width: 100%; }
+  .eco-report-form :is(input, select, textarea) { font-size: 1rem; }
+}
+@media print {
+  .cit-panel { box-shadow: none; border: 0; }
+}

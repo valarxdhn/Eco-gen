@@ -61,12 +61,12 @@ export function AppShell({ children }) {
       <div className="eco-content">
       <div className="eco-topbar no-print"><div className="eco-frame">
         <span>{current?.[1] ?? (staff ? "Staff tools" : "EcoGene")}</span>
-        <span className="eco-scope"><Map aria-hidden="true" size={14} /> Karnataka</span>
-      </div></div>
-      <div className="eco-frame no-print flex justify-end gap-2 pt-4" role="group" aria-label="Language selection">
+        <div className="eco-topbar-tools"><span className="eco-scope"><Map aria-hidden="true" size={14} /> Karnataka</span>
+      <div className="eco-language" role="group" aria-label="Language selection">
         {SUPPORTED_LANGUAGES.filter(item => staff || item.code !== "hi").map(item => <button key={item.code} type="button" aria-pressed={lang === item.code}
-          onClick={() => setLang(item.code)} className="min-h-11 rounded border border-emerald-950/25 px-2 py-1 text-sm aria-pressed:bg-emerald-950 aria-pressed:text-white">{item.label}</button>)}
+          onClick={() => setLang(item.code)} className="eco-language-option">{item.label}</button>)}
       </div>
+      </div></div></div>
       <main id="main-content" tabIndex={-1} className="eco-frame eco-main">{children}</main>
       <footer className="eco-frame eco-footer no-print">
         <span>EcoGene</span><Link href="/sources">Data sources and coverage</Link>

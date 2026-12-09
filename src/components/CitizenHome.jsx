@@ -618,6 +618,7 @@ export function CitizenHome({ districts }) {
         </button>
       </section>
       <section id="water-map" className="cit-panel no-print">
+        <div className="eco-map-heading">
         <h2>{t("Water map", "ನೀರಿನ ನಕ್ಷೆ")}</h2>
         <label>
           {t("Map layer", "ನಕ್ಷೆಯ ಪದರ")}
@@ -635,6 +636,7 @@ export function CitizenHome({ districts }) {
             ))}
           </select>
         </label>
+        </div>
         {layer === "reservoir" && <p>{t("Verified dam locations. Coverage is partial. Water levels are unavailable on this layer.","ದೃಢೀಕರಿಸಿದ ಅಣೆಕಟ್ಟು ಸ್ಥಳಗಳು. ಕೆಲವು ಸ್ಥಳಗಳ ಮಾಹಿತಿ ಮಾತ್ರ ಲಭ್ಯ. ಈ ಪದರದಲ್ಲಿ ನೀರಿನ ಮಟ್ಟ ಲಭ್ಯವಿಲ್ಲ.")}</p>}
         <MapView
           pins={pins}
@@ -643,7 +645,8 @@ export function CitizenHome({ districts }) {
           onSelectPin={selectMapPin}
           label={t("Water monitoring sites", "ನೀರಿನ ವೀಕ್ಷಣಾ ಸ್ಥಳಗಳು")}
         />
-        <p>
+        <div className="eco-map-meta">
+        <p className="eco-map-legend" data-layer={layer}>
           {t(
             "Each dot is a mapped site. Select a site for details.",
             "ಪ್ರತಿ ಬಿಂದುವೂ ದಾಖಲಾದ ಸ್ಥಳ. ವಿವರಗಳಿಗಾಗಿ ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ.",
@@ -655,6 +658,7 @@ export function CitizenHome({ districts }) {
           {["levels","quality"].includes(layer) && ground.data?.[layer] === null && <p role="alert">{t("This observation source is unavailable.", "ಈ ಮೂಲ ಲಭ್ಯವಿಲ್ಲ.")}</p>}
           {!pins.length && (["levels","quality"].includes(layer) ? Array.isArray(ground.data?.[layer]) : osm.data) && <p>{t("No sites with verified coordinates for this selection.", "ಈ ಆಯ್ಕೆಗೆ ದೃಢೀಕರಿಸಿದ ನಿರ್ದೇಶಾಂಕಗಳ ಸ್ಥಳಗಳಿಲ್ಲ.")}</p>}
         </>}
+        </div>
         {pins.length > 0 && (
           <label>
             {t("Mapped site", "ದಾಖಲಾದ ಸ್ಥಳ")}
@@ -669,9 +673,11 @@ export function CitizenHome({ districts }) {
           </label>
         )}
         {active && (
-          <p>
-            {active.title} · {active.detail || "—"} · {active.link ? <a href={active.link}>{active.source}</a> : active.source}
-          </p>
+          <div className="eco-station-detail" aria-live="polite">
+            <strong>{active.title}</strong>
+            <p>{active.detail || "—"}</p>
+            <small>{active.link ? <a href={active.link}>{active.source}</a> : active.source}</small>
+          </div>
         )}
       </section>
       <section id="ecogene-ai" className="cit-panel no-print">

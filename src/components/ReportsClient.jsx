@@ -236,7 +236,7 @@ export function ReportsClient() {
         </div>
       )}
 
-      <div className="grid gap-5 xl:grid-cols-5">
+      <div className="eco-report-layout grid gap-5 xl:grid-cols-5">
         <section className="eco-surface p-5 xl:col-span-2">
           <h2 className="text-base font-semibold text-[#101C2C] mb-4">
             {t.reports.formTitle}
@@ -253,7 +253,7 @@ export function ReportsClient() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-3">
+          <form onSubmit={handleSubmit} className="eco-report-form space-y-4">
             <input
               type="text"
               name="website"
@@ -369,7 +369,7 @@ export function ReportsClient() {
             <Button
               type="submit"
               disabled={submitting}
-              className="w-full bg-[#101C2C] text-[#F5F7FA]"
+              className="eco-report-submit w-full"
             >
               {submitting ? t.reports.submittingBtn : t.reports.submitBtn}
             </Button>
@@ -386,7 +386,7 @@ export function ReportsClient() {
           ) : reports.length === 0 ? (
             <p className="text-sm text-[#3D566B]">{error || "No approved community report summaries are published."}</p>
           ) : (
-            <ul className="space-y-3">
+            <ul className="eco-report-form space-y-4">
               {reports.map((rep) => (
                 <li
                   key={rep.id}

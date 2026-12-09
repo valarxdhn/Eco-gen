@@ -87,3 +87,14 @@
 .chat .message strong:first-child {font-size:.9rem;color:#194330}
 .chat .actions button {margin:0;border-radius:1.4rem;font-size:.9rem;background:#fff}
 .chat form label {margin:0}
+
+
+.chat [role="log"] { display: grid; gap: .7rem; }
+.chat [role="log"] article { margin-block: 0; }
+.chat .message :is(ul, ol) { padding-inline-start: 1.3rem; }
+.chat .message ul { list-style: disc; }
+.chat .message ol { list-style: decimal; }
+.chat .message pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat summary { display: flex; align-items: center; color: #175841; font-weight: 650; }
+.chat summary::before { content: "+"; margin-inline-end: .4rem; }
+.chat details[open] summary::before { content: "-"; }
