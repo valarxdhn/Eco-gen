@@ -1,5 +1,5 @@
-import { AdminClient } from "@/components/AdminClient";
+import { redirect } from "next/navigation";
 
 export default function AdminPage() {
-  return <AdminClient />;
+  redirect("/");
 }

@@ -640,11 +640,7 @@ export function DashboardClient() {
             </h3>
             {devices.length === 0 ? (
               <p className="mt-2 text-xs text-[#3D566B]">
-                No telemetry devices are configured. This does not block government data monitoring. Manage optional devices in{" "}
-                <Link href="/admin" className="font-semibold text-[#0E7C76] underline">
-                  Administration
-                </Link>
-                .
+                No telemetry devices are configured. Government data monitoring remains available.
               </p>
             ) : (
               <div className="mt-2 space-y-2">

@@ -5,27 +5,28 @@ import {
   Bar, BarChart, CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { canonicalDistrict } from "@/lib/karnatakaScope";
+import { displayCount, panel, SourceNote } from "./ReleaseLayout";
 
 const ALL = "";
 const dateLabel = (value) => new Date(value).toISOString().slice(0, 10);
 const datePoint = (date, value) => ({ time: Date.parse(`${date.slice(0, 10)}T00:00:00Z`), value });
 const districtLabel = (station) => canonicalDistrict(station?.district) || "District unavailable";
 
-const selectClass = "mt-1 block max-w-full rounded-md border border-[#A5B9C9] bg-white px-2 py-1.5";
+const selectClass = "eco-select";
 
 function ObservationChart({ points, unit, title }) {
   return (
-    <figure className="min-w-0 rounded-md border border-[#D5E0E8] p-3">
+    <figure className="eco-figure">
       <figcaption className="mb-2 font-semibold">{title}{unit ? ` (${unit})` : ""}</figcaption>
       {points.length === 0 ? <p className="text-sm">No reported values for this selection.</p> : (
         <div className="h-64" role="group" aria-label={title}>
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <ScatterChart margin={{ right: 16 }}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="time" name="Observation date" type="number" domain={["dataMin - 86400000", "dataMax + 86400000"]} tickFormatter={dateLabel} minTickGap={35} />
               <YAxis dataKey="value" name="Reading" unit={` ${unit}`} type="number" domain={["auto", "auto"]} width={76} />
               <Tooltip formatter={(value, name) => name === "Observation date" ? dateLabel(value) : `${value} ${unit}`} />
-              <Scatter data={points} fill="#087D83" />
+              <Scatter data={points} fill="#246b57" />
             </ScatterChart>
           </ResponsiveContainer>
         </div>
@@ -90,10 +91,13 @@ function GroundwaterCharts({ data }) {
 
   return (
     <>
-      <p className="mt-3 text-sm">{data.levelTotal ?? "Unavailable"} level observations · {data.qualityTotal ?? "Unavailable"} chemistry samples</p>
+      <dl className="mt-4 grid grid-cols-2 gap-3">
+        <div className="eco-figure"><dt className="text-sm text-[#50665c]">Level observations</dt><dd className="eco-metric-number">{displayCount(data.levelTotal)}</dd></div>
+        <div className="eco-figure"><dt className="text-sm text-[#50665c]">Chemistry samples</dt><dd className="eco-metric-number">{displayCount(data.qualityTotal)}</dd></div>
+      </dl>
       {(data.levelTotal > level.length || data.qualityTotal > quality.length) &&
         <p className="mt-2 text-sm">Charts and station counts show the most recent records returned for this view.</p>}
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid gap-4 xl:grid-cols-2">
         <div className="min-w-0">
           <label className="mb-2 block text-sm">Level monitoring station
             <select className={selectClass} value={activeLevelStation} onChange={(event) => setLevelStation(event.target.value)}>
@@ -105,7 +109,7 @@ function GroundwaterCharts({ data }) {
             .map((row) => datePoint(row.observed_at, row.measured_value))} />
         </div>
         <div className="min-w-0">
-          <div className="mb-2 flex flex-wrap gap-3 text-sm">
+          <div className="eco-filter-row mb-2">
             <label>Chemistry monitoring station
               <select className={selectClass} value={activeQualityStation} onChange={(event) => setQualityStation(event.target.value)}>
                 {!qualityStations.size && <option value={ALL}>No stations available</option>}
@@ -121,7 +125,7 @@ function GroundwaterCharts({ data }) {
           </div>
           <ObservationChart title="Groundwater chemistry trend" unit={choices.get(selected)} points={points} />
         </div>
-        <figure className="min-w-0 rounded-md border border-[#D5E0E8] p-3">
+        <figure className="eco-figure">
           <figcaption className="font-semibold">Historical groundwater levels by district and month</figcaption>
           <p className="text-sm">Each year averages station means for the selected month. Station coverage can change.</p>
           <label className="my-2 block text-sm">Comparison month
@@ -133,18 +137,18 @@ function GroundwaterCharts({ data }) {
           </label>
           {!annual.length ? <p className="text-sm">No observations in this month for the current district selection.</p> : (
             <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <BarChart data={annual}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="year" />
                   <YAxis unit=" m" />
                   <Tooltip labelFormatter={(year, items) => `${year} · ${items[0]?.payload.stations ?? "—"} stations`} />
-                  <Bar dataKey="metres" name="Mean level (m)" fill="#087D83" />
+                  <Bar dataKey="metres" name="Mean level (m)" fill="#246b57" />
                 </BarChart>
               </ResponsiveContainer>
               <span className="sr-only">{annual.map((row) => `${row.year}: ${row.metres} m from ${row.stations} stations`).join("; ")}</span>
             </div>
           )}
         </figure>
-        <section className="rounded-md border border-[#D5E0E8] p-3" aria-label="Monitoring station distribution">
+        <section className="eco-figure" aria-label="Monitoring station distribution">
           <h3 className="font-semibold">Monitoring station distribution</h3>
           {districts.size ? (
             <ul className="mt-2 space-y-1 text-sm">
@@ -165,16 +169,15 @@ function GroundwaterCharts({ data }) {
 
 export function GroundwaterDashboard({ data, state }) {
   return (
-    <section aria-label="Government groundwater monitoring" className="rounded-lg border border-[#D5E0E8] bg-white p-4 shadow-xs">
-      <h2 className="text-lg font-bold text-[#101C2C]">Government groundwater monitoring</h2>
-      <p className="text-sm text-[#3D566B]">Historical Karnataka pilot from CGWB via the National Water Data Portal.</p>
+    <section aria-label="Government groundwater monitoring" className={panel}>
+      <h2 className="eco-card-title">Groundwater observations</h2>
       {state.status === "loading" && <p role="status" className="mt-2 text-sm">Loading stored groundwater observations…</p>}
       {state.error && <p role="alert" className="mt-2 text-sm text-red-800">{state.error}</p>}
       {data && <>
-        <p className="mt-2 text-sm">
-          <a className="underline" href={data.sources.level.link}>Level dataset</a>{" · "}
-          <a className="underline" href={data.sources.quality.link}>Chemistry dataset</a>
-        </p>
+        <div className="flex flex-wrap gap-x-5">
+          <SourceNote link={data.sources.level.link} label="Level dataset" />
+          <SourceNote link={data.sources.quality.link} label="Chemistry dataset" />
+        </div>
         {data.levels === null && <p role="alert" className="text-sm text-red-800">Level observations could not be loaded.</p>}
         {data.quality === null && <p role="alert" className="text-sm text-red-800">Chemistry observations could not be loaded.</p>}
         <GroundwaterCharts data={data} />

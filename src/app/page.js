@@ -1,24 +1,55 @@
+import Link from "next/link";
+import { ArrowDown, ArrowRight, ArrowUpRight, Beaker, CalendarDays, Database, Droplet, House } from "lucide-react";
 import { DistrictCoverage } from "@/components/DistrictCoverage";
-import { displayCount, panel, ReleaseHeader, SectionLink, SourceNote } from "@/components/ReleaseLayout";
+import { displayCount, displayDay } from "@/components/ReleaseLayout";
 import { ACTIVE_WATER_SCOPE } from "@/lib/karnatakaScope";
-import { captureDay, districtFields, districtReports, districtTable } from "@/lib/wqmisPublished";
+import { captureDay, districtReports, districtTable } from "@/lib/wqmisPublished";
 
-const headline = { WQ1: "achieved", WQ2: "storage_tested", WQ5: "samples_tested" };
+const metrics = [
+  { report: "WQ1", field: "achieved", label: "Source tests achieved", baseline: "planned", context: "tests planned", Icon: Droplet },
+  { report: "WQ2", field: "storage_tested", label: "Storage structures tested", baseline: "storage_structures", context: "structures listed", Icon: Database },
+  { report: "WQ5", field: "samples_tested", label: "Village test entries", context: "All reported test modes", Icon: House },
+];
 
 export default function Overview() {
   return <>
-    <ReleaseHeader title="Karnataka water quality">
-      <p>Financial year {ACTIVE_WATER_SCOPE.financialYearLabel}. Explore district coverage and source reports from the Jal Jeevan Mission Water Quality Management Information System (WQMIS).</p>
-    </ReleaseHeader>
-    {districtReports ? <div className="mb-7 grid gap-4 lg:grid-cols-3">
-      {Object.entries(districtFields).map(([code, section]) => <section className={panel} key={code}>
-        <h2 className="font-semibold">{section.title}</h2>
-        <p className="my-3 text-3xl font-semibold tabular-nums">{displayCount(districtReports[code].totals[headline[code]])}</p>
-        <p className="text-sm">{section.fields[headline[code]]} across Karnataka</p>
-        <SourceNote captured={captureDay} link={districtReports[code].source_url} label={`WQMIS ${code} snapshot source`} />
-      </section>)}
-    </div> : <p role="status">WQMIS snapshot unavailable.</p>}
-    <DistrictCoverage districts={districtTable} />
-    <div className="mt-6"><SectionLink href="/sources">See all data sources and coverage notes</SectionLink></div>
+    <header className="eco-hero">
+      <div className="eco-hero-copy">
+        <p className="eco-hero-period"><CalendarDays aria-hidden="true" size={15} /> Financial year {ACTIVE_WATER_SCOPE.financialYearLabel}</p>
+        <h1>Karnataka<br className="hidden sm:block" /> water quality</h1>
+        <p className="eco-hero-description">Explore district coverage and official water testing records from the Jal Jeevan Mission.</p>
+        <div className="eco-hero-actions">
+          <a href="#district-coverage" className="eco-action eco-action-primary">Explore districts <ArrowDown aria-hidden="true" size={16} /></a>
+          <Link href="/water-quality" className="eco-action eco-action-secondary">View measurements <ArrowRight aria-hidden="true" size={16} /></Link>
+        </div>
+      </div>
+    </header>
+    <section className="eco-overview-section" aria-labelledby="statewide-totals">
+      <div className="eco-section-heading">
+        <h2 id="statewide-totals">Statewide testing</h2>
+        {districtReports && <p><CalendarDays aria-hidden="true" size={15} /> Snapshot captured {displayDay(captureDay)}</p>}
+      </div>
+      {districtReports ? <div className="eco-metric-grid">
+        {metrics.map(({ report, field, label, baseline, context, Icon }) => <article className="eco-metric" key={report}>
+          <div className="eco-metric-top">
+            <span className="eco-metric-icon"><Icon aria-hidden="true" size={19} strokeWidth={1.75} /></span>
+            <a href={districtReports[report].source_url} aria-label={`Open WQMIS ${report} source report`}>{report} <ArrowUpRight aria-hidden="true" size={13} /></a>
+          </div>
+          <h3>{label}</h3>
+          <p className="eco-metric-number">{displayCount(districtReports[report].totals[field])}</p>
+          <p className="eco-metric-caption">{baseline && districtReports[report].totals[baseline] != null &&
+            `Of ${displayCount(districtReports[report].totals[baseline])} `}{context}</p>
+        </article>)}
+      </div> : <p role="status">WQMIS snapshot unavailable.</p>}
+    </section>
+    <div className="eco-overview-section eco-coverage-layout">
+      <DistrictCoverage districts={districtTable} />
+      <section className="eco-coverage-note" aria-labelledby="coverage-note-title">
+        <span className="eco-metric-icon"><Beaker aria-hidden="true" size={20} /></span>
+        <h2 id="coverage-note-title">How to read this data</h2>
+        <p>WQMIS counts describe reported testing activity. Individual results and field screening are available separately.</p>
+        <Link href="/sources">Sources and coverage <ArrowRight aria-hidden="true" size={15} /></Link>
+      </section>
+    </div>
   </>;
 }

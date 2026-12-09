@@ -1,4 +1,5 @@
-import { displayCount, panel, ReleaseHeader, SectionLink, SourceNote } from "@/components/ReleaseLayout";
+import { Building2, ClipboardCheck, FlaskConical } from "lucide-react";
+import { displayCount, panel, ReleaseHeader, SourceNote } from "@/components/ReleaseLayout";
 import { ACTIVE_WATER_SCOPE } from "@/lib/karnatakaScope";
 import { laboratoryCapture, laboratoryDirectory, laboratoryTesting } from "@/lib/wqmisPublished";
 
@@ -6,24 +7,37 @@ export const metadata = { title: "Laboratories · EcoGene Watch" };
 
 export default function Laboratories() {
   return <>
-    <ReleaseHeader title="Laboratories"><p>Karnataka laboratory directory counts and testing activity reported by WQMIS.</p></ReleaseHeader>
+    <ReleaseHeader title="Laboratories" icon={FlaskConical}
+      action={{ href: "/water-quality?source=laboratory", label: "Browse individual laboratory results" }}>
+      <p>Laboratory directories and testing activity reported for Karnataka by WQMIS.</p>
+    </ReleaseHeader>
     <div className="grid gap-4 md:grid-cols-2">
       <section className={panel}>
-        <h2 className="text-lg font-semibold">Laboratory directory</h2>
+        <div className="flex items-center gap-3">
+          <span className="eco-metric-icon"><Building2 size={18} aria-hidden="true" /></span>
+          <h2 className="eco-card-title">Laboratory directory</h2>
+        </div>
         {laboratoryDirectory ? <>
-          <p className="mt-3">{displayCount(laboratoryDirectory.totals.laboratories)} laboratories listed across the 31 district views. The report lists {displayCount(laboratoryDirectory.totals.accredited_laboratories)} as accredited or recognised.</p>
-          <p className="mt-2 text-sm">The directory has no financial-year selector.</p>
+          <dl className="mt-4 grid grid-cols-2 gap-2">
+            <div className="eco-figure"><dt className="text-sm">Laboratories listed</dt><dd className="eco-metric-number">{displayCount(laboratoryDirectory.totals.laboratories)}</dd></div>
+            <div className="eco-figure"><dt className="text-sm">Accredited or recognised</dt><dd className="eco-metric-number">{displayCount(laboratoryDirectory.totals.accredited_laboratories)}</dd></div>
+          </dl>
+          <p className="mt-3 text-sm text-[#50665c]">Covers 31 district views. The directory has no financial-year selector.</p>
           <SourceNote captured={laboratoryCapture} link={laboratoryDirectory.source_url} label="WQMIS WQ3 directory" />
         </> : <p role="status">Directory snapshot unavailable.</p>}
       </section>
       <section className={panel}>
-        <h2 className="text-lg font-semibold">Laboratory testing activity</h2>
+        <div className="flex items-center gap-3">
+          <span className="eco-metric-icon"><ClipboardCheck size={18} aria-hidden="true" /></span>
+          <h2 className="eco-card-title">Laboratory testing activity</h2>
+        </div>
         {laboratoryTesting ? <>
-          <p className="mt-3">{displayCount(laboratoryTesting.totals.samples_tested)} samples reported tested in FY {ACTIVE_WATER_SCOPE.financialYearLabel}.</p>
+          <dl className="eco-figure mt-4"><dt className="text-sm">Samples reported tested in FY {ACTIVE_WATER_SCOPE.financialYearLabel}</dt>
+            <dd className="eco-metric-number">{displayCount(laboratoryTesting.totals.samples_tested)}</dd>
+          </dl>
           <SourceNote captured={laboratoryCapture} link={laboratoryTesting.source_url} label="WQMIS L2 laboratory testing" />
         </> : <p role="status">Testing activity snapshot unavailable.</p>}
       </section>
     </div>
-    <p className="mt-6"><SectionLink href="/water-quality?source=laboratory">Browse individual laboratory results</SectionLink></p>
   </>;
 }

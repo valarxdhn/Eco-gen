@@ -186,15 +186,9 @@ export function MonitoringClient() {
             No official laboratory or JJM WQMIS records have been imported yet.
           </p>
           <p className="text-xs">
-            Import official JJM WQMIS or AIKosh CSV/Excel data on{" "}
-            <Link href="/wqmis" className="font-semibold text-[#0E7C76] underline">
+            Check <Link href="/wqmis" className="font-semibold text-[#0E7C76] underline">
               JJM WQMIS
-            </Link>{" "}
-            or{" "}
-            <Link href="/admin" className="font-semibold text-[#0E7C76] underline">
-              Administration
-            </Link>{" "}
-            to display verified water-quality measurements here.
+            </Link> for data source information.
           </p>
         </div>
       )}

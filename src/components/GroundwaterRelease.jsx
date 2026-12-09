@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
+import { MapPin } from "lucide-react";
 import { GroundwaterDashboard } from "./GroundwaterDashboard";
 import { panel } from "./ReleaseLayout";
 
@@ -36,23 +37,31 @@ export function GroundwaterRelease({ districts }) {
       lat: station.latitude, lng: station.longitude, strokeColor: "#12392e", fillColor: "#388364" })), [data, type]);
   const selectedPin = pins.find(pin => pin.id === selected?.id);
   return <div className="space-y-5">
-    <label className="block text-sm font-medium">District
-      <select className="mt-1 block rounded-md border border-emerald-950/35 bg-white px-3 py-2" value={district}
+    <div className={`${panel} eco-filter-row`}>
+    <label>District
+      <select className="eco-select" value={district}
         onChange={event => { setDistrict(event.target.value); setSelected(null); }}>
         <option value="">All Karnataka districts</option>
         {districts.map(name => <option key={name}>{name}</option>)}
       </select>
     </label>
-    <GroundwaterDashboard key={url} data={data} state={{ status: current ? "loaded" : "loading", error: current?.error }} />
-    {data && <section className={panel} id="stations">
-      <h2 className="text-lg font-semibold">Monitoring stations with reported coordinates</h2>
-      <label className="my-3 block text-sm font-medium">Map dataset
-        <select className="mt-1 block rounded-md border border-emerald-950/35 bg-white px-3 py-2" value={type}
+    </div>
+    <section className={panel} id="stations" aria-labelledby="station-map-title">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+      <div className="flex items-center gap-3">
+        <span className="eco-metric-icon"><MapPin aria-hidden="true" size={18} /></span>
+        <h2 id="station-map-title" className="eco-card-title">Monitoring stations with reported coordinates</h2>
+      </div>
+      {data && <label className="eco-field">Map dataset
+        <select className="eco-select" value={type}
           onChange={event => { setType(event.target.value); setSelected(null); }}>
           <option value="levels">Groundwater level stations</option><option value="quality">Groundwater chemistry stations</option>
         </select>
-      </label>
-      {data[type] === null ? <p role="alert">Stations for this dataset are unavailable.</p> :
+      </label>}
+      </div>
+      {!current && <p role="status" className="eco-status">Loading station locations…</p>}
+      {current?.error && <p role="alert" className="eco-status">Station locations are temporarily unavailable.</p>}
+      {data && (data[type] === null ? <p role="alert" className="eco-status">Stations for this dataset are unavailable.</p> :
         pins.length ? <>
           <StationMap key={`${url}:${type}`} pins={pins} selectedPin={selectedPin} onSelectPin={setSelected}
             label="CGWB groundwater monitoring stations" />
@@ -60,7 +69,8 @@ export function GroundwaterRelease({ districts }) {
           <details className="mt-3"><summary className="cursor-pointer">View mapped stations</summary>
             <ul className="mt-2 space-y-1 text-sm">{pins.map(pin => <li key={pin.id}>{pin.title}</li>)}</ul>
           </details>
-        </> : <p>No station coordinates are available for this selection.</p>}
-    </section>}
+        </> : <p className="eco-status">No station coordinates are available for this selection.</p>)}
+    </section>
+    <GroundwaterDashboard key={url} data={data} state={{ status: current ? "loaded" : "loading", error: current?.error }} />
   </div>;
 }
