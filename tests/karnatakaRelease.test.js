@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import snapshot from "../data/official/wqmis-karnataka-2026-12-08.json" with { type: "json" };
+import wq4Snapshot from "../data/official/wqmis-karnataka-2026-27-wq4.json" with { type: "json" };
 import { buildReadingsCsv } from "../src/lib/csv.js";
 import { listGovRecords } from "../src/lib/dataService.js";
 import { dayAfter, inKarnataka, publicDateRange, publicDistrict } from "../src/lib/karnatakaScope.js";
 import { fetchWaterQualitySamples, isWqmisMeasurement, upsertRelationalWqmisBatch } from "../src/lib/supabaseDataLayer.js";
-import { districtCoverage, districtReports, laboratoryDirectory, laboratoryTesting, loadDistrictReports } from "../src/lib/wqmisPublished.js";
+import { districtCoverage, districtReports, laboratoryDirectory, laboratoryTesting, loadDistrictReports, loadWq4Parameters } from "../src/lib/wqmisPublished.js";
 import { upsertWqmisRecords } from "../src/lib/wqmisService.js";
 
 const places = [
@@ -16,6 +17,16 @@ const places = [
   { id: "inside2", state: "Karnataka", district: "Kolar", station_name: "Kolar second site" },
   { id: "other", state: "Karnataka", district: "Mysore", station_name: "Mysuru monitoring site" },
 ];
+
+test("WQ4 district reports reject inconsistent totals and geography", () => {
+  assert.equal(loadWq4Parameters(wq4Snapshot)?.parameters.length, 16);
+  const altered = structuredClone(wq4Snapshot);
+  altered.parameters[0].records[0].metrics.sources++;
+  assert.equal(loadWq4Parameters(altered), null);
+  const wrongDistrict = structuredClone(wq4Snapshot);
+  wrongDistrict.parameters[0].records[0].district = "Delhi";
+  assert.equal(loadWq4Parameters(wrongDistrict), null);
+});
 
 test("WQMIS relational persistence rejects a reused village ID across districts before a relational write", async () => {
   const admin = { from: () => assert.fail("Invalid geographic batches must not reach the relational tables") };

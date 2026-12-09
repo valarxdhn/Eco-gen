@@ -1,5 +1,6 @@
 import snapshot from "../../data/official/wqmis-karnataka-2026-12-08.json" with { type: "json" };
 import latest from "../../data/official/wqmis-karnataka-2026-27.json" with { type: "json" };
+import wq4Snapshot from "../../data/official/wqmis-karnataka-2026-27-wq4.json" with { type: "json" };
 import { ACTIVE_WATER_SCOPE, canonicalDistrict } from "./karnatakaScope.js";
 
 export const districtFields = {
@@ -36,6 +37,22 @@ export const districtCoverage = districtReports ? districtReports.WQ1.records.ma
   name: canonicalDistrict(row.district),
   ...Object.fromEntries(Object.keys(districtFields).map(code => [code, districtReports[code].records.find(record => record.district_id === row.district_id).metrics])),
 })) : [];
+
+export function loadWq4Parameters(data, districts = districtCoverage) {
+  if (data.state !== ACTIVE_WATER_SCOPE.state || data.financial_year !== ACTIVE_WATER_SCOPE.financialYear ||
+      !Array.isArray(data.parameters) || !data.parameters.length || data.failures?.length) return null;
+  const geography = new Map(districts.map(({ id, name }) => [id, canonicalDistrict(name)]));
+  const fields = ["sources", "water_treatment_plants", "storage_structures", "villages", "schools", "anganwadi_centres"];
+  if (geography.size !== 31 || new Set(data.parameters.map(item => item.id)).size !== data.parameters.length) return null;
+  for (const parameter of data.parameters) {
+    if (!parameter.name || parameter.records_total !== 31 ||
+        !validateDistrictReport(parameter, fields) ||
+        parameter.records.some(row => geography.get(row.district_id) !== canonicalDistrict(row.district))) return null;
+  }
+  return data;
+}
+
+export const wq4Parameters = loadWq4Parameters(wq4Snapshot);
 
 const labReport = latest.laboratory_snapshot;
 export const laboratoryDirectory = latest.state === ACTIVE_WATER_SCOPE.state && validateDistrictReport(labReport, ["laboratories", "accredited_laboratories"]) ? labReport : null;
