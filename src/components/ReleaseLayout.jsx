@@ -4,11 +4,11 @@ const date = new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeZone: "UT
 const count = new Intl.NumberFormat("en-IN");
 export const displayCount = value => value == null ? "Unavailable" : count.format(value);
 export const displayDay = value => value && Number.isFinite(Date.parse(value)) ? date.format(new Date(value)) : "Date unavailable";
-export const panel = "rounded-xl border border-emerald-950/15 bg-white p-5 sm:p-6";
+export const panel = "eco-surface p-5 sm:p-6";
 
 export function ReleaseHeader({ title, children }) {
   return <header className="mb-7 max-w-3xl">
-    <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
+    <h1 className="eco-page-title">{title}</h1>
     {children && <div className="mt-3 leading-relaxed text-[#435a4e]">{children}</div>}
   </header>;
 }
