@@ -3,7 +3,6 @@ import { listGovRecords, listReadings } from "@/lib/dataService";
 import { classifyDatabaseError, publicReadClient, isDemoDataMode } from "@/lib/supabase";
 import { buildReadingsCsv } from "@/lib/csv";
 import { getStaffSession } from "@/lib/auth";
-import { isDemoDataMode } from "@/lib/supabase";
 
 export async function GET(request) {
   try {

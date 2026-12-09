@@ -170,6 +170,8 @@ export async function upsertWqmisRecords(normalizedRecords = [], failedRows = []
           sample_id: r.sample_id || "",
           laboratory_name: r.laboratory_name || "",
           testing_date: r.testing_date || null,
+          financial_year: r.financial_year || null,
+          sample_collection_date: r.sample_collection_date || null,
           ph: r.ph ?? null,
           tds: r.tds ?? null,
           turbidity: r.turbidity ?? null,

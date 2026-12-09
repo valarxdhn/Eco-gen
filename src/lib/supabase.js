@@ -75,6 +75,13 @@ export function isSupabaseAdminConfigured() {
   return isServerSupabaseKey(process.env.SUPABASE_SERVICE_ROLE_KEY, getSupabaseUrl(), getSupabasePublicKey());
 }
 
+export function publicReadClient() {
+  if (!isSupabaseConfigured()) throw new Error("Supabase public connection is not configured.");
+  return createClient(getSupabaseUrl(), getSupabasePublicKey(), {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}
+
 export function createAdminSupabaseClient() {
   if (typeof window !== "undefined") throw new Error("Privileged Supabase access is server-only.");
   if (!isSupabaseAdminConfigured()) {

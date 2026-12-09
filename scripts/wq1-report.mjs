@@ -5,7 +5,6 @@ import { promisify } from "node:util";
 const run = promisify(execFile);
 
 const base = "https://ejalshakti.gov.in/WQMIS/Report/";
-const year = "2026-2027";
 
 // Match the report's public frmValidate.js form encoding.
 function encode(value) {
@@ -14,7 +13,7 @@ function encode(value) {
   return Buffer.concat([cipher.update(String(value)), cipher.final()]).toString("base64");
 }
 
-export async function openReport() {
+export async function openReport(year) {
   const cookies = new Map();
   async function request(path, body) {
     for (let attempt = 1; ; attempt++) {

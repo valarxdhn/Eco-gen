@@ -1,0 +1,6201 @@
+{
+  "financial_year": "2026-2027",
+  "captured_on": "2026-12-09",
+  "state": "Karnataka",
+  "source_url": "https://ejalshakti.gov.in/WQMIS/Report/get_Report_Parameter_wise",
+  "parameters": [
+    {
+      "id": 10,
+      "name": "Chloride",
+      "records_total": 31,
+      "totals": {
+        "sources": 88378,
+        "water_treatment_plants": 0,
+        "storage_structures": 1557,
+        "villages": 6735,
+        "schools": 4037,
+        "anganwadi_centres": 5334
+      },
+      "records": [
+        {
+          "district_id": "187",
+          "district": "Bagalkote",
+          "metrics": {
+            "sources": 2119,
+            "water_treatment_plants": 0,
+            "storage_structures": 65,
+            "villages": 261,
+            "schools": 461,
+            "anganwadi_centres": 423
+          }
+        },
+        {
+          "district_id": "190",
+          "district": "Ballari",
+          "metrics": {
+            "sources": 1132,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 55,
+            "schools": 114,
+            "anganwadi_centres": 150
+          }
+        },
+        {
+          "district_id": "189",
+          "district": "Belagavi",
+          "metrics": {
+            "sources": 5560,
+            "water_treatment_plants": 0,
+            "storage_structures": 165,
+            "villages": 172,
+            "schools": 129,
+            "anganwadi_centres": 184
+          }
+        },
+        {
+          "district_id": "188",
+          "district": "BENGALURU RURAL",
+          "metrics": {
+            "sources": 3209,
+            "water_treatment_plants": 0,
+            "storage_structures": 81,
+            "villages": 109,
+            "schools": 26,
+            "anganwadi_centres": 25
+          }
+        },
+        {
+          "district_id": "194",
+          "district": "Bengaluru Urban",
+          "metrics": {
+            "sources": 1491,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 8,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "191",
+          "district": "Bidar",
+          "metrics": {
+            "sources": 1354,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 25,
+            "schools": 72,
+            "anganwadi_centres": 43
+          }
+        },
+        {
+          "district_id": "212",
+          "district": "CHAMARAJANAGARA",
+          "metrics": {
+            "sources": 2229,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 238,
+            "schools": 26,
+            "anganwadi_centres": 61
+          }
+        },
+        {
+          "district_id": "612",
+          "district": "Chikkaballapura",
+          "metrics": {
+            "sources": 4416,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 684,
+            "schools": 43,
+            "anganwadi_centres": 191
+          }
+        },
+        {
+          "district_id": "193",
+          "district": "CHIKKAMAGALURU",
+          "metrics": {
+            "sources": 2942,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 407,
+            "schools": 19,
+            "anganwadi_centres": 35
+          }
+        },
+        {
+          "district_id": "213",
+          "district": "Chitradurga",
+          "metrics": {
+            "sources": 2960,
+            "water_treatment_plants": 0,
+            "storage_structures": 24,
+            "villages": 324,
+            "schools": 380,
+            "anganwadi_centres": 411
+          }
+        },
+        {
+          "district_id": "195",
+          "district": "Dakshina Kannada",
+          "metrics": {
+            "sources": 3267,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 63,
+            "schools": 27,
+            "anganwadi_centres": 90
+          }
+        },
+        {
+          "district_id": "210",
+          "district": "Davangere",
+          "metrics": {
+            "sources": 3546,
+            "water_treatment_plants": 0,
+            "storage_structures": 7,
+            "villages": 51,
+            "schools": 55,
+            "anganwadi_centres": 171
+          }
+        },
+        {
+          "district_id": "196",
+          "district": "Dharwad",
+          "metrics": {
+            "sources": 1622,
+            "water_treatment_plants": 0,
+            "storage_structures": 174,
+            "villages": 201,
+            "schools": 245,
+            "anganwadi_centres": 326
+          }
+        },
+        {
+          "district_id": "208",
+          "district": "Gadag",
+          "metrics": {
+            "sources": 665,
+            "water_treatment_plants": 0,
+            "storage_structures": 192,
+            "villages": 146,
+            "schools": 282,
+            "anganwadi_centres": 365
+          }
+        },
+        {
+          "district_id": "198",
+          "district": "Hassan",
+          "metrics": {
+            "sources": 5623,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 172,
+            "schools": 148,
+            "anganwadi_centres": 160
+          }
+        },
+        {
+          "district_id": "209",
+          "district": "Haveri",
+          "metrics": {
+            "sources": 2452,
+            "water_treatment_plants": 0,
+            "storage_structures": 215,
+            "villages": 489,
+            "schools": 37,
+            "anganwadi_centres": 60
+          }
+        },
+        {
+          "district_id": "197",
+          "district": "Kalaburagi",
+          "metrics": {
+            "sources": 3158,
+            "water_treatment_plants": 0,
+            "storage_structures": 78,
+            "villages": 160,
+            "schools": 95,
+            "anganwadi_centres": 139
+          }
+        },
+        {
+          "district_id": "199",
+          "district": "Kodagu",
+          "metrics": {
+            "sources": 1879,
+            "water_treatment_plants": 0,
+            "storage_structures": 129,
+            "villages": 98,
+            "schools": 70,
+            "anganwadi_centres": 103
+          }
+        },
+        {
+          "district_id": "200",
+          "district": "Kolar",
+          "metrics": {
+            "sources": 2972,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 162,
+            "schools": 158,
+            "anganwadi_centres": 166
+          }
+        },
+        {
+          "district_id": "207",
+          "district": "Koppal",
+          "metrics": {
+            "sources": 1981,
+            "water_treatment_plants": 0,
+            "storage_structures": 111,
+            "villages": 155,
+            "schools": 59,
+            "anganwadi_centres": 77
+          }
+        },
+        {
+          "district_id": "201",
+          "district": "Mandya",
+          "metrics": {
+            "sources": 3086,
+            "water_treatment_plants": 0,
+            "storage_structures": 9,
+            "villages": 475,
+            "schools": 29,
+            "anganwadi_centres": 55
+          }
+        },
+        {
+          "district_id": "202",
+          "district": "Mysuru",
+          "metrics": {
+            "sources": 3574,
+            "water_treatment_plants": 0,
+            "storage_structures": 125,
+            "villages": 273,
+            "schools": 10,
+            "anganwadi_centres": 41
+          }
+        },
+        {
+          "district_id": "203",
+          "district": "Raichur",
+          "metrics": {
+            "sources": 4021,
+            "water_treatment_plants": 0,
+            "storage_structures": 13,
+            "villages": 24,
+            "schools": 113,
+            "anganwadi_centres": 184
+          }
+        },
+        {
+          "district_id": "613",
+          "district": "RAMANAGARA",
+          "metrics": {
+            "sources": 2728,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 233,
+            "schools": 89,
+            "anganwadi_centres": 200
+          }
+        },
+        {
+          "district_id": "204",
+          "district": "Shivamogga",
+          "metrics": {
+            "sources": 5328,
+            "water_treatment_plants": 0,
+            "storage_structures": 29,
+            "villages": 335,
+            "schools": 270,
+            "anganwadi_centres": 385
+          }
+        },
+        {
+          "district_id": "205",
+          "district": "TUMAKURU",
+          "metrics": {
+            "sources": 4223,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 376,
+            "schools": 58,
+            "anganwadi_centres": 101
+          }
+        },
+        {
+          "district_id": "211",
+          "district": "Udupi",
+          "metrics": {
+            "sources": 2522,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 168,
+            "schools": 154,
+            "anganwadi_centres": 236
+          }
+        },
+        {
+          "district_id": "206",
+          "district": "Uttara Kannada",
+          "metrics": {
+            "sources": 2182,
+            "water_treatment_plants": 0,
+            "storage_structures": 36,
+            "villages": 467,
+            "schools": 412,
+            "anganwadi_centres": 405
+          }
+        },
+        {
+          "district_id": "822",
+          "district": "Vijayanagar",
+          "metrics": {
+            "sources": 1824,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 12,
+            "schools": 82,
+            "anganwadi_centres": 86
+          }
+        },
+        {
+          "district_id": "192",
+          "district": "VIJAYAPURA",
+          "metrics": {
+            "sources": 2105,
+            "water_treatment_plants": 0,
+            "storage_structures": 6,
+            "villages": 126,
+            "schools": 112,
+            "anganwadi_centres": 150
+          }
+        },
+        {
+          "district_id": "690",
+          "district": "Yadgir",
+          "metrics": {
+            "sources": 2208,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 266,
+            "schools": 262,
+            "anganwadi_centres": 311
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Colour",
+      "records_total": 31,
+      "totals": {
+        "sources": 88924,
+        "water_treatment_plants": 0,
+        "storage_structures": 1557,
+        "villages": 6694,
+        "schools": 3999,
+        "anganwadi_centres": 5267
+      },
+      "records": [
+        {
+          "district_id": "187",
+          "district": "Bagalkote",
+          "metrics": {
+            "sources": 2119,
+            "water_treatment_plants": 0,
+            "storage_structures": 65,
+            "villages": 260,
+            "schools": 462,
+            "anganwadi_centres": 421
+          }
+        },
+        {
+          "district_id": "190",
+          "district": "Ballari",
+          "metrics": {
+            "sources": 1132,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 55,
+            "schools": 114,
+            "anganwadi_centres": 149
+          }
+        },
+        {
+          "district_id": "189",
+          "district": "Belagavi",
+          "metrics": {
+            "sources": 5558,
+            "water_treatment_plants": 0,
+            "storage_structures": 165,
+            "villages": 164,
+            "schools": 128,
+            "anganwadi_centres": 178
+          }
+        },
+        {
+          "district_id": "188",
+          "district": "BENGALURU RURAL",
+          "metrics": {
+            "sources": 3211,
+            "water_treatment_plants": 0,
+            "storage_structures": 81,
+            "villages": 109,
+            "schools": 26,
+            "anganwadi_centres": 24
+          }
+        },
+        {
+          "district_id": "194",
+          "district": "Bengaluru Urban",
+          "metrics": {
+            "sources": 1491,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 8,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "191",
+          "district": "Bidar",
+          "metrics": {
+            "sources": 1354,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 24,
+            "schools": 72,
+            "anganwadi_centres": 43
+          }
+        },
+        {
+          "district_id": "212",
+          "district": "CHAMARAJANAGARA",
+          "metrics": {
+            "sources": 2229,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 238,
+            "schools": 26,
+            "anganwadi_centres": 61
+          }
+        },
+        {
+          "district_id": "612",
+          "district": "Chikkaballapura",
+          "metrics": {
+            "sources": 4416,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 684,
+            "schools": 43,
+            "anganwadi_centres": 191
+          }
+        },
+        {
+          "district_id": "193",
+          "district": "CHIKKAMAGALURU",
+          "metrics": {
+            "sources": 2940,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 407,
+            "schools": 19,
+            "anganwadi_centres": 35
+          }
+        },
+        {
+          "district_id": "213",
+          "district": "Chitradurga",
+          "metrics": {
+            "sources": 3522,
+            "water_treatment_plants": 0,
+            "storage_structures": 24,
+            "villages": 324,
+            "schools": 381,
+            "anganwadi_centres": 411
+          }
+        },
+        {
+          "district_id": "195",
+          "district": "Dakshina Kannada",
+          "metrics": {
+            "sources": 3267,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 63,
+            "schools": 27,
+            "anganwadi_centres": 90
+          }
+        },
+        {
+          "district_id": "210",
+          "district": "Davangere",
+          "metrics": {
+            "sources": 3548,
+            "water_treatment_plants": 0,
+            "storage_structures": 7,
+            "villages": 50,
+            "schools": 55,
+            "anganwadi_centres": 171
+          }
+        },
+        {
+          "district_id": "196",
+          "district": "Dharwad",
+          "metrics": {
+            "sources": 1621,
+            "water_treatment_plants": 0,
+            "storage_structures": 174,
+            "villages": 201,
+            "schools": 245,
+            "anganwadi_centres": 326
+          }
+        },
+        {
+          "district_id": "208",
+          "district": "Gadag",
+          "metrics": {
+            "sources": 661,
+            "water_treatment_plants": 0,
+            "storage_structures": 192,
+            "villages": 145,
+            "schools": 275,
+            "anganwadi_centres": 359
+          }
+        },
+        {
+          "district_id": "198",
+          "district": "Hassan",
+          "metrics": {
+            "sources": 5618,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 164,
+            "schools": 134,
+            "anganwadi_centres": 151
+          }
+        },
+        {
+          "district_id": "209",
+          "district": "Haveri",
+          "metrics": {
+            "sources": 2452,
+            "water_treatment_plants": 0,
+            "storage_structures": 215,
+            "villages": 489,
+            "schools": 37,
+            "anganwadi_centres": 60
+          }
+        },
+        {
+          "district_id": "197",
+          "district": "Kalaburagi",
+          "metrics": {
+            "sources": 3158,
+            "water_treatment_plants": 0,
+            "storage_structures": 78,
+            "villages": 160,
+            "schools": 94,
+            "anganwadi_centres": 139
+          }
+        },
+        {
+          "district_id": "199",
+          "district": "Kodagu",
+          "metrics": {
+            "sources": 1879,
+            "water_treatment_plants": 0,
+            "storage_structures": 129,
+            "villages": 98,
+            "schools": 70,
+            "anganwadi_centres": 103
+          }
+        },
+        {
+          "district_id": "200",
+          "district": "Kolar",
+          "metrics": {
+            "sources": 2973,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 162,
+            "schools": 158,
+            "anganwadi_centres": 166
+          }
+        },
+        {
+          "district_id": "207",
+          "district": "Koppal",
+          "metrics": {
+            "sources": 1978,
+            "water_treatment_plants": 0,
+            "storage_structures": 111,
+            "villages": 155,
+            "schools": 49,
+            "anganwadi_centres": 61
+          }
+        },
+        {
+          "district_id": "201",
+          "district": "Mandya",
+          "metrics": {
+            "sources": 3086,
+            "water_treatment_plants": 0,
+            "storage_structures": 9,
+            "villages": 475,
+            "schools": 29,
+            "anganwadi_centres": 53
+          }
+        },
+        {
+          "district_id": "202",
+          "district": "Mysuru",
+          "metrics": {
+            "sources": 3574,
+            "water_treatment_plants": 0,
+            "storage_structures": 125,
+            "villages": 272,
+            "schools": 10,
+            "anganwadi_centres": 39
+          }
+        },
+        {
+          "district_id": "203",
+          "district": "Raichur",
+          "metrics": {
+            "sources": 4021,
+            "water_treatment_plants": 0,
+            "storage_structures": 13,
+            "villages": 21,
+            "schools": 111,
+            "anganwadi_centres": 175
+          }
+        },
+        {
+          "district_id": "613",
+          "district": "RAMANAGARA",
+          "metrics": {
+            "sources": 2727,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 233,
+            "schools": 89,
+            "anganwadi_centres": 200
+          }
+        },
+        {
+          "district_id": "204",
+          "district": "Shivamogga",
+          "metrics": {
+            "sources": 5328,
+            "water_treatment_plants": 0,
+            "storage_structures": 29,
+            "villages": 329,
+            "schools": 269,
+            "anganwadi_centres": 382
+          }
+        },
+        {
+          "district_id": "205",
+          "district": "TUMAKURU",
+          "metrics": {
+            "sources": 4209,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 369,
+            "schools": 56,
+            "anganwadi_centres": 95
+          }
+        },
+        {
+          "district_id": "211",
+          "district": "Udupi",
+          "metrics": {
+            "sources": 2522,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 168,
+            "schools": 154,
+            "anganwadi_centres": 236
+          }
+        },
+        {
+          "district_id": "206",
+          "district": "Uttara Kannada",
+          "metrics": {
+            "sources": 2193,
+            "water_treatment_plants": 0,
+            "storage_structures": 36,
+            "villages": 464,
+            "schools": 410,
+            "anganwadi_centres": 402
+          }
+        },
+        {
+          "district_id": "822",
+          "district": "Vijayanagar",
+          "metrics": {
+            "sources": 1824,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 12,
+            "schools": 82,
+            "anganwadi_centres": 86
+          }
+        },
+        {
+          "district_id": "192",
+          "district": "VIJAYAPURA",
+          "metrics": {
+            "sources": 2105,
+            "water_treatment_plants": 0,
+            "storage_structures": 6,
+            "villages": 125,
+            "schools": 112,
+            "anganwadi_centres": 149
+          }
+        },
+        {
+          "district_id": "690",
+          "district": "Yadgir",
+          "metrics": {
+            "sources": 2208,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 266,
+            "schools": 262,
+            "anganwadi_centres": 311
+          }
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "E. coli",
+      "records_total": 31,
+      "totals": {
+        "sources": 20339,
+        "water_treatment_plants": 0,
+        "storage_structures": 439,
+        "villages": 2564,
+        "schools": 2114,
+        "anganwadi_centres": 2792
+      },
+      "records": [
+        {
+          "district_id": "187",
+          "district": "Bagalkote",
+          "metrics": {
+            "sources": 783,
+            "water_treatment_plants": 0,
+            "storage_structures": 54,
+            "villages": 110,
+            "schools": 198,
+            "anganwadi_centres": 217
+          }
+        },
+        {
+          "district_id": "190",
+          "district": "Ballari",
+          "metrics": {
+            "sources": 316,
+            "water_treatment_plants": 0,
+            "storage_structures": 29,
+            "villages": 49,
+            "schools": 70,
+            "anganwadi_centres": 118
+          }
+        },
+        {
+          "district_id": "189",
+          "district": "Belagavi",
+          "metrics": {
+            "sources": 2048,
+            "water_treatment_plants": 0,
+            "storage_structures": 76,
+            "villages": 47,
+            "schools": 64,
+            "anganwadi_centres": 82
+          }
+        },
+        {
+          "district_id": "188",
+          "district": "BENGALURU RURAL",
+          "metrics": {
+            "sources": 1555,
+            "water_treatment_plants": 0,
+            "storage_structures": 6,
+            "villages": 51,
+            "schools": 10,
+            "anganwadi_centres": 13
+          }
+        },
+        {
+          "district_id": "194",
+          "district": "Bengaluru Urban",
+          "metrics": {
+            "sources": 1491,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 8,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "191",
+          "district": "Bidar",
+          "metrics": {
+            "sources": 555,
+            "water_treatment_plants": 0,
+            "storage_structures": 7,
+            "villages": 3,
+            "schools": 7,
+            "anganwadi_centres": 5
+          }
+        },
+        {
+          "district_id": "212",
+          "district": "CHAMARAJANAGARA",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "612",
+          "district": "Chikkaballapura",
+          "metrics": {
+            "sources": 502,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 267,
+            "schools": 27,
+            "anganwadi_centres": 47
+          }
+        },
+        {
+          "district_id": "193",
+          "district": "CHIKKAMAGALURU",
+          "metrics": {
+            "sources": 838,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 157,
+            "schools": 2,
+            "anganwadi_centres": 11
+          }
+        },
+        {
+          "district_id": "213",
+          "district": "Chitradurga",
+          "metrics": {
+            "sources": 1031,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 245,
+            "schools": 335,
+            "anganwadi_centres": 442
+          }
+        },
+        {
+          "district_id": "195",
+          "district": "Dakshina Kannada",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "210",
+          "district": "Davangere",
+          "metrics": {
+            "sources": 609,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 153,
+            "schools": 355,
+            "anganwadi_centres": 519
+          }
+        },
+        {
+          "district_id": "196",
+          "district": "Dharwad",
+          "metrics": {
+            "sources": 2,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "208",
+          "district": "Gadag",
+          "metrics": {
+            "sources": 261,
+            "water_treatment_plants": 0,
+            "storage_structures": 191,
+            "villages": 134,
+            "schools": 210,
+            "anganwadi_centres": 284
+          }
+        },
+        {
+          "district_id": "198",
+          "district": "Hassan",
+          "metrics": {
+            "sources": 1926,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 98,
+            "schools": 12,
+            "anganwadi_centres": 38
+          }
+        },
+        {
+          "district_id": "209",
+          "district": "Haveri",
+          "metrics": {
+            "sources": 286,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 268,
+            "schools": 221,
+            "anganwadi_centres": 228
+          }
+        },
+        {
+          "district_id": "197",
+          "district": "Kalaburagi",
+          "metrics": {
+            "sources": 599,
+            "water_treatment_plants": 0,
+            "storage_structures": 27,
+            "villages": 178,
+            "schools": 9,
+            "anganwadi_centres": 21
+          }
+        },
+        {
+          "district_id": "199",
+          "district": "Kodagu",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "200",
+          "district": "Kolar",
+          "metrics": {
+            "sources": 676,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 49,
+            "schools": 75,
+            "anganwadi_centres": 87
+          }
+        },
+        {
+          "district_id": "207",
+          "district": "Koppal",
+          "metrics": {
+            "sources": 13,
+            "water_treatment_plants": 0,
+            "storage_structures": 5,
+            "villages": 1,
+            "schools": 0,
+            "anganwadi_centres": 1
+          }
+        },
+        {
+          "district_id": "201",
+          "district": "Mandya",
+          "metrics": {
+            "sources": 8,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 3,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "202",
+          "district": "Mysuru",
+          "metrics": {
+            "sources": 1261,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 142,
+            "schools": 9,
+            "anganwadi_centres": 37
+          }
+        },
+        {
+          "district_id": "203",
+          "district": "Raichur",
+          "metrics": {
+            "sources": 1063,
+            "water_treatment_plants": 0,
+            "storage_structures": 4,
+            "villages": 36,
+            "schools": 45,
+            "anganwadi_centres": 52
+          }
+        },
+        {
+          "district_id": "613",
+          "district": "RAMANAGARA",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "204",
+          "district": "Shivamogga",
+          "metrics": {
+            "sources": 1546,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 29,
+            "schools": 92,
+            "anganwadi_centres": 102
+          }
+        },
+        {
+          "district_id": "205",
+          "district": "TUMAKURU",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "211",
+          "district": "Udupi",
+          "metrics": {
+            "sources": 2521,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 168,
+            "schools": 154,
+            "anganwadi_centres": 236
+          }
+        },
+        {
+          "district_id": "206",
+          "district": "Uttara Kannada",
+          "metrics": {
+            "sources": 249,
+            "water_treatment_plants": 0,
+            "storage_structures": 5,
+            "villages": 134,
+            "schools": 152,
+            "anganwadi_centres": 195
+          }
+        },
+        {
+          "district_id": "822",
+          "district": "Vijayanagar",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "192",
+          "district": "VIJAYAPURA",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "690",
+          "district": "Yadgir",
+          "metrics": {
+            "sources": 200,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 234,
+            "schools": 67,
+            "anganwadi_centres": 57
+          }
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Fluoride",
+      "records_total": 31,
+      "totals": {
+        "sources": 85530,
+        "water_treatment_plants": 0,
+        "storage_structures": 1436,
+        "villages": 6625,
+        "schools": 3876,
+        "anganwadi_centres": 5173
+      },
+      "records": [
+        {
+          "district_id": "187",
+          "district": "Bagalkote",
+          "metrics": {
+            "sources": 1493,
+            "water_treatment_plants": 0,
+            "storage_structures": 65,
+            "villages": 203,
+            "schools": 338,
+            "anganwadi_centres": 309
+          }
+        },
+        {
+          "district_id": "190",
+          "district": "Ballari",
+          "metrics": {
+            "sources": 1129,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 56,
+            "schools": 112,
+            "anganwadi_centres": 149
+          }
+        },
+        {
+          "district_id": "189",
+          "district": "Belagavi",
+          "metrics": {
+            "sources": 5558,
+            "water_treatment_plants": 0,
+            "storage_structures": 165,
+            "villages": 170,
+            "schools": 129,
+            "anganwadi_centres": 182
+          }
+        },
+        {
+          "district_id": "188",
+          "district": "BENGALURU RURAL",
+          "metrics": {
+            "sources": 3208,
+            "water_treatment_plants": 0,
+            "storage_structures": 81,
+            "villages": 109,
+            "schools": 26,
+            "anganwadi_centres": 24
+          }
+        },
+        {
+          "district_id": "194",
+          "district": "Bengaluru Urban",
+          "metrics": {
+            "sources": 1491,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 8,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "191",
+          "district": "Bidar",
+          "metrics": {
+            "sources": 1355,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 24,
+            "schools": 72,
+            "anganwadi_centres": 44
+          }
+        },
+        {
+          "district_id": "212",
+          "district": "CHAMARAJANAGARA",
+          "metrics": {
+            "sources": 2229,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 238,
+            "schools": 26,
+            "anganwadi_centres": 61
+          }
+        },
+        {
+          "district_id": "612",
+          "district": "Chikkaballapura",
+          "metrics": {
+            "sources": 4413,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 684,
+            "schools": 43,
+            "anganwadi_centres": 191
+          }
+        },
+        {
+          "district_id": "193",
+          "district": "CHIKKAMAGALURU",
+          "metrics": {
+            "sources": 2796,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 396,
+            "schools": 19,
+            "anganwadi_centres": 35
+          }
+        },
+        {
+          "district_id": "213",
+          "district": "Chitradurga",
+          "metrics": {
+            "sources": 2944,
+            "water_treatment_plants": 0,
+            "storage_structures": 24,
+            "villages": 325,
+            "schools": 381,
+            "anganwadi_centres": 412
+          }
+        },
+        {
+          "district_id": "195",
+          "district": "Dakshina Kannada",
+          "metrics": {
+            "sources": 2202,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 63,
+            "schools": 28,
+            "anganwadi_centres": 92
+          }
+        },
+        {
+          "district_id": "210",
+          "district": "Davangere",
+          "metrics": {
+            "sources": 3545,
+            "water_treatment_plants": 0,
+            "storage_structures": 7,
+            "villages": 50,
+            "schools": 55,
+            "anganwadi_centres": 171
+          }
+        },
+        {
+          "district_id": "196",
+          "district": "Dharwad",
+          "metrics": {
+            "sources": 1591,
+            "water_treatment_plants": 0,
+            "storage_structures": 174,
+            "villages": 194,
+            "schools": 238,
+            "anganwadi_centres": 319
+          }
+        },
+        {
+          "district_id": "208",
+          "district": "Gadag",
+          "metrics": {
+            "sources": 666,
+            "water_treatment_plants": 0,
+            "storage_structures": 192,
+            "villages": 145,
+            "schools": 286,
+            "anganwadi_centres": 367
+          }
+        },
+        {
+          "district_id": "198",
+          "district": "Hassan",
+          "metrics": {
+            "sources": 5618,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 174,
+            "schools": 148,
+            "anganwadi_centres": 164
+          }
+        },
+        {
+          "district_id": "209",
+          "district": "Haveri",
+          "metrics": {
+            "sources": 2452,
+            "water_treatment_plants": 0,
+            "storage_structures": 215,
+            "villages": 489,
+            "schools": 37,
+            "anganwadi_centres": 60
+          }
+        },
+        {
+          "district_id": "197",
+          "district": "Kalaburagi",
+          "metrics": {
+            "sources": 3157,
+            "water_treatment_plants": 0,
+            "storage_structures": 78,
+            "villages": 160,
+            "schools": 98,
+            "anganwadi_centres": 144
+          }
+        },
+        {
+          "district_id": "199",
+          "district": "Kodagu",
+          "metrics": {
+            "sources": 965,
+            "water_treatment_plants": 0,
+            "storage_structures": 9,
+            "villages": 45,
+            "schools": 13,
+            "anganwadi_centres": 24
+          }
+        },
+        {
+          "district_id": "200",
+          "district": "Kolar",
+          "metrics": {
+            "sources": 2973,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 166,
+            "schools": 162,
+            "anganwadi_centres": 170
+          }
+        },
+        {
+          "district_id": "207",
+          "district": "Koppal",
+          "metrics": {
+            "sources": 1995,
+            "water_treatment_plants": 0,
+            "storage_structures": 111,
+            "villages": 158,
+            "schools": 56,
+            "anganwadi_centres": 71
+          }
+        },
+        {
+          "district_id": "201",
+          "district": "Mandya",
+          "metrics": {
+            "sources": 3089,
+            "water_treatment_plants": 0,
+            "storage_structures": 9,
+            "villages": 475,
+            "schools": 29,
+            "anganwadi_centres": 55
+          }
+        },
+        {
+          "district_id": "202",
+          "district": "Mysuru",
+          "metrics": {
+            "sources": 3580,
+            "water_treatment_plants": 0,
+            "storage_structures": 125,
+            "villages": 277,
+            "schools": 18,
+            "anganwadi_centres": 43
+          }
+        },
+        {
+          "district_id": "203",
+          "district": "Raichur",
+          "metrics": {
+            "sources": 4019,
+            "water_treatment_plants": 0,
+            "storage_structures": 13,
+            "villages": 21,
+            "schools": 113,
+            "anganwadi_centres": 184
+          }
+        },
+        {
+          "district_id": "613",
+          "district": "RAMANAGARA",
+          "metrics": {
+            "sources": 2724,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 235,
+            "schools": 91,
+            "anganwadi_centres": 203
+          }
+        },
+        {
+          "district_id": "204",
+          "district": "Shivamogga",
+          "metrics": {
+            "sources": 5343,
+            "water_treatment_plants": 0,
+            "storage_structures": 29,
+            "villages": 344,
+            "schools": 275,
+            "anganwadi_centres": 396
+          }
+        },
+        {
+          "district_id": "205",
+          "district": "TUMAKURU",
+          "metrics": {
+            "sources": 4214,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 381,
+            "schools": 58,
+            "anganwadi_centres": 109
+          }
+        },
+        {
+          "district_id": "211",
+          "district": "Udupi",
+          "metrics": {
+            "sources": 2522,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 168,
+            "schools": 158,
+            "anganwadi_centres": 245
+          }
+        },
+        {
+          "district_id": "206",
+          "district": "Uttara Kannada",
+          "metrics": {
+            "sources": 2190,
+            "water_treatment_plants": 0,
+            "storage_structures": 36,
+            "villages": 464,
+            "schools": 411,
+            "anganwadi_centres": 403
+          }
+        },
+        {
+          "district_id": "822",
+          "district": "Vijayanagar",
+          "metrics": {
+            "sources": 1756,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 12,
+            "schools": 82,
+            "anganwadi_centres": 86
+          }
+        },
+        {
+          "district_id": "192",
+          "district": "VIJAYAPURA",
+          "metrics": {
+            "sources": 2106,
+            "water_treatment_plants": 0,
+            "storage_structures": 6,
+            "villages": 125,
+            "schools": 112,
+            "anganwadi_centres": 149
+          }
+        },
+        {
+          "district_id": "690",
+          "district": "Yadgir",
+          "metrics": {
+            "sources": 2207,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 266,
+            "schools": 262,
+            "anganwadi_centres": 311
+          }
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "name": "Free residual Chlorine",
+      "records_total": 31,
+      "totals": {
+        "sources": 21419,
+        "water_treatment_plants": 0,
+        "storage_structures": 355,
+        "villages": 1800,
+        "schools": 1456,
+        "anganwadi_centres": 1853
+      },
+      "records": [
+        {
+          "district_id": "187",
+          "district": "Bagalkote",
+          "metrics": {
+            "sources": 20,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 1,
+            "schools": 1,
+            "anganwadi_centres": 2
+          }
+        },
+        {
+          "district_id": "190",
+          "district": "Ballari",
+          "metrics": {
+            "sources": 20,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 0,
+            "schools": 2,
+            "anganwadi_centres": 6
+          }
+        },
+        {
+          "district_id": "189",
+          "district": "Belagavi",
+          "metrics": {
+            "sources": 53,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 14,
+            "schools": 11,
+            "anganwadi_centres": 16
+          }
+        },
+        {
+          "district_id": "188",
+          "district": "BENGALURU RURAL",
+          "metrics": {
+            "sources": 17,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 1,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "194",
+          "district": "Bengaluru Urban",
+          "metrics": {
+            "sources": 3,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "191",
+          "district": "Bidar",
+          "metrics": {
+            "sources": 882,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 22,
+            "schools": 18,
+            "anganwadi_centres": 22
+          }
+        },
+        {
+          "district_id": "212",
+          "district": "CHAMARAJANAGARA",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "612",
+          "district": "Chikkaballapura",
+          "metrics": {
+            "sources": 12,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 1,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "193",
+          "district": "CHIKKAMAGALURU",
+          "metrics": {
+            "sources": 2880,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 361,
+            "schools": 16,
+            "anganwadi_centres": 33
+          }
+        },
+        {
+          "district_id": "213",
+          "district": "Chitradurga",
+          "metrics": {
+            "sources": 4,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 2,
+            "schools": 1,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "195",
+          "district": "Dakshina Kannada",
+          "metrics": {
+            "sources": 3267,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 63,
+            "schools": 27,
+            "anganwadi_centres": 91
+          }
+        },
+        {
+          "district_id": "210",
+          "district": "Davangere",
+          "metrics": {
+            "sources": 14,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 1,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "196",
+          "district": "Dharwad",
+          "metrics": {
+            "sources": 7,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 2,
+            "schools": 2,
+            "anganwadi_centres": 1
+          }
+        },
+        {
+          "district_id": "208",
+          "district": "Gadag",
+          "metrics": {
+            "sources": 661,
+            "water_treatment_plants": 0,
+            "storage_structures": 192,
+            "villages": 147,
+            "schools": 275,
+            "anganwadi_centres": 359
+          }
+        },
+        {
+          "district_id": "198",
+          "district": "Hassan",
+          "metrics": {
+            "sources": 4,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 7,
+            "schools": 14,
+            "anganwadi_centres": 9
+          }
+        },
+        {
+          "district_id": "209",
+          "district": "Haveri",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "197",
+          "district": "Kalaburagi",
+          "metrics": {
+            "sources": 12,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 2,
+            "schools": 1,
+            "anganwadi_centres": 1
+          }
+        },
+        {
+          "district_id": "199",
+          "district": "Kodagu",
+          "metrics": {
+            "sources": 797,
+            "water_treatment_plants": 0,
+            "storage_structures": 8,
+            "villages": 41,
+            "schools": 11,
+            "anganwadi_centres": 25
+          }
+        },
+        {
+          "district_id": "200",
+          "district": "Kolar",
+          "metrics": {
+            "sources": 2182,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 153,
+            "schools": 151,
+            "anganwadi_centres": 158
+          }
+        },
+        {
+          "district_id": "207",
+          "district": "Koppal",
+          "metrics": {
+            "sources": 280,
+            "water_treatment_plants": 0,
+            "storage_structures": 96,
+            "villages": 33,
+            "schools": 30,
+            "anganwadi_centres": 26
+          }
+        },
+        {
+          "district_id": "201",
+          "district": "Mandya",
+          "metrics": {
+            "sources": 6,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 3,
+            "schools": 6,
+            "anganwadi_centres": 4
+          }
+        },
+        {
+          "district_id": "202",
+          "district": "Mysuru",
+          "metrics": {
+            "sources": 12,
+            "water_treatment_plants": 0,
+            "storage_structures": 4,
+            "villages": 9,
+            "schools": 0,
+            "anganwadi_centres": 2
+          }
+        },
+        {
+          "district_id": "203",
+          "district": "Raichur",
+          "metrics": {
+            "sources": 19,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 3,
+            "schools": 4,
+            "anganwadi_centres": 9
+          }
+        },
+        {
+          "district_id": "613",
+          "district": "RAMANAGARA",
+          "metrics": {
+            "sources": 4,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 1,
+            "schools": 0,
+            "anganwadi_centres": 1
+          }
+        },
+        {
+          "district_id": "204",
+          "district": "Shivamogga",
+          "metrics": {
+            "sources": 5328,
+            "water_treatment_plants": 0,
+            "storage_structures": 29,
+            "villages": 332,
+            "schools": 272,
+            "anganwadi_centres": 384
+          }
+        },
+        {
+          "district_id": "205",
+          "district": "TUMAKURU",
+          "metrics": {
+            "sources": 69,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 6,
+            "schools": 3,
+            "anganwadi_centres": 8
+          }
+        },
+        {
+          "district_id": "211",
+          "district": "Udupi",
+          "metrics": {
+            "sources": 2522,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 168,
+            "schools": 156,
+            "anganwadi_centres": 237
+          }
+        },
+        {
+          "district_id": "206",
+          "district": "Uttara Kannada",
+          "metrics": {
+            "sources": 1508,
+            "water_treatment_plants": 0,
+            "storage_structures": 13,
+            "villages": 270,
+            "schools": 289,
+            "anganwadi_centres": 258
+          }
+        },
+        {
+          "district_id": "822",
+          "district": "Vijayanagar",
+          "metrics": {
+            "sources": 1,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "192",
+          "district": "VIJAYAPURA",
+          "metrics": {
+            "sources": 3,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 2,
+            "schools": 0,
+            "anganwadi_centres": 1
+          }
+        },
+        {
+          "district_id": "690",
+          "district": "Yadgir",
+          "metrics": {
+            "sources": 832,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 155,
+            "schools": 166,
+            "anganwadi_centres": 200
+          }
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "Iron",
+      "records_total": 31,
+      "totals": {
+        "sources": 84997,
+        "water_treatment_plants": 0,
+        "storage_structures": 1414,
+        "villages": 6484,
+        "schools": 3769,
+        "anganwadi_centres": 5059
+      },
+      "records": [
+        {
+          "district_id": "187",
+          "district": "Bagalkote",
+          "metrics": {
+            "sources": 1501,
+            "water_treatment_plants": 0,
+            "storage_structures": 65,
+            "villages": 202,
+            "schools": 339,
+            "anganwadi_centres": 309
+          }
+        },
+        {
+          "district_id": "190",
+          "district": "Ballari",
+          "metrics": {
+            "sources": 1132,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 56,
+            "schools": 115,
+            "anganwadi_centres": 151
+          }
+        },
+        {
+          "district_id": "189",
+          "district": "Belagavi",
+          "metrics": {
+            "sources": 5563,
+            "water_treatment_plants": 0,
+            "storage_structures": 165,
+            "villages": 172,
+            "schools": 131,
+            "anganwadi_centres": 183
+          }
+        },
+        {
+          "district_id": "188",
+          "district": "BENGALURU RURAL",
+          "metrics": {
+            "sources": 3211,
+            "water_treatment_plants": 0,
+            "storage_structures": 81,
+            "villages": 109,
+            "schools": 26,
+            "anganwadi_centres": 24
+          }
+        },
+        {
+          "district_id": "194",
+          "district": "Bengaluru Urban",
+          "metrics": {
+            "sources": 1491,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 8,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "191",
+          "district": "Bidar",
+          "metrics": {
+            "sources": 1354,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 24,
+            "schools": 72,
+            "anganwadi_centres": 45
+          }
+        },
+        {
+          "district_id": "212",
+          "district": "CHAMARAJANAGARA",
+          "metrics": {
+            "sources": 2229,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 238,
+            "schools": 26,
+            "anganwadi_centres": 61
+          }
+        },
+        {
+          "district_id": "612",
+          "district": "Chikkaballapura",
+          "metrics": {
+            "sources": 4416,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 684,
+            "schools": 43,
+            "anganwadi_centres": 191
+          }
+        },
+        {
+          "district_id": "193",
+          "district": "CHIKKAMAGALURU",
+          "metrics": {
+            "sources": 2796,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 396,
+            "schools": 19,
+            "anganwadi_centres": 35
+          }
+        },
+        {
+          "district_id": "213",
+          "district": "Chitradurga",
+          "metrics": {
+            "sources": 2937,
+            "water_treatment_plants": 0,
+            "storage_structures": 24,
+            "villages": 324,
+            "schools": 381,
+            "anganwadi_centres": 411
+          }
+        },
+        {
+          "district_id": "195",
+          "district": "Dakshina Kannada",
+          "metrics": {
+            "sources": 2204,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 63,
+            "schools": 27,
+            "anganwadi_centres": 92
+          }
+        },
+        {
+          "district_id": "210",
+          "district": "Davangere",
+          "metrics": {
+            "sources": 3546,
+            "water_treatment_plants": 0,
+            "storage_structures": 7,
+            "villages": 50,
+            "schools": 55,
+            "anganwadi_centres": 171
+          }
+        },
+        {
+          "district_id": "196",
+          "district": "Dharwad",
+          "metrics": {
+            "sources": 1593,
+            "water_treatment_plants": 0,
+            "storage_structures": 174,
+            "villages": 193,
+            "schools": 238,
+            "anganwadi_centres": 320
+          }
+        },
+        {
+          "district_id": "208",
+          "district": "Gadag",
+          "metrics": {
+            "sources": 666,
+            "water_treatment_plants": 0,
+            "storage_structures": 192,
+            "villages": 146,
+            "schools": 284,
+            "anganwadi_centres": 366
+          }
+        },
+        {
+          "district_id": "198",
+          "district": "Hassan",
+          "metrics": {
+            "sources": 5618,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 169,
+            "schools": 148,
+            "anganwadi_centres": 165
+          }
+        },
+        {
+          "district_id": "209",
+          "district": "Haveri",
+          "metrics": {
+            "sources": 2452,
+            "water_treatment_plants": 0,
+            "storage_structures": 215,
+            "villages": 489,
+            "schools": 37,
+            "anganwadi_centres": 60
+          }
+        },
+        {
+          "district_id": "197",
+          "district": "Kalaburagi",
+          "metrics": {
+            "sources": 3157,
+            "water_treatment_plants": 0,
+            "storage_structures": 78,
+            "villages": 161,
+            "schools": 94,
+            "anganwadi_centres": 139
+          }
+        },
+        {
+          "district_id": "199",
+          "district": "Kodagu",
+          "metrics": {
+            "sources": 964,
+            "water_treatment_plants": 0,
+            "storage_structures": 7,
+            "villages": 46,
+            "schools": 13,
+            "anganwadi_centres": 24
+          }
+        },
+        {
+          "district_id": "200",
+          "district": "Kolar",
+          "metrics": {
+            "sources": 2973,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 162,
+            "schools": 158,
+            "anganwadi_centres": 166
+          }
+        },
+        {
+          "district_id": "207",
+          "district": "Koppal",
+          "metrics": {
+            "sources": 1979,
+            "water_treatment_plants": 0,
+            "storage_structures": 111,
+            "villages": 155,
+            "schools": 56,
+            "anganwadi_centres": 71
+          }
+        },
+        {
+          "district_id": "201",
+          "district": "Mandya",
+          "metrics": {
+            "sources": 3086,
+            "water_treatment_plants": 0,
+            "storage_structures": 9,
+            "villages": 475,
+            "schools": 30,
+            "anganwadi_centres": 53
+          }
+        },
+        {
+          "district_id": "202",
+          "district": "Mysuru",
+          "metrics": {
+            "sources": 3572,
+            "water_treatment_plants": 0,
+            "storage_structures": 125,
+            "villages": 272,
+            "schools": 10,
+            "anganwadi_centres": 39
+          }
+        },
+        {
+          "district_id": "203",
+          "district": "Raichur",
+          "metrics": {
+            "sources": 4021,
+            "water_treatment_plants": 0,
+            "storage_structures": 13,
+            "villages": 24,
+            "schools": 114,
+            "anganwadi_centres": 183
+          }
+        },
+        {
+          "district_id": "613",
+          "district": "RAMANAGARA",
+          "metrics": {
+            "sources": 2704,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 233,
+            "schools": 89,
+            "anganwadi_centres": 201
+          }
+        },
+        {
+          "district_id": "204",
+          "district": "Shivamogga",
+          "metrics": {
+            "sources": 5328,
+            "water_treatment_plants": 0,
+            "storage_structures": 29,
+            "villages": 335,
+            "schools": 269,
+            "anganwadi_centres": 382
+          }
+        },
+        {
+          "district_id": "205",
+          "district": "TUMAKURU",
+          "metrics": {
+            "sources": 4222,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 373,
+            "schools": 55,
+            "anganwadi_centres": 109
+          }
+        },
+        {
+          "district_id": "211",
+          "district": "Udupi",
+          "metrics": {
+            "sources": 2522,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 168,
+            "schools": 154,
+            "anganwadi_centres": 241
+          }
+        },
+        {
+          "district_id": "206",
+          "district": "Uttara Kannada",
+          "metrics": {
+            "sources": 1691,
+            "water_treatment_plants": 0,
+            "storage_structures": 15,
+            "villages": 353,
+            "schools": 327,
+            "anganwadi_centres": 321
+          }
+        },
+        {
+          "district_id": "822",
+          "district": "Vijayanagar",
+          "metrics": {
+            "sources": 1756,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 12,
+            "schools": 82,
+            "anganwadi_centres": 86
+          }
+        },
+        {
+          "district_id": "192",
+          "district": "VIJAYAPURA",
+          "metrics": {
+            "sources": 2105,
+            "water_treatment_plants": 0,
+            "storage_structures": 7,
+            "villages": 126,
+            "schools": 114,
+            "anganwadi_centres": 149
+          }
+        },
+        {
+          "district_id": "690",
+          "district": "Yadgir",
+          "metrics": {
+            "sources": 2208,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 266,
+            "schools": 263,
+            "anganwadi_centres": 311
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Nitrate",
+      "records_total": 31,
+      "totals": {
+        "sources": 84705,
+        "water_treatment_plants": 0,
+        "storage_structures": 1409,
+        "villages": 6609,
+        "schools": 3859,
+        "anganwadi_centres": 5188
+      },
+      "records": [
+        {
+          "district_id": "187",
+          "district": "Bagalkote",
+          "metrics": {
+            "sources": 1501,
+            "water_treatment_plants": 0,
+            "storage_structures": 65,
+            "villages": 202,
+            "schools": 339,
+            "anganwadi_centres": 309
+          }
+        },
+        {
+          "district_id": "190",
+          "district": "Ballari",
+          "metrics": {
+            "sources": 1132,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 56,
+            "schools": 114,
+            "anganwadi_centres": 149
+          }
+        },
+        {
+          "district_id": "189",
+          "district": "Belagavi",
+          "metrics": {
+            "sources": 5562,
+            "water_treatment_plants": 0,
+            "storage_structures": 165,
+            "villages": 173,
+            "schools": 142,
+            "anganwadi_centres": 202
+          }
+        },
+        {
+          "district_id": "188",
+          "district": "BENGALURU RURAL",
+          "metrics": {
+            "sources": 3211,
+            "water_treatment_plants": 0,
+            "storage_structures": 81,
+            "villages": 111,
+            "schools": 32,
+            "anganwadi_centres": 24
+          }
+        },
+        {
+          "district_id": "194",
+          "district": "Bengaluru Urban",
+          "metrics": {
+            "sources": 1193,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 8,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "191",
+          "district": "Bidar",
+          "metrics": {
+            "sources": 1354,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 25,
+            "schools": 73,
+            "anganwadi_centres": 47
+          }
+        },
+        {
+          "district_id": "212",
+          "district": "CHAMARAJANAGARA",
+          "metrics": {
+            "sources": 2229,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 238,
+            "schools": 26,
+            "anganwadi_centres": 61
+          }
+        },
+        {
+          "district_id": "612",
+          "district": "Chikkaballapura",
+          "metrics": {
+            "sources": 4416,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 685,
+            "schools": 43,
+            "anganwadi_centres": 192
+          }
+        },
+        {
+          "district_id": "193",
+          "district": "CHIKKAMAGALURU",
+          "metrics": {
+            "sources": 2796,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 400,
+            "schools": 21,
+            "anganwadi_centres": 39
+          }
+        },
+        {
+          "district_id": "213",
+          "district": "Chitradurga",
+          "metrics": {
+            "sources": 2978,
+            "water_treatment_plants": 0,
+            "storage_structures": 24,
+            "villages": 328,
+            "schools": 384,
+            "anganwadi_centres": 416
+          }
+        },
+        {
+          "district_id": "195",
+          "district": "Dakshina Kannada",
+          "metrics": {
+            "sources": 2201,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 64,
+            "schools": 29,
+            "anganwadi_centres": 93
+          }
+        },
+        {
+          "district_id": "210",
+          "district": "Davangere",
+          "metrics": {
+            "sources": 3546,
+            "water_treatment_plants": 0,
+            "storage_structures": 7,
+            "villages": 51,
+            "schools": 58,
+            "anganwadi_centres": 175
+          }
+        },
+        {
+          "district_id": "196",
+          "district": "Dharwad",
+          "metrics": {
+            "sources": 866,
+            "water_treatment_plants": 0,
+            "storage_structures": 148,
+            "villages": 147,
+            "schools": 173,
+            "anganwadi_centres": 239
+          }
+        },
+        {
+          "district_id": "208",
+          "district": "Gadag",
+          "metrics": {
+            "sources": 666,
+            "water_treatment_plants": 0,
+            "storage_structures": 192,
+            "villages": 145,
+            "schools": 285,
+            "anganwadi_centres": 366
+          }
+        },
+        {
+          "district_id": "198",
+          "district": "Hassan",
+          "metrics": {
+            "sources": 5618,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 174,
+            "schools": 148,
+            "anganwadi_centres": 166
+          }
+        },
+        {
+          "district_id": "209",
+          "district": "Haveri",
+          "metrics": {
+            "sources": 2452,
+            "water_treatment_plants": 0,
+            "storage_structures": 215,
+            "villages": 489,
+            "schools": 37,
+            "anganwadi_centres": 60
+          }
+        },
+        {
+          "district_id": "197",
+          "district": "Kalaburagi",
+          "metrics": {
+            "sources": 3158,
+            "water_treatment_plants": 0,
+            "storage_structures": 78,
+            "villages": 162,
+            "schools": 98,
+            "anganwadi_centres": 152
+          }
+        },
+        {
+          "district_id": "199",
+          "district": "Kodagu",
+          "metrics": {
+            "sources": 1106,
+            "water_treatment_plants": 0,
+            "storage_structures": 8,
+            "villages": 72,
+            "schools": 40,
+            "anganwadi_centres": 63
+          }
+        },
+        {
+          "district_id": "200",
+          "district": "Kolar",
+          "metrics": {
+            "sources": 2973,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 164,
+            "schools": 159,
+            "anganwadi_centres": 169
+          }
+        },
+        {
+          "district_id": "207",
+          "district": "Koppal",
+          "metrics": {
+            "sources": 1993,
+            "water_treatment_plants": 0,
+            "storage_structures": 111,
+            "villages": 160,
+            "schools": 49,
+            "anganwadi_centres": 61
+          }
+        },
+        {
+          "district_id": "201",
+          "district": "Mandya",
+          "metrics": {
+            "sources": 3087,
+            "water_treatment_plants": 0,
+            "storage_structures": 9,
+            "villages": 476,
+            "schools": 29,
+            "anganwadi_centres": 57
+          }
+        },
+        {
+          "district_id": "202",
+          "district": "Mysuru",
+          "metrics": {
+            "sources": 3573,
+            "water_treatment_plants": 0,
+            "storage_structures": 125,
+            "villages": 272,
+            "schools": 10,
+            "anganwadi_centres": 41
+          }
+        },
+        {
+          "district_id": "203",
+          "district": "Raichur",
+          "metrics": {
+            "sources": 4021,
+            "water_treatment_plants": 0,
+            "storage_structures": 13,
+            "villages": 23,
+            "schools": 113,
+            "anganwadi_centres": 185
+          }
+        },
+        {
+          "district_id": "613",
+          "district": "RAMANAGARA",
+          "metrics": {
+            "sources": 2725,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 233,
+            "schools": 90,
+            "anganwadi_centres": 204
+          }
+        },
+        {
+          "district_id": "204",
+          "district": "Shivamogga",
+          "metrics": {
+            "sources": 5341,
+            "water_treatment_plants": 0,
+            "storage_structures": 29,
+            "villages": 337,
+            "schools": 277,
+            "anganwadi_centres": 396
+          }
+        },
+        {
+          "district_id": "205",
+          "district": "TUMAKURU",
+          "metrics": {
+            "sources": 4225,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 379,
+            "schools": 57,
+            "anganwadi_centres": 121
+          }
+        },
+        {
+          "district_id": "211",
+          "district": "Udupi",
+          "metrics": {
+            "sources": 2522,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 168,
+            "schools": 154,
+            "anganwadi_centres": 236
+          }
+        },
+        {
+          "district_id": "206",
+          "district": "Uttara Kannada",
+          "metrics": {
+            "sources": 2189,
+            "water_treatment_plants": 0,
+            "storage_structures": 36,
+            "villages": 464,
+            "schools": 422,
+            "anganwadi_centres": 417
+          }
+        },
+        {
+          "district_id": "822",
+          "district": "Vijayanagar",
+          "metrics": {
+            "sources": 1758,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 12,
+            "schools": 82,
+            "anganwadi_centres": 86
+          }
+        },
+        {
+          "district_id": "192",
+          "district": "VIJAYAPURA",
+          "metrics": {
+            "sources": 2105,
+            "water_treatment_plants": 0,
+            "storage_structures": 6,
+            "villages": 125,
+            "schools": 113,
+            "anganwadi_centres": 151
+          }
+        },
+        {
+          "district_id": "690",
+          "district": "Yadgir",
+          "metrics": {
+            "sources": 2208,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 266,
+            "schools": 262,
+            "anganwadi_centres": 311
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Odour",
+      "records_total": 31,
+      "totals": {
+        "sources": 0,
+        "water_treatment_plants": 0,
+        "storage_structures": 0,
+        "villages": 0,
+        "schools": 0,
+        "anganwadi_centres": 0
+      },
+      "records": [
+        {
+          "district_id": "187",
+          "district": "Bagalkote",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "190",
+          "district": "Ballari",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "189",
+          "district": "Belagavi",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "188",
+          "district": "BENGALURU RURAL",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "194",
+          "district": "Bengaluru Urban",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "191",
+          "district": "Bidar",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "212",
+          "district": "CHAMARAJANAGARA",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "612",
+          "district": "Chikkaballapura",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "193",
+          "district": "CHIKKAMAGALURU",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "213",
+          "district": "Chitradurga",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "195",
+          "district": "Dakshina Kannada",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "210",
+          "district": "Davangere",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "196",
+          "district": "Dharwad",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "208",
+          "district": "Gadag",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "198",
+          "district": "Hassan",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "209",
+          "district": "Haveri",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "197",
+          "district": "Kalaburagi",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "199",
+          "district": "Kodagu",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "200",
+          "district": "Kolar",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "207",
+          "district": "Koppal",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "201",
+          "district": "Mandya",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "202",
+          "district": "Mysuru",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "203",
+          "district": "Raichur",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "613",
+          "district": "RAMANAGARA",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "204",
+          "district": "Shivamogga",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "205",
+          "district": "TUMAKURU",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "211",
+          "district": "Udupi",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "206",
+          "district": "Uttara Kannada",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "822",
+          "district": "Vijayanagar",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "192",
+          "district": "VIJAYAPURA",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "690",
+          "district": "Yadgir",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "pH",
+      "records_total": 31,
+      "totals": {
+        "sources": 88829,
+        "water_treatment_plants": 0,
+        "storage_structures": 1557,
+        "villages": 6711,
+        "schools": 4028,
+        "anganwadi_centres": 5310
+      },
+      "records": [
+        {
+          "district_id": "187",
+          "district": "Bagalkote",
+          "metrics": {
+            "sources": 2119,
+            "water_treatment_plants": 0,
+            "storage_structures": 65,
+            "villages": 260,
+            "schools": 462,
+            "anganwadi_centres": 422
+          }
+        },
+        {
+          "district_id": "190",
+          "district": "Ballari",
+          "metrics": {
+            "sources": 1132,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 55,
+            "schools": 114,
+            "anganwadi_centres": 150
+          }
+        },
+        {
+          "district_id": "189",
+          "district": "Belagavi",
+          "metrics": {
+            "sources": 5561,
+            "water_treatment_plants": 0,
+            "storage_structures": 165,
+            "villages": 175,
+            "schools": 130,
+            "anganwadi_centres": 188
+          }
+        },
+        {
+          "district_id": "188",
+          "district": "BENGALURU RURAL",
+          "metrics": {
+            "sources": 3210,
+            "water_treatment_plants": 0,
+            "storage_structures": 81,
+            "villages": 109,
+            "schools": 26,
+            "anganwadi_centres": 24
+          }
+        },
+        {
+          "district_id": "194",
+          "district": "Bengaluru Urban",
+          "metrics": {
+            "sources": 1491,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 8,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "191",
+          "district": "Bidar",
+          "metrics": {
+            "sources": 1354,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 26,
+            "schools": 72,
+            "anganwadi_centres": 43
+          }
+        },
+        {
+          "district_id": "212",
+          "district": "CHAMARAJANAGARA",
+          "metrics": {
+            "sources": 2229,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 238,
+            "schools": 26,
+            "anganwadi_centres": 61
+          }
+        },
+        {
+          "district_id": "612",
+          "district": "Chikkaballapura",
+          "metrics": {
+            "sources": 4416,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 684,
+            "schools": 43,
+            "anganwadi_centres": 191
+          }
+        },
+        {
+          "district_id": "193",
+          "district": "CHIKKAMAGALURU",
+          "metrics": {
+            "sources": 2942,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 407,
+            "schools": 19,
+            "anganwadi_centres": 35
+          }
+        },
+        {
+          "district_id": "213",
+          "district": "Chitradurga",
+          "metrics": {
+            "sources": 3308,
+            "water_treatment_plants": 0,
+            "storage_structures": 24,
+            "villages": 324,
+            "schools": 381,
+            "anganwadi_centres": 411
+          }
+        },
+        {
+          "district_id": "195",
+          "district": "Dakshina Kannada",
+          "metrics": {
+            "sources": 3267,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 66,
+            "schools": 36,
+            "anganwadi_centres": 99
+          }
+        },
+        {
+          "district_id": "210",
+          "district": "Davangere",
+          "metrics": {
+            "sources": 3653,
+            "water_treatment_plants": 0,
+            "storage_structures": 7,
+            "villages": 51,
+            "schools": 59,
+            "anganwadi_centres": 176
+          }
+        },
+        {
+          "district_id": "196",
+          "district": "Dharwad",
+          "metrics": {
+            "sources": 1622,
+            "water_treatment_plants": 0,
+            "storage_structures": 174,
+            "villages": 201,
+            "schools": 245,
+            "anganwadi_centres": 326
+          }
+        },
+        {
+          "district_id": "208",
+          "district": "Gadag",
+          "metrics": {
+            "sources": 660,
+            "water_treatment_plants": 0,
+            "storage_structures": 192,
+            "villages": 145,
+            "schools": 276,
+            "anganwadi_centres": 358
+          }
+        },
+        {
+          "district_id": "198",
+          "district": "Hassan",
+          "metrics": {
+            "sources": 5619,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 170,
+            "schools": 148,
+            "anganwadi_centres": 161
+          }
+        },
+        {
+          "district_id": "209",
+          "district": "Haveri",
+          "metrics": {
+            "sources": 2452,
+            "water_treatment_plants": 0,
+            "storage_structures": 215,
+            "villages": 489,
+            "schools": 37,
+            "anganwadi_centres": 60
+          }
+        },
+        {
+          "district_id": "197",
+          "district": "Kalaburagi",
+          "metrics": {
+            "sources": 3158,
+            "water_treatment_plants": 0,
+            "storage_structures": 78,
+            "villages": 135,
+            "schools": 79,
+            "anganwadi_centres": 122
+          }
+        },
+        {
+          "district_id": "199",
+          "district": "Kodagu",
+          "metrics": {
+            "sources": 1878,
+            "water_treatment_plants": 0,
+            "storage_structures": 129,
+            "villages": 98,
+            "schools": 70,
+            "anganwadi_centres": 103
+          }
+        },
+        {
+          "district_id": "200",
+          "district": "Kolar",
+          "metrics": {
+            "sources": 2973,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 162,
+            "schools": 158,
+            "anganwadi_centres": 166
+          }
+        },
+        {
+          "district_id": "207",
+          "district": "Koppal",
+          "metrics": {
+            "sources": 1979,
+            "water_treatment_plants": 0,
+            "storage_structures": 111,
+            "villages": 155,
+            "schools": 49,
+            "anganwadi_centres": 61
+          }
+        },
+        {
+          "district_id": "201",
+          "district": "Mandya",
+          "metrics": {
+            "sources": 3086,
+            "water_treatment_plants": 0,
+            "storage_structures": 9,
+            "villages": 476,
+            "schools": 30,
+            "anganwadi_centres": 54
+          }
+        },
+        {
+          "district_id": "202",
+          "district": "Mysuru",
+          "metrics": {
+            "sources": 3574,
+            "water_treatment_plants": 0,
+            "storage_structures": 125,
+            "villages": 272,
+            "schools": 10,
+            "anganwadi_centres": 39
+          }
+        },
+        {
+          "district_id": "203",
+          "district": "Raichur",
+          "metrics": {
+            "sources": 4020,
+            "water_treatment_plants": 0,
+            "storage_structures": 13,
+            "villages": 23,
+            "schools": 113,
+            "anganwadi_centres": 184
+          }
+        },
+        {
+          "district_id": "613",
+          "district": "RAMANAGARA",
+          "metrics": {
+            "sources": 2728,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 233,
+            "schools": 89,
+            "anganwadi_centres": 201
+          }
+        },
+        {
+          "district_id": "204",
+          "district": "Shivamogga",
+          "metrics": {
+            "sources": 5328,
+            "water_treatment_plants": 0,
+            "storage_structures": 29,
+            "villages": 335,
+            "schools": 269,
+            "anganwadi_centres": 382
+          }
+        },
+        {
+          "district_id": "205",
+          "district": "TUMAKURU",
+          "metrics": {
+            "sources": 4218,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 376,
+            "schools": 66,
+            "anganwadi_centres": 107
+          }
+        },
+        {
+          "district_id": "211",
+          "district": "Udupi",
+          "metrics": {
+            "sources": 2522,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 168,
+            "schools": 154,
+            "anganwadi_centres": 236
+          }
+        },
+        {
+          "district_id": "206",
+          "district": "Uttara Kannada",
+          "metrics": {
+            "sources": 2193,
+            "water_treatment_plants": 0,
+            "storage_structures": 36,
+            "villages": 466,
+            "schools": 411,
+            "anganwadi_centres": 403
+          }
+        },
+        {
+          "district_id": "822",
+          "district": "Vijayanagar",
+          "metrics": {
+            "sources": 1824,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 12,
+            "schools": 82,
+            "anganwadi_centres": 86
+          }
+        },
+        {
+          "district_id": "192",
+          "district": "VIJAYAPURA",
+          "metrics": {
+            "sources": 2105,
+            "water_treatment_plants": 0,
+            "storage_structures": 6,
+            "villages": 126,
+            "schools": 112,
+            "anganwadi_centres": 150
+          }
+        },
+        {
+          "district_id": "690",
+          "district": "Yadgir",
+          "metrics": {
+            "sources": 2208,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 266,
+            "schools": 262,
+            "anganwadi_centres": 311
+          }
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Sulphate",
+      "records_total": 31,
+      "totals": {
+        "sources": 85428,
+        "water_treatment_plants": 0,
+        "storage_structures": 1435,
+        "villages": 6554,
+        "schools": 3793,
+        "anganwadi_centres": 5053
+      },
+      "records": [
+        {
+          "district_id": "187",
+          "district": "Bagalkote",
+          "metrics": {
+            "sources": 1479,
+            "water_treatment_plants": 0,
+            "storage_structures": 65,
+            "villages": 193,
+            "schools": 325,
+            "anganwadi_centres": 300
+          }
+        },
+        {
+          "district_id": "190",
+          "district": "Ballari",
+          "metrics": {
+            "sources": 1130,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 55,
+            "schools": 114,
+            "anganwadi_centres": 149
+          }
+        },
+        {
+          "district_id": "189",
+          "district": "Belagavi",
+          "metrics": {
+            "sources": 5558,
+            "water_treatment_plants": 0,
+            "storage_structures": 165,
+            "villages": 164,
+            "schools": 128,
+            "anganwadi_centres": 178
+          }
+        },
+        {
+          "district_id": "188",
+          "district": "BENGALURU RURAL",
+          "metrics": {
+            "sources": 3211,
+            "water_treatment_plants": 0,
+            "storage_structures": 81,
+            "villages": 109,
+            "schools": 26,
+            "anganwadi_centres": 24
+          }
+        },
+        {
+          "district_id": "194",
+          "district": "Bengaluru Urban",
+          "metrics": {
+            "sources": 1491,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 8,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "191",
+          "district": "Bidar",
+          "metrics": {
+            "sources": 1354,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 24,
+            "schools": 72,
+            "anganwadi_centres": 43
+          }
+        },
+        {
+          "district_id": "212",
+          "district": "CHAMARAJANAGARA",
+          "metrics": {
+            "sources": 2229,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 238,
+            "schools": 26,
+            "anganwadi_centres": 61
+          }
+        },
+        {
+          "district_id": "612",
+          "district": "Chikkaballapura",
+          "metrics": {
+            "sources": 4416,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 684,
+            "schools": 43,
+            "anganwadi_centres": 191
+          }
+        },
+        {
+          "district_id": "193",
+          "district": "CHIKKAMAGALURU",
+          "metrics": {
+            "sources": 2796,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 396,
+            "schools": 19,
+            "anganwadi_centres": 35
+          }
+        },
+        {
+          "district_id": "213",
+          "district": "Chitradurga",
+          "metrics": {
+            "sources": 2934,
+            "water_treatment_plants": 0,
+            "storage_structures": 24,
+            "villages": 324,
+            "schools": 381,
+            "anganwadi_centres": 411
+          }
+        },
+        {
+          "district_id": "195",
+          "district": "Dakshina Kannada",
+          "metrics": {
+            "sources": 2203,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 63,
+            "schools": 27,
+            "anganwadi_centres": 90
+          }
+        },
+        {
+          "district_id": "210",
+          "district": "Davangere",
+          "metrics": {
+            "sources": 3544,
+            "water_treatment_plants": 0,
+            "storage_structures": 7,
+            "villages": 50,
+            "schools": 55,
+            "anganwadi_centres": 171
+          }
+        },
+        {
+          "district_id": "196",
+          "district": "Dharwad",
+          "metrics": {
+            "sources": 1592,
+            "water_treatment_plants": 0,
+            "storage_structures": 174,
+            "villages": 194,
+            "schools": 238,
+            "anganwadi_centres": 320
+          }
+        },
+        {
+          "district_id": "208",
+          "district": "Gadag",
+          "metrics": {
+            "sources": 659,
+            "water_treatment_plants": 0,
+            "storage_structures": 192,
+            "villages": 145,
+            "schools": 275,
+            "anganwadi_centres": 357
+          }
+        },
+        {
+          "district_id": "198",
+          "district": "Hassan",
+          "metrics": {
+            "sources": 5617,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 164,
+            "schools": 134,
+            "anganwadi_centres": 151
+          }
+        },
+        {
+          "district_id": "209",
+          "district": "Haveri",
+          "metrics": {
+            "sources": 2452,
+            "water_treatment_plants": 0,
+            "storage_structures": 215,
+            "villages": 489,
+            "schools": 37,
+            "anganwadi_centres": 60
+          }
+        },
+        {
+          "district_id": "197",
+          "district": "Kalaburagi",
+          "metrics": {
+            "sources": 3158,
+            "water_treatment_plants": 0,
+            "storage_structures": 78,
+            "villages": 160,
+            "schools": 94,
+            "anganwadi_centres": 139
+          }
+        },
+        {
+          "district_id": "199",
+          "district": "Kodagu",
+          "metrics": {
+            "sources": 967,
+            "water_treatment_plants": 0,
+            "storage_structures": 8,
+            "villages": 48,
+            "schools": 13,
+            "anganwadi_centres": 22
+          }
+        },
+        {
+          "district_id": "200",
+          "district": "Kolar",
+          "metrics": {
+            "sources": 2973,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 162,
+            "schools": 158,
+            "anganwadi_centres": 166
+          }
+        },
+        {
+          "district_id": "207",
+          "district": "Koppal",
+          "metrics": {
+            "sources": 1977,
+            "water_treatment_plants": 0,
+            "storage_structures": 111,
+            "villages": 155,
+            "schools": 49,
+            "anganwadi_centres": 61
+          }
+        },
+        {
+          "district_id": "201",
+          "district": "Mandya",
+          "metrics": {
+            "sources": 3086,
+            "water_treatment_plants": 0,
+            "storage_structures": 9,
+            "villages": 475,
+            "schools": 29,
+            "anganwadi_centres": 53
+          }
+        },
+        {
+          "district_id": "202",
+          "district": "Mysuru",
+          "metrics": {
+            "sources": 3574,
+            "water_treatment_plants": 0,
+            "storage_structures": 125,
+            "villages": 272,
+            "schools": 10,
+            "anganwadi_centres": 39
+          }
+        },
+        {
+          "district_id": "203",
+          "district": "Raichur",
+          "metrics": {
+            "sources": 4021,
+            "water_treatment_plants": 0,
+            "storage_structures": 13,
+            "villages": 21,
+            "schools": 111,
+            "anganwadi_centres": 175
+          }
+        },
+        {
+          "district_id": "613",
+          "district": "RAMANAGARA",
+          "metrics": {
+            "sources": 2704,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 233,
+            "schools": 89,
+            "anganwadi_centres": 199
+          }
+        },
+        {
+          "district_id": "204",
+          "district": "Shivamogga",
+          "metrics": {
+            "sources": 5328,
+            "water_treatment_plants": 0,
+            "storage_structures": 29,
+            "villages": 329,
+            "schools": 269,
+            "anganwadi_centres": 382
+          }
+        },
+        {
+          "district_id": "205",
+          "district": "TUMAKURU",
+          "metrics": {
+            "sources": 4201,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 369,
+            "schools": 55,
+            "anganwadi_centres": 95
+          }
+        },
+        {
+          "district_id": "211",
+          "district": "Udupi",
+          "metrics": {
+            "sources": 2522,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 168,
+            "schools": 154,
+            "anganwadi_centres": 236
+          }
+        },
+        {
+          "district_id": "206",
+          "district": "Uttara Kannada",
+          "metrics": {
+            "sources": 2183,
+            "water_treatment_plants": 0,
+            "storage_structures": 36,
+            "villages": 459,
+            "schools": 406,
+            "anganwadi_centres": 399
+          }
+        },
+        {
+          "district_id": "822",
+          "district": "Vijayanagar",
+          "metrics": {
+            "sources": 1756,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 12,
+            "schools": 82,
+            "anganwadi_centres": 86
+          }
+        },
+        {
+          "district_id": "192",
+          "district": "VIJAYAPURA",
+          "metrics": {
+            "sources": 2105,
+            "water_treatment_plants": 0,
+            "storage_structures": 6,
+            "villages": 125,
+            "schools": 112,
+            "anganwadi_centres": 149
+          }
+        },
+        {
+          "district_id": "690",
+          "district": "Yadgir",
+          "metrics": {
+            "sources": 2208,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 266,
+            "schools": 262,
+            "anganwadi_centres": 311
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "TDS",
+      "records_total": 31,
+      "totals": {
+        "sources": 85818,
+        "water_treatment_plants": 0,
+        "storage_structures": 0,
+        "villages": 6404,
+        "schools": 0,
+        "anganwadi_centres": 0
+      },
+      "records": [
+        {
+          "district_id": "187",
+          "district": "Bagalkote",
+          "metrics": {
+            "sources": 2119,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 260,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "190",
+          "district": "Ballari",
+          "metrics": {
+            "sources": 823,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 44,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "189",
+          "district": "Belagavi",
+          "metrics": {
+            "sources": 5558,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 165,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "188",
+          "district": "BENGALURU RURAL",
+          "metrics": {
+            "sources": 3211,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 109,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "194",
+          "district": "Bengaluru Urban",
+          "metrics": {
+            "sources": 1491,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 8,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "191",
+          "district": "Bidar",
+          "metrics": {
+            "sources": 563,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 22,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "212",
+          "district": "CHAMARAJANAGARA",
+          "metrics": {
+            "sources": 2229,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 238,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "612",
+          "district": "Chikkaballapura",
+          "metrics": {
+            "sources": 4416,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 684,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "193",
+          "district": "CHIKKAMAGALURU",
+          "metrics": {
+            "sources": 2942,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 407,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "213",
+          "district": "Chitradurga",
+          "metrics": {
+            "sources": 2974,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 324,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "195",
+          "district": "Dakshina Kannada",
+          "metrics": {
+            "sources": 3249,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 63,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "210",
+          "district": "Davangere",
+          "metrics": {
+            "sources": 3651,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 45,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "196",
+          "district": "Dharwad",
+          "metrics": {
+            "sources": 1621,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 201,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "208",
+          "district": "Gadag",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "198",
+          "district": "Hassan",
+          "metrics": {
+            "sources": 5618,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 164,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "209",
+          "district": "Haveri",
+          "metrics": {
+            "sources": 2452,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 489,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "197",
+          "district": "Kalaburagi",
+          "metrics": {
+            "sources": 3158,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 160,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "199",
+          "district": "Kodagu",
+          "metrics": {
+            "sources": 1877,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 98,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "200",
+          "district": "Kolar",
+          "metrics": {
+            "sources": 2973,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 162,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "207",
+          "district": "Koppal",
+          "metrics": {
+            "sources": 1982,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 155,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "201",
+          "district": "Mandya",
+          "metrics": {
+            "sources": 3086,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 475,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "202",
+          "district": "Mysuru",
+          "metrics": {
+            "sources": 3445,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 263,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "203",
+          "district": "Raichur",
+          "metrics": {
+            "sources": 4021,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 21,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "613",
+          "district": "RAMANAGARA",
+          "metrics": {
+            "sources": 2007,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 115,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "204",
+          "district": "Shivamogga",
+          "metrics": {
+            "sources": 5328,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 329,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "205",
+          "district": "TUMAKURU",
+          "metrics": {
+            "sources": 4175,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 368,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "211",
+          "district": "Udupi",
+          "metrics": {
+            "sources": 2522,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 168,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "206",
+          "district": "Uttara Kannada",
+          "metrics": {
+            "sources": 2190,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 464,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "822",
+          "district": "Vijayanagar",
+          "metrics": {
+            "sources": 1824,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 12,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "192",
+          "district": "VIJAYAPURA",
+          "metrics": {
+            "sources": 2105,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 125,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "690",
+          "district": "Yadgir",
+          "metrics": {
+            "sources": 2208,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 266,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Total Alkalinity",
+      "records_total": 31,
+      "totals": {
+        "sources": 88315,
+        "water_treatment_plants": 0,
+        "storage_structures": 1556,
+        "villages": 6733,
+        "schools": 4055,
+        "anganwadi_centres": 5353
+      },
+      "records": [
+        {
+          "district_id": "187",
+          "district": "Bagalkote",
+          "metrics": {
+            "sources": 2119,
+            "water_treatment_plants": 0,
+            "storage_structures": 65,
+            "villages": 260,
+            "schools": 462,
+            "anganwadi_centres": 422
+          }
+        },
+        {
+          "district_id": "190",
+          "district": "Ballari",
+          "metrics": {
+            "sources": 1131,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 55,
+            "schools": 114,
+            "anganwadi_centres": 150
+          }
+        },
+        {
+          "district_id": "189",
+          "district": "Belagavi",
+          "metrics": {
+            "sources": 5560,
+            "water_treatment_plants": 0,
+            "storage_structures": 165,
+            "villages": 171,
+            "schools": 129,
+            "anganwadi_centres": 183
+          }
+        },
+        {
+          "district_id": "188",
+          "district": "BENGALURU RURAL",
+          "metrics": {
+            "sources": 3209,
+            "water_treatment_plants": 0,
+            "storage_structures": 81,
+            "villages": 109,
+            "schools": 26,
+            "anganwadi_centres": 24
+          }
+        },
+        {
+          "district_id": "194",
+          "district": "Bengaluru Urban",
+          "metrics": {
+            "sources": 1491,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 8,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "191",
+          "district": "Bidar",
+          "metrics": {
+            "sources": 1354,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 25,
+            "schools": 72,
+            "anganwadi_centres": 43
+          }
+        },
+        {
+          "district_id": "212",
+          "district": "CHAMARAJANAGARA",
+          "metrics": {
+            "sources": 2229,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 238,
+            "schools": 26,
+            "anganwadi_centres": 61
+          }
+        },
+        {
+          "district_id": "612",
+          "district": "Chikkaballapura",
+          "metrics": {
+            "sources": 4416,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 684,
+            "schools": 43,
+            "anganwadi_centres": 191
+          }
+        },
+        {
+          "district_id": "193",
+          "district": "CHIKKAMAGALURU",
+          "metrics": {
+            "sources": 2942,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 407,
+            "schools": 19,
+            "anganwadi_centres": 35
+          }
+        },
+        {
+          "district_id": "213",
+          "district": "Chitradurga",
+          "metrics": {
+            "sources": 2943,
+            "water_treatment_plants": 0,
+            "storage_structures": 24,
+            "villages": 324,
+            "schools": 381,
+            "anganwadi_centres": 411
+          }
+        },
+        {
+          "district_id": "195",
+          "district": "Dakshina Kannada",
+          "metrics": {
+            "sources": 3267,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 63,
+            "schools": 28,
+            "anganwadi_centres": 93
+          }
+        },
+        {
+          "district_id": "210",
+          "district": "Davangere",
+          "metrics": {
+            "sources": 3546,
+            "water_treatment_plants": 0,
+            "storage_structures": 7,
+            "villages": 50,
+            "schools": 56,
+            "anganwadi_centres": 171
+          }
+        },
+        {
+          "district_id": "196",
+          "district": "Dharwad",
+          "metrics": {
+            "sources": 1622,
+            "water_treatment_plants": 0,
+            "storage_structures": 174,
+            "villages": 201,
+            "schools": 245,
+            "anganwadi_centres": 326
+          }
+        },
+        {
+          "district_id": "208",
+          "district": "Gadag",
+          "metrics": {
+            "sources": 663,
+            "water_treatment_plants": 0,
+            "storage_structures": 192,
+            "villages": 145,
+            "schools": 279,
+            "anganwadi_centres": 362
+          }
+        },
+        {
+          "district_id": "198",
+          "district": "Hassan",
+          "metrics": {
+            "sources": 5618,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 172,
+            "schools": 148,
+            "anganwadi_centres": 160
+          }
+        },
+        {
+          "district_id": "209",
+          "district": "Haveri",
+          "metrics": {
+            "sources": 2452,
+            "water_treatment_plants": 0,
+            "storage_structures": 215,
+            "villages": 489,
+            "schools": 37,
+            "anganwadi_centres": 60
+          }
+        },
+        {
+          "district_id": "197",
+          "district": "Kalaburagi",
+          "metrics": {
+            "sources": 3158,
+            "water_treatment_plants": 0,
+            "storage_structures": 78,
+            "villages": 160,
+            "schools": 95,
+            "anganwadi_centres": 139
+          }
+        },
+        {
+          "district_id": "199",
+          "district": "Kodagu",
+          "metrics": {
+            "sources": 1878,
+            "water_treatment_plants": 0,
+            "storage_structures": 128,
+            "villages": 99,
+            "schools": 70,
+            "anganwadi_centres": 103
+          }
+        },
+        {
+          "district_id": "200",
+          "district": "Kolar",
+          "metrics": {
+            "sources": 2973,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 162,
+            "schools": 158,
+            "anganwadi_centres": 166
+          }
+        },
+        {
+          "district_id": "207",
+          "district": "Koppal",
+          "metrics": {
+            "sources": 1979,
+            "water_treatment_plants": 0,
+            "storage_structures": 111,
+            "villages": 155,
+            "schools": 50,
+            "anganwadi_centres": 63
+          }
+        },
+        {
+          "district_id": "201",
+          "district": "Mandya",
+          "metrics": {
+            "sources": 3086,
+            "water_treatment_plants": 0,
+            "storage_structures": 9,
+            "villages": 477,
+            "schools": 34,
+            "anganwadi_centres": 56
+          }
+        },
+        {
+          "district_id": "202",
+          "district": "Mysuru",
+          "metrics": {
+            "sources": 3574,
+            "water_treatment_plants": 0,
+            "storage_structures": 125,
+            "villages": 275,
+            "schools": 10,
+            "anganwadi_centres": 39
+          }
+        },
+        {
+          "district_id": "203",
+          "district": "Raichur",
+          "metrics": {
+            "sources": 4021,
+            "water_treatment_plants": 0,
+            "storage_structures": 13,
+            "villages": 23,
+            "schools": 113,
+            "anganwadi_centres": 183
+          }
+        },
+        {
+          "district_id": "613",
+          "district": "RAMANAGARA",
+          "metrics": {
+            "sources": 2728,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 233,
+            "schools": 89,
+            "anganwadi_centres": 204
+          }
+        },
+        {
+          "district_id": "204",
+          "district": "Shivamogga",
+          "metrics": {
+            "sources": 5328,
+            "water_treatment_plants": 0,
+            "storage_structures": 29,
+            "villages": 334,
+            "schools": 275,
+            "anganwadi_centres": 386
+          }
+        },
+        {
+          "district_id": "205",
+          "district": "TUMAKURU",
+          "metrics": {
+            "sources": 4217,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 374,
+            "schools": 58,
+            "anganwadi_centres": 105
+          }
+        },
+        {
+          "district_id": "211",
+          "district": "Udupi",
+          "metrics": {
+            "sources": 2522,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 168,
+            "schools": 167,
+            "anganwadi_centres": 252
+          }
+        },
+        {
+          "district_id": "206",
+          "district": "Uttara Kannada",
+          "metrics": {
+            "sources": 2152,
+            "water_treatment_plants": 0,
+            "storage_structures": 36,
+            "villages": 468,
+            "schools": 415,
+            "anganwadi_centres": 417
+          }
+        },
+        {
+          "district_id": "822",
+          "district": "Vijayanagar",
+          "metrics": {
+            "sources": 1824,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 12,
+            "schools": 82,
+            "anganwadi_centres": 86
+          }
+        },
+        {
+          "district_id": "192",
+          "district": "VIJAYAPURA",
+          "metrics": {
+            "sources": 2105,
+            "water_treatment_plants": 0,
+            "storage_structures": 6,
+            "villages": 126,
+            "schools": 112,
+            "anganwadi_centres": 151
+          }
+        },
+        {
+          "district_id": "690",
+          "district": "Yadgir",
+          "metrics": {
+            "sources": 2208,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 266,
+            "schools": 262,
+            "anganwadi_centres": 311
+          }
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "Total Arsenic",
+      "records_total": 31,
+      "totals": {
+        "sources": 0,
+        "water_treatment_plants": 0,
+        "storage_structures": 0,
+        "villages": 0,
+        "schools": 0,
+        "anganwadi_centres": 0
+      },
+      "records": [
+        {
+          "district_id": "187",
+          "district": "Bagalkote",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "190",
+          "district": "Ballari",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "189",
+          "district": "Belagavi",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "188",
+          "district": "BENGALURU RURAL",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "194",
+          "district": "Bengaluru Urban",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "191",
+          "district": "Bidar",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "212",
+          "district": "CHAMARAJANAGARA",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "612",
+          "district": "Chikkaballapura",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "193",
+          "district": "CHIKKAMAGALURU",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "213",
+          "district": "Chitradurga",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "195",
+          "district": "Dakshina Kannada",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "210",
+          "district": "Davangere",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "196",
+          "district": "Dharwad",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "208",
+          "district": "Gadag",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "198",
+          "district": "Hassan",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "209",
+          "district": "Haveri",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "197",
+          "district": "Kalaburagi",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "199",
+          "district": "Kodagu",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "200",
+          "district": "Kolar",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "207",
+          "district": "Koppal",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "201",
+          "district": "Mandya",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "202",
+          "district": "Mysuru",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "203",
+          "district": "Raichur",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "613",
+          "district": "RAMANAGARA",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "204",
+          "district": "Shivamogga",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "205",
+          "district": "TUMAKURU",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "211",
+          "district": "Udupi",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "206",
+          "district": "Uttara Kannada",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "822",
+          "district": "Vijayanagar",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "192",
+          "district": "VIJAYAPURA",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "690",
+          "district": "Yadgir",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "Total coliform",
+      "records_total": 31,
+      "totals": {
+        "sources": 27989,
+        "water_treatment_plants": 0,
+        "storage_structures": 568,
+        "villages": 2882,
+        "schools": 2472,
+        "anganwadi_centres": 3394
+      },
+      "records": [
+        {
+          "district_id": "187",
+          "district": "Bagalkote",
+          "metrics": {
+            "sources": 788,
+            "water_treatment_plants": 0,
+            "storage_structures": 54,
+            "villages": 110,
+            "schools": 198,
+            "anganwadi_centres": 217
+          }
+        },
+        {
+          "district_id": "190",
+          "district": "Ballari",
+          "metrics": {
+            "sources": 334,
+            "water_treatment_plants": 0,
+            "storage_structures": 29,
+            "villages": 49,
+            "schools": 72,
+            "anganwadi_centres": 118
+          }
+        },
+        {
+          "district_id": "189",
+          "district": "Belagavi",
+          "metrics": {
+            "sources": 2106,
+            "water_treatment_plants": 0,
+            "storage_structures": 76,
+            "villages": 47,
+            "schools": 64,
+            "anganwadi_centres": 82
+          }
+        },
+        {
+          "district_id": "188",
+          "district": "BENGALURU RURAL",
+          "metrics": {
+            "sources": 1558,
+            "water_treatment_plants": 0,
+            "storage_structures": 6,
+            "villages": 51,
+            "schools": 10,
+            "anganwadi_centres": 13
+          }
+        },
+        {
+          "district_id": "194",
+          "district": "Bengaluru Urban",
+          "metrics": {
+            "sources": 1491,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 8,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "191",
+          "district": "Bidar",
+          "metrics": {
+            "sources": 557,
+            "water_treatment_plants": 0,
+            "storage_structures": 7,
+            "villages": 3,
+            "schools": 7,
+            "anganwadi_centres": 5
+          }
+        },
+        {
+          "district_id": "212",
+          "district": "CHAMARAJANAGARA",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "612",
+          "district": "Chikkaballapura",
+          "metrics": {
+            "sources": 513,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 268,
+            "schools": 27,
+            "anganwadi_centres": 47
+          }
+        },
+        {
+          "district_id": "193",
+          "district": "CHIKKAMAGALURU",
+          "metrics": {
+            "sources": 844,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 157,
+            "schools": 2,
+            "anganwadi_centres": 11
+          }
+        },
+        {
+          "district_id": "213",
+          "district": "Chitradurga",
+          "metrics": {
+            "sources": 1033,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 245,
+            "schools": 333,
+            "anganwadi_centres": 441
+          }
+        },
+        {
+          "district_id": "195",
+          "district": "Dakshina Kannada",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "210",
+          "district": "Davangere",
+          "metrics": {
+            "sources": 621,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 153,
+            "schools": 355,
+            "anganwadi_centres": 519
+          }
+        },
+        {
+          "district_id": "196",
+          "district": "Dharwad",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 1,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "208",
+          "district": "Gadag",
+          "metrics": {
+            "sources": 262,
+            "water_treatment_plants": 0,
+            "storage_structures": 192,
+            "villages": 132,
+            "schools": 210,
+            "anganwadi_centres": 285
+          }
+        },
+        {
+          "district_id": "198",
+          "district": "Hassan",
+          "metrics": {
+            "sources": 1940,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 98,
+            "schools": 12,
+            "anganwadi_centres": 38
+          }
+        },
+        {
+          "district_id": "209",
+          "district": "Haveri",
+          "metrics": {
+            "sources": 287,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 268,
+            "schools": 221,
+            "anganwadi_centres": 228
+          }
+        },
+        {
+          "district_id": "197",
+          "district": "Kalaburagi",
+          "metrics": {
+            "sources": 619,
+            "water_treatment_plants": 0,
+            "storage_structures": 28,
+            "villages": 179,
+            "schools": 9,
+            "anganwadi_centres": 23
+          }
+        },
+        {
+          "district_id": "199",
+          "district": "Kodagu",
+          "metrics": {
+            "sources": 27,
+            "water_treatment_plants": 0,
+            "storage_structures": 6,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "200",
+          "district": "Kolar",
+          "metrics": {
+            "sources": 679,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 49,
+            "schools": 76,
+            "anganwadi_centres": 87
+          }
+        },
+        {
+          "district_id": "207",
+          "district": "Koppal",
+          "metrics": {
+            "sources": 1806,
+            "water_treatment_plants": 0,
+            "storage_structures": 108,
+            "villages": 259,
+            "schools": 253,
+            "anganwadi_centres": 431
+          }
+        },
+        {
+          "district_id": "201",
+          "district": "Mandya",
+          "metrics": {
+            "sources": 8,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 3,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "202",
+          "district": "Mysuru",
+          "metrics": {
+            "sources": 1882,
+            "water_treatment_plants": 0,
+            "storage_structures": 12,
+            "villages": 169,
+            "schools": 9,
+            "anganwadi_centres": 39
+          }
+        },
+        {
+          "district_id": "203",
+          "district": "Raichur",
+          "metrics": {
+            "sources": 3965,
+            "water_treatment_plants": 0,
+            "storage_structures": 10,
+            "villages": 51,
+            "schools": 138,
+            "anganwadi_centres": 211
+          }
+        },
+        {
+          "district_id": "613",
+          "district": "RAMANAGARA",
+          "metrics": {
+            "sources": 1,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 1,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "204",
+          "district": "Shivamogga",
+          "metrics": {
+            "sources": 3677,
+            "water_treatment_plants": 0,
+            "storage_structures": 28,
+            "villages": 44,
+            "schools": 102,
+            "anganwadi_centres": 110
+          }
+        },
+        {
+          "district_id": "205",
+          "district": "TUMAKURU",
+          "metrics": {
+            "sources": 16,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 1,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "211",
+          "district": "Udupi",
+          "metrics": {
+            "sources": 2521,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 168,
+            "schools": 154,
+            "anganwadi_centres": 236
+          }
+        },
+        {
+          "district_id": "206",
+          "district": "Uttara Kannada",
+          "metrics": {
+            "sources": 242,
+            "water_treatment_plants": 0,
+            "storage_structures": 5,
+            "villages": 136,
+            "schools": 152,
+            "anganwadi_centres": 195
+          }
+        },
+        {
+          "district_id": "822",
+          "district": "Vijayanagar",
+          "metrics": {
+            "sources": 0,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "192",
+          "district": "VIJAYAPURA",
+          "metrics": {
+            "sources": 7,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 0,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "690",
+          "district": "Yadgir",
+          "metrics": {
+            "sources": 205,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 233,
+            "schools": 67,
+            "anganwadi_centres": 58
+          }
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Total Hardness",
+      "records_total": 31,
+      "totals": {
+        "sources": 88321,
+        "water_treatment_plants": 0,
+        "storage_structures": 1557,
+        "villages": 6757,
+        "schools": 4073,
+        "anganwadi_centres": 5360
+      },
+      "records": [
+        {
+          "district_id": "187",
+          "district": "Bagalkote",
+          "metrics": {
+            "sources": 2119,
+            "water_treatment_plants": 0,
+            "storage_structures": 65,
+            "villages": 260,
+            "schools": 462,
+            "anganwadi_centres": 422
+          }
+        },
+        {
+          "district_id": "190",
+          "district": "Ballari",
+          "metrics": {
+            "sources": 1132,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 57,
+            "schools": 114,
+            "anganwadi_centres": 149
+          }
+        },
+        {
+          "district_id": "189",
+          "district": "Belagavi",
+          "metrics": {
+            "sources": 5561,
+            "water_treatment_plants": 0,
+            "storage_structures": 165,
+            "villages": 174,
+            "schools": 130,
+            "anganwadi_centres": 184
+          }
+        },
+        {
+          "district_id": "188",
+          "district": "BENGALURU RURAL",
+          "metrics": {
+            "sources": 3211,
+            "water_treatment_plants": 0,
+            "storage_structures": 81,
+            "villages": 110,
+            "schools": 50,
+            "anganwadi_centres": 24
+          }
+        },
+        {
+          "district_id": "194",
+          "district": "Bengaluru Urban",
+          "metrics": {
+            "sources": 1491,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 8,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "191",
+          "district": "Bidar",
+          "metrics": {
+            "sources": 1354,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 24,
+            "schools": 72,
+            "anganwadi_centres": 43
+          }
+        },
+        {
+          "district_id": "212",
+          "district": "CHAMARAJANAGARA",
+          "metrics": {
+            "sources": 2229,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 238,
+            "schools": 26,
+            "anganwadi_centres": 61
+          }
+        },
+        {
+          "district_id": "612",
+          "district": "Chikkaballapura",
+          "metrics": {
+            "sources": 4414,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 684,
+            "schools": 43,
+            "anganwadi_centres": 191
+          }
+        },
+        {
+          "district_id": "193",
+          "district": "CHIKKAMAGALURU",
+          "metrics": {
+            "sources": 2941,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 407,
+            "schools": 19,
+            "anganwadi_centres": 35
+          }
+        },
+        {
+          "district_id": "213",
+          "district": "Chitradurga",
+          "metrics": {
+            "sources": 2943,
+            "water_treatment_plants": 0,
+            "storage_structures": 24,
+            "villages": 325,
+            "schools": 382,
+            "anganwadi_centres": 413
+          }
+        },
+        {
+          "district_id": "195",
+          "district": "Dakshina Kannada",
+          "metrics": {
+            "sources": 3267,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 63,
+            "schools": 29,
+            "anganwadi_centres": 95
+          }
+        },
+        {
+          "district_id": "210",
+          "district": "Davangere",
+          "metrics": {
+            "sources": 3542,
+            "water_treatment_plants": 0,
+            "storage_structures": 7,
+            "villages": 50,
+            "schools": 55,
+            "anganwadi_centres": 171
+          }
+        },
+        {
+          "district_id": "196",
+          "district": "Dharwad",
+          "metrics": {
+            "sources": 1622,
+            "water_treatment_plants": 0,
+            "storage_structures": 174,
+            "villages": 201,
+            "schools": 246,
+            "anganwadi_centres": 326
+          }
+        },
+        {
+          "district_id": "208",
+          "district": "Gadag",
+          "metrics": {
+            "sources": 666,
+            "water_treatment_plants": 0,
+            "storage_structures": 192,
+            "villages": 145,
+            "schools": 284,
+            "anganwadi_centres": 367
+          }
+        },
+        {
+          "district_id": "198",
+          "district": "Hassan",
+          "metrics": {
+            "sources": 5619,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 178,
+            "schools": 148,
+            "anganwadi_centres": 169
+          }
+        },
+        {
+          "district_id": "209",
+          "district": "Haveri",
+          "metrics": {
+            "sources": 2452,
+            "water_treatment_plants": 0,
+            "storage_structures": 215,
+            "villages": 496,
+            "schools": 37,
+            "anganwadi_centres": 60
+          }
+        },
+        {
+          "district_id": "197",
+          "district": "Kalaburagi",
+          "metrics": {
+            "sources": 3158,
+            "water_treatment_plants": 0,
+            "storage_structures": 78,
+            "villages": 161,
+            "schools": 94,
+            "anganwadi_centres": 139
+          }
+        },
+        {
+          "district_id": "199",
+          "district": "Kodagu",
+          "metrics": {
+            "sources": 1879,
+            "water_treatment_plants": 0,
+            "storage_structures": 129,
+            "villages": 99,
+            "schools": 70,
+            "anganwadi_centres": 103
+          }
+        },
+        {
+          "district_id": "200",
+          "district": "Kolar",
+          "metrics": {
+            "sources": 2973,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 166,
+            "schools": 161,
+            "anganwadi_centres": 170
+          }
+        },
+        {
+          "district_id": "207",
+          "district": "Koppal",
+          "metrics": {
+            "sources": 1985,
+            "water_treatment_plants": 0,
+            "storage_structures": 111,
+            "villages": 160,
+            "schools": 49,
+            "anganwadi_centres": 63
+          }
+        },
+        {
+          "district_id": "201",
+          "district": "Mandya",
+          "metrics": {
+            "sources": 3086,
+            "water_treatment_plants": 0,
+            "storage_structures": 9,
+            "villages": 476,
+            "schools": 30,
+            "anganwadi_centres": 53
+          }
+        },
+        {
+          "district_id": "202",
+          "district": "Mysuru",
+          "metrics": {
+            "sources": 3574,
+            "water_treatment_plants": 0,
+            "storage_structures": 125,
+            "villages": 275,
+            "schools": 13,
+            "anganwadi_centres": 42
+          }
+        },
+        {
+          "district_id": "203",
+          "district": "Raichur",
+          "metrics": {
+            "sources": 4021,
+            "water_treatment_plants": 0,
+            "storage_structures": 13,
+            "villages": 22,
+            "schools": 114,
+            "anganwadi_centres": 184
+          }
+        },
+        {
+          "district_id": "613",
+          "district": "RAMANAGARA",
+          "metrics": {
+            "sources": 2728,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 233,
+            "schools": 90,
+            "anganwadi_centres": 205
+          }
+        },
+        {
+          "district_id": "204",
+          "district": "Shivamogga",
+          "metrics": {
+            "sources": 5328,
+            "water_treatment_plants": 0,
+            "storage_structures": 29,
+            "villages": 334,
+            "schools": 269,
+            "anganwadi_centres": 382
+          }
+        },
+        {
+          "district_id": "205",
+          "district": "TUMAKURU",
+          "metrics": {
+            "sources": 4217,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 374,
+            "schools": 57,
+            "anganwadi_centres": 106
+          }
+        },
+        {
+          "district_id": "211",
+          "district": "Udupi",
+          "metrics": {
+            "sources": 2522,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 168,
+            "schools": 154,
+            "anganwadi_centres": 236
+          }
+        },
+        {
+          "district_id": "206",
+          "district": "Uttara Kannada",
+          "metrics": {
+            "sources": 2152,
+            "water_treatment_plants": 0,
+            "storage_structures": 36,
+            "villages": 465,
+            "schools": 411,
+            "anganwadi_centres": 409
+          }
+        },
+        {
+          "district_id": "822",
+          "district": "Vijayanagar",
+          "metrics": {
+            "sources": 1824,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 12,
+            "schools": 82,
+            "anganwadi_centres": 86
+          }
+        },
+        {
+          "district_id": "192",
+          "district": "VIJAYAPURA",
+          "metrics": {
+            "sources": 2105,
+            "water_treatment_plants": 0,
+            "storage_structures": 6,
+            "villages": 126,
+            "schools": 120,
+            "anganwadi_centres": 161
+          }
+        },
+        {
+          "district_id": "690",
+          "district": "Yadgir",
+          "metrics": {
+            "sources": 2206,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 266,
+            "schools": 262,
+            "anganwadi_centres": 311
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Turbidity",
+      "records_total": 31,
+      "totals": {
+        "sources": 88321,
+        "water_treatment_plants": 0,
+        "storage_structures": 1493,
+        "villages": 6754,
+        "schools": 4096,
+        "anganwadi_centres": 5418
+      },
+      "records": [
+        {
+          "district_id": "187",
+          "district": "Bagalkote",
+          "metrics": {
+            "sources": 2119,
+            "water_treatment_plants": 0,
+            "storage_structures": 65,
+            "villages": 260,
+            "schools": 462,
+            "anganwadi_centres": 422
+          }
+        },
+        {
+          "district_id": "190",
+          "district": "Ballari",
+          "metrics": {
+            "sources": 1132,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 55,
+            "schools": 115,
+            "anganwadi_centres": 149
+          }
+        },
+        {
+          "district_id": "189",
+          "district": "Belagavi",
+          "metrics": {
+            "sources": 5560,
+            "water_treatment_plants": 0,
+            "storage_structures": 165,
+            "villages": 181,
+            "schools": 141,
+            "anganwadi_centres": 202
+          }
+        },
+        {
+          "district_id": "188",
+          "district": "BENGALURU RURAL",
+          "metrics": {
+            "sources": 3211,
+            "water_treatment_plants": 0,
+            "storage_structures": 81,
+            "villages": 109,
+            "schools": 26,
+            "anganwadi_centres": 24
+          }
+        },
+        {
+          "district_id": "194",
+          "district": "Bengaluru Urban",
+          "metrics": {
+            "sources": 1491,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 8,
+            "schools": 0,
+            "anganwadi_centres": 0
+          }
+        },
+        {
+          "district_id": "191",
+          "district": "Bidar",
+          "metrics": {
+            "sources": 1354,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 24,
+            "schools": 74,
+            "anganwadi_centres": 45
+          }
+        },
+        {
+          "district_id": "212",
+          "district": "CHAMARAJANAGARA",
+          "metrics": {
+            "sources": 2229,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 238,
+            "schools": 26,
+            "anganwadi_centres": 61
+          }
+        },
+        {
+          "district_id": "612",
+          "district": "Chikkaballapura",
+          "metrics": {
+            "sources": 4416,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 684,
+            "schools": 43,
+            "anganwadi_centres": 191
+          }
+        },
+        {
+          "district_id": "193",
+          "district": "CHIKKAMAGALURU",
+          "metrics": {
+            "sources": 2604,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 404,
+            "schools": 19,
+            "anganwadi_centres": 35
+          }
+        },
+        {
+          "district_id": "213",
+          "district": "Chitradurga",
+          "metrics": {
+            "sources": 3216,
+            "water_treatment_plants": 0,
+            "storage_structures": 24,
+            "villages": 324,
+            "schools": 383,
+            "anganwadi_centres": 412
+          }
+        },
+        {
+          "district_id": "195",
+          "district": "Dakshina Kannada",
+          "metrics": {
+            "sources": 3268,
+            "water_treatment_plants": 0,
+            "storage_structures": 0,
+            "villages": 64,
+            "schools": 28,
+            "anganwadi_centres": 91
+          }
+        },
+        {
+          "district_id": "210",
+          "district": "Davangere",
+          "metrics": {
+            "sources": 3546,
+            "water_treatment_plants": 0,
+            "storage_structures": 7,
+            "villages": 50,
+            "schools": 55,
+            "anganwadi_centres": 171
+          }
+        },
+        {
+          "district_id": "196",
+          "district": "Dharwad",
+          "metrics": {
+            "sources": 1622,
+            "water_treatment_plants": 0,
+            "storage_structures": 174,
+            "villages": 201,
+            "schools": 245,
+            "anganwadi_centres": 326
+          }
+        },
+        {
+          "district_id": "208",
+          "district": "Gadag",
+          "metrics": {
+            "sources": 665,
+            "water_treatment_plants": 0,
+            "storage_structures": 191,
+            "villages": 146,
+            "schools": 296,
+            "anganwadi_centres": 376
+          }
+        },
+        {
+          "district_id": "198",
+          "district": "Hassan",
+          "metrics": {
+            "sources": 5618,
+            "water_treatment_plants": 0,
+            "storage_structures": 17,
+            "villages": 170,
+            "schools": 148,
+            "anganwadi_centres": 161
+          }
+        },
+        {
+          "district_id": "209",
+          "district": "Haveri",
+          "metrics": {
+            "sources": 2452,
+            "water_treatment_plants": 0,
+            "storage_structures": 215,
+            "villages": 489,
+            "schools": 37,
+            "anganwadi_centres": 60
+          }
+        },
+        {
+          "district_id": "197",
+          "district": "Kalaburagi",
+          "metrics": {
+            "sources": 3159,
+            "water_treatment_plants": 0,
+            "storage_structures": 78,
+            "villages": 162,
+            "schools": 107,
+            "anganwadi_centres": 157
+          }
+        },
+        {
+          "district_id": "199",
+          "district": "Kodagu",
+          "metrics": {
+            "sources": 1879,
+            "water_treatment_plants": 0,
+            "storage_structures": 67,
+            "villages": 98,
+            "schools": 70,
+            "anganwadi_centres": 105
+          }
+        },
+        {
+          "district_id": "200",
+          "district": "Kolar",
+          "metrics": {
+            "sources": 2973,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 162,
+            "schools": 158,
+            "anganwadi_centres": 166
+          }
+        },
+        {
+          "district_id": "207",
+          "district": "Koppal",
+          "metrics": {
+            "sources": 1978,
+            "water_treatment_plants": 0,
+            "storage_structures": 111,
+            "villages": 155,
+            "schools": 52,
+            "anganwadi_centres": 67
+          }
+        },
+        {
+          "district_id": "201",
+          "district": "Mandya",
+          "metrics": {
+            "sources": 3086,
+            "water_treatment_plants": 0,
+            "storage_structures": 9,
+            "villages": 477,
+            "schools": 34,
+            "anganwadi_centres": 57
+          }
+        },
+        {
+          "district_id": "202",
+          "district": "Mysuru",
+          "metrics": {
+            "sources": 3574,
+            "water_treatment_plants": 0,
+            "storage_structures": 125,
+            "villages": 272,
+            "schools": 14,
+            "anganwadi_centres": 42
+          }
+        },
+        {
+          "district_id": "203",
+          "district": "Raichur",
+          "metrics": {
+            "sources": 4021,
+            "water_treatment_plants": 0,
+            "storage_structures": 13,
+            "villages": 31,
+            "schools": 114,
+            "anganwadi_centres": 184
+          }
+        },
+        {
+          "district_id": "613",
+          "district": "RAMANAGARA",
+          "metrics": {
+            "sources": 2735,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 237,
+            "schools": 91,
+            "anganwadi_centres": 213
+          }
+        },
+        {
+          "district_id": "204",
+          "district": "Shivamogga",
+          "metrics": {
+            "sources": 5337,
+            "water_treatment_plants": 0,
+            "storage_structures": 29,
+            "villages": 339,
+            "schools": 275,
+            "anganwadi_centres": 392
+          }
+        },
+        {
+          "district_id": "205",
+          "district": "TUMAKURU",
+          "metrics": {
+            "sources": 4225,
+            "water_treatment_plants": 0,
+            "storage_structures": 3,
+            "villages": 374,
+            "schools": 57,
+            "anganwadi_centres": 110
+          }
+        },
+        {
+          "district_id": "211",
+          "district": "Udupi",
+          "metrics": {
+            "sources": 2522,
+            "water_treatment_plants": 0,
+            "storage_structures": 1,
+            "villages": 168,
+            "schools": 154,
+            "anganwadi_centres": 241
+          }
+        },
+        {
+          "district_id": "206",
+          "district": "Uttara Kannada",
+          "metrics": {
+            "sources": 2192,
+            "water_treatment_plants": 0,
+            "storage_structures": 36,
+            "villages": 469,
+            "schools": 416,
+            "anganwadi_centres": 412
+          }
+        },
+        {
+          "district_id": "822",
+          "district": "Vijayanagar",
+          "metrics": {
+            "sources": 1824,
+            "water_treatment_plants": 0,
+            "storage_structures": 25,
+            "villages": 12,
+            "schools": 82,
+            "anganwadi_centres": 86
+          }
+        },
+        {
+          "district_id": "192",
+          "district": "VIJAYAPURA",
+          "metrics": {
+            "sources": 2105,
+            "water_treatment_plants": 0,
+            "storage_structures": 6,
+            "villages": 125,
+            "schools": 112,
+            "anganwadi_centres": 149
+          }
+        },
+        {
+          "district_id": "690",
+          "district": "Yadgir",
+          "metrics": {
+            "sources": 2208,
+            "water_treatment_plants": 0,
+            "storage_structures": 2,
+            "villages": 266,
+            "schools": 262,
+            "anganwadi_centres": 311
+          }
+        }
+      ]
+    }
+  ],
+  "failures": []
+}

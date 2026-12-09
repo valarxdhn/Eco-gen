@@ -3,6 +3,7 @@ import { readFile, rename, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import XLSX from "xlsx";
 import { requireAdminSupabaseClient } from "../src/lib/supabase.js";
+import { archiveWqmisRows } from "./wqmis-archive.mjs";
 
 const reports = {
   WQ1: {
@@ -20,7 +21,24 @@ const reports = {
     signature: "No. of villages",
     metrics: `villages villages_ph villages_frc villages_turbidity villages_tds villages_total_hardness villages_geogenic villages_tested ftk_utilised villages_without_ftk samples_tested members honorarium_per_test schools_with_demonstrations anganwadis_with_demonstrations`,
   },
+  WQ3: {
+    path: "Report_lab",
+    signature: "District level labs",
+    metrics: "district_labs accredited_district_labs block_labs accredited_block_labs subdivisional_labs accredited_subdivisional_labs mobile_labs accredited_mobile_labs regional_labs regional_as_district_labs accredited_regional_labs accredited_regional_as_district_labs wtp_labs accredited_wtp_labs laboratories accredited_laboratories districts_without_district_lab",
+  },
+  L2: {
+    path: "Labtesting_source_deleivery",
+    signature: "No. of Samples Submitted online",
+    districtHeader: "District name",
+    metrics: "samples_submitted submitted_not_received samples_received received_not_tested samples_tested chemical_tests bacteriological_tests inconclusive contaminated chemical_contamination bacteriological_contamination remediated chemical_remediation bacteriological_remediation",
+  },
 };
+const deliveryScopes = { village: "Villages", school: "Schools", anganwadi: "Anganwadi centres" };
+for (const [scope, signature] of Object.entries(deliveryScopes)) {
+  reports[`WQ2-${scope}`] = {
+    path: reports.WQ2.path, signature, metrics: "delivery_points tested contaminated remediated",
+  };
+}
 
 const districts = `187:Bagalkote|190:Ballari|189:Belagavi|188:Bengaluru Rural|194:Bengaluru Urban|191:Bidar|212:Chamarajanagara|612:Chikkaballapura|193:Chikkamagaluru|213:Chitradurga|195:Dakshina Kannada|210:Davangere|196:Dharwad|208:Gadag|198:Hassan|209:Haveri|197:Kalaburagi|199:Kodagu|200:Kolar|207:Koppal|201:Mandya|202:Mysuru|203:Raichur|613:Ramanagara|204:Shivamogga|205:Tumakuru|211:Udupi|206:Uttara Kannada|822:Vijayanagar|192:Vijayapura|690:Yadgir`
   .split("|").map(entry => entry.split(":"));
@@ -41,6 +59,20 @@ function reconcileDistricts(records, totals, type) {
   return reconciled;
 }
 
+function reconcileWq5Modes(snapshot) {
+  const all = snapshot.reports.WQ5;
+  const { ftk, lab } = snapshot.wq5_modes ?? {};
+  if (!all || !ftk || !lab) return;
+  const ftkCounts = new Map(ftk.records.map(row => [row.district_id, row.metrics.samples_tested]));
+  const labCounts = new Map(lab.records.map(row => [row.district_id, row.metrics.samples_tested]));
+  for (const { district_id, district, metrics } of all.records) {
+    if (metrics.samples_tested !== ftkCounts.get(district_id) + labCounts.get(district_id)) {
+      throw new Error(`WQ5: All sample count differs from FTK + Lab for ${district}`);
+    }
+  }
+  console.log("WQ5: All sample counts equal FTK + Lab in all 31 districts");
+}
+
 function normalizeMetrics(row, keys, report) {
   return Object.fromEntries(keys.map((key, index) => {
     const raw = String(row[index + 2] ?? "").trim();
@@ -59,15 +91,22 @@ function normalizeMetrics(row, keys, report) {
 function normalizeExport(file, type) {
   const spec = reports[type];
   const workbook = XLSX.read(file, { type: "buffer" });
-  if (workbook.SheetNames.length !== 1) throw new Error(`${type}: expected one district worksheet`);
-  const sheet = workbook.Sheets[workbook.SheetNames[0]];
-  const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "", blankrows: false, raw: false });
-  if (rows[0]?.[1] !== "District" || rows[0]?.[2] !== spec.signature) {
+  const sheets = workbook.SheetNames.map(name => XLSX.utils.sheet_to_json(workbook.Sheets[name], {
+    header: 1, defval: "", blankrows: false, raw: false,
+  }));
+  const [rows, sourcePage] = sheets;
+  if (sheets.length !== 1 && !(type === "L2" && sheets.length === 2 && sourcePage.length === 2 &&
+      sourcePage[0][0]?.trim() === "Source: https://ejalshakti.gov.in" &&
+      sourcePage[1][1]?.startsWith("Report Printed On "))) {
+    throw new Error(`${type}: unexpected worksheet layout`);
+  }
+  if (rows[0]?.[1] !== (spec.districtHeader ?? "District") || rows[0]?.[2] !== spec.signature) {
     throw new Error(`${type}: expected the Karnataka district table for ${spec.signature}`);
   }
 
   const keys = spec.metrics.split(" ");
-  const totals = rows.filter(row => row[1] === "Total").map(row => normalizeMetrics(row, keys, type));
+  const totals = rows.filter(row => row[1] === "Total" || row[0] === "Total")
+    .map(row => normalizeMetrics(row, keys, type));
   if (!totals.length || totals.some(row => JSON.stringify(row) !== JSON.stringify(totals[0]))) {
     throw new Error(`${type}: missing or conflicting government totals`);
   }
@@ -99,38 +138,57 @@ function normalizeExport(file, type) {
   };
 }
 
-async function importReport(snapshot, type, report) {
+async function importReport(snapshot, type, report, mode) {
   const db = requireAdminSupabaseClient();
-  const rows = report.records.map(record => ({
-    ...record,
+  const scope = {
     state: snapshot.state,
     financial_year: snapshot.financial_year,
     captured_on: snapshot.captured_on,
     report_type: type,
-    source_url: report.source_url,
-    source_sha256: report.sha256,
+    ...(mode ? { test_mode: mode, geographic_level: "district" } : {}),
+  };
+  const rows = report.records.map(({ district_id, district, metrics }) => ({
+    ...scope, district_id, metrics, source_url: report.source_url,
+    ...(mode ? { area_name: district, area_key: district_id } : { district, source_sha256: report.sha256 }),
   }));
-  const { error } = await db.from("wqmis_district_snapshots").upsert(rows, {
-    onConflict: "state,financial_year,captured_on,report_type,district_id",
-  });
-  if (error) throw new Error(`${type}: Supabase import failed (${error.code}) ${error.message}`);
+  const table = mode ? "wqmis_detail_snapshots" : "wqmis_district_snapshots";
+  const identity = mode ? "area_key" : "district_id";
+  const label = mode ? `${type} ${mode.toUpperCase()}` : type;
+  const { data: inserted, error } = await db.from(table).upsert(rows, {
+    onConflict: [...Object.keys(scope), identity].join(","),
+    ignoreDuplicates: true,
+  }).select(identity);
+  if (error) throw new Error(`${label}: Supabase import failed (${error.code}) ${error.message}`);
 
-  const { data, error: verifyError } = await db.from("wqmis_district_snapshots")
-    .select("district_id,district,metrics,source_sha256")
-    .eq("state", snapshot.state).eq("financial_year", snapshot.financial_year)
-    .eq("captured_on", snapshot.captured_on).eq("report_type", type);
-  if (verifyError) throw new Error(`${type}: Supabase verification failed (${verifyError.code}) ${verifyError.message}`);
-  const stored = new Map(data.map(record => [record.district_id, record]));
-  if (stored.size !== rows.length || rows.some(row => {
-    const actual = stored.get(row.district_id);
-    return actual?.district !== row.district || actual?.source_sha256 !== report.sha256 ||
-      Object.entries(row.metrics).some(([key, value]) => actual.metrics[key] !== value);
-  })) throw new Error(`${type}: Supabase rows differ from the reconciled report`);
-  console.log(`${type}: ${stored.size} district rows verified in Supabase`);
+  const { data, error: verifyError } = await db.from(table)
+    .select(Object.keys(rows[0]).join(",")).match(scope);
+  if (verifyError) throw new Error(`${label}: Supabase verification failed (${verifyError.code}) ${verifyError.message}`);
+  const stored = new Map(data.map(record => [record[identity], record]));
+  if (stored.size !== rows.length || rows.some(({ metrics, ...row }) => {
+    const actual = stored.get(row[identity]);
+    return !actual || Object.entries(row).some(([key, value]) => actual[key] !== value) ||
+      Object.entries(metrics).some(([key, value]) => actual.metrics[key] !== value);
+  })) throw new Error(`${label}: Supabase rows differ from the reconciled report`);
+  console.log(`${label}: ${stored.size} district rows verified in Supabase, ${inserted.length} inserted, ${stored.size - inserted.length} already present`);
+}
+
+async function archiveDistrictReport(snapshot, type, report, { identity, scope, financialYear }) {
+  const rows = report.records.map(record => ({
+    source_record_id: `${identity}:${snapshot.state}:${snapshot.captured_on}:${record.district_id}`,
+    raw_data: {
+      ...record, state: snapshot.state, captured_on: snapshot.captured_on, scope,
+      ...(financialYear && { financial_year: financialYear }),
+      source_url: report.source_url, source_sha256: report.sha256,
+    },
+  }));
+  const { verified, inserted, existing } = await archiveWqmisRows(type, rows);
+  console.log(`${type} (${scope}): ${verified} archive rows verified in Supabase, ${inserted} inserted, ${existing} already present`);
 }
 
 const { values: flags } = parseArgs({ options: {
   wq1: { type: "string" }, wq2: { type: "string" }, wq5: { type: "string" },
+  wq3: { type: "string" }, l2: { type: "string" }, "wq5-ftk": { type: "string" }, "wq5-lab": { type: "string" },
+  "wq2-village": { type: "string" }, "wq2-school": { type: "string" }, "wq2-anganwadi": { type: "string" },
   "captured-on": { type: "string" }, "financial-year": { type: "string" },
   output: { type: "string" }, import: { type: "boolean" },
 } });
@@ -151,22 +209,45 @@ if (snapshot.captured_on !== capturedOn || snapshot.financial_year !== year || s
   throw new Error("The output already contains a different snapshot; specify a distinct --output path");
 }
 
-for (const type of Object.keys(reports)) {
-  const source = flags[type.toLowerCase()];
-  if (source) {
-    snapshot.reports[type] = normalizeExport(await readFile(source), type);
-    const temporary = `${output}.${process.pid}.tmp`;
-    await writeFile(temporary, `${JSON.stringify(snapshot, null, 2)}\n`);
-    await rename(temporary, output);
-  }
-  const report = snapshot.reports[type];
+const districtTypes = ["WQ1", "WQ2", "WQ5"];
+const modes = ["ftk", "lab"];
+snapshot.wq5_modes ??= {};
+snapshot.wq2_delivery ??= {};
+const jobs = [
+  ...districtTypes.map(type => ({ type, flag: type.toLowerCase(), target: snapshot.reports, key: type })),
+  ...modes.map(mode => ({ type: "WQ5", flag: `wq5-${mode}`, target: snapshot.wq5_modes, key: mode, mode })),
+  ...Object.keys(deliveryScopes).map(key => ({
+    type: `WQ2-${key}`, flag: `wq2-${key}`, target: snapshot.wq2_delivery, key,
+  })),
+  { type: "WQ3", flag: "wq3", target: snapshot, key: "laboratory_snapshot" },
+  { type: "L2", flag: "l2", target: snapshot, key: "laboratory_testing_snapshot" },
+];
+for (const { type, flag, target, key } of jobs) {
+  if (flags[flag]) target[key] = normalizeExport(await readFile(flags[flag]), type);
+  const report = target[key];
   if (!report) continue;
   const reconciled = reconcileDistricts(report.records, report.totals, type);
-  console.log(`${type}: ${report.records.length} districts, ${reconciled.length} totals matched, ${report.duplicates} duplicate rows`);
+  console.log(`${flag.toUpperCase()}: ${report.records.length} districts, ${reconciled.length} totals matched, ${report.duplicates} duplicate rows`);
 }
-if (!Object.keys(snapshot.reports).length) throw new Error("Supply at least one WQMIS export with --wq1, --wq2 or --wq5");
+if (!jobs.some(({ target, key }) => target[key])) throw new Error("Supply at least one WQMIS district workbook");
+reconcileWq5Modes(snapshot);
+if (jobs.some(({ flag }) => flags[flag])) {
+  const temporary = `${output}.${process.pid}.tmp`;
+  await writeFile(temporary, `${JSON.stringify(snapshot, null, 2)}\n`);
+  await rename(temporary, output);
+}
 if (flags.import) {
-  for (const type of Object.keys(reports)) {
-    if (snapshot.reports[type]) await importReport(snapshot, type, snapshot.reports[type]);
+  for (const { type, target, key, mode } of jobs) {
+    if (districtTypes.includes(type) && target[key]) await importReport(snapshot, type, target[key], mode);
+  }
+  if (snapshot.laboratory_snapshot) {
+    await archiveDistrictReport(snapshot, "WQ3", snapshot.laboratory_snapshot, {
+      identity: "district-directory", scope: "current district laboratory directory",
+    });
+  }
+  for (const [key, report] of Object.entries(snapshot.wq2_delivery)) {
+    await archiveDistrictReport(snapshot, "WQ2", report, {
+      identity: `district-delivery-${key}:${year}`, scope: `${deliveryScopes[key]} delivery points`, financialYear: year,
+    });
   }
 }

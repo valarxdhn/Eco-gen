@@ -5,6 +5,116 @@
 **Report Portal:** `https://ejalshakti.gov.in/WQMIS/Main/report`<br>
 **Verification Date:** 7 December 2026<br>
 
+## Karnataka FY 2026–27 refresh, 9 December 2026
+
+The 9 December district capture contains ten official workbooks. Each workbook has 31 Karnataka district rows. The importer reconciled 109 additive columns to their published totals. WQ5 All also matched the sum of FTK and Lab sample counts in each district.
+
+| Report | District rows | Published Karnataka totals | Supabase rows written and read back |
+|---|---:|---|---:|
+| WQ1 source testing | 31 | 132,612 sources and 117,807 tests achieved | 31 |
+| WQ2 JJM ESR/GSR storage | 31 | 3,724 structures tested, 17 contaminated, 16 remediated | 31 |
+| WQ2 village delivery | 31 | 7,543 villages tested, 40 contaminated, 34 remediated | 31 |
+| WQ2 school delivery | 31 | 5,455 schools tested, zero contaminated | 31 |
+| WQ2 anganwadi delivery | 31 | 7,262 anganwadi centres tested, zero contaminated | 31 |
+| WQ3 current lab directory | 31 | 102 labs in the district view, 79 accredited or recognised | 31 |
+| WQ4 parameter-wise testing | 496 | 31 district rows for each of 16 parameters | 496 |
+| WQ5 All | 31 | 2,537,260 tests | 31 |
+| WQ5 FTK | 31 | 2,321,070 tests | 31 |
+| WQ5 Lab | 31 | 216,190 tests | 31 |
+| L2 laboratory testing | 31 | 216,150 samples tested, 7,941 contaminated, 7,485 with remedial measures | 0 |
+
+WQ3 has no FY selector. WQ3 and the WQ2 delivery reports were archived as source aggregates in Supabase. L2 uses its own all-source report and sample definitions. Its district workbook is included in the dashboard bundle. The existing Supabase report constraints admit WQ1–WQ6.
+
+The government portal publishes L1 as the WQ6 contaminant report. Its live browser route returned to the homepage and a direct public request timed out. The previous Supabase WQ6 capture contains 31 district aggregate rows. Its district sums differ from the older statewide workbook on seven of 16 parameters. [WQ6/L1 report](https://ejalshakti.gov.in/WQMIS/Report/Contaminantwise)
+
+The L2 district workbook reconciled across all 31 districts. The Yadgir sample drilldown returned to the homepage and a fresh request to the all-source route redirected to sign-in. The import contains zero individual L2 samples. [L2 report](https://ejalshakti.gov.in/WQMIS/Report/Labtesting_source_deleivery)
+
+WQ4's browser form had a DataTables error. Its public district JSON endpoint supplied 496 rows after two turbidity timeouts. The endpoint reported 31 records for every parameter. The dashboard shows sums of those district rows. The separate national summary request timed out, leaving an independent Karnataka aggregate comparison unavailable. [WQ4 report](https://ejalshakti.gov.in/WQMIS/Report/Report_p)
+
+The workbook import reuses the existing tables. It wrote and verified 279 district rows and source records. To replay the bundle, run:
+
+```powershell
+node --env-file=.env.local scripts/sync-wqmis-districts.js --financial-year 2026-2027 --captured-on 2026-12-09 --import
+```
+
+For a new capture, pass the original workbooks using `--wq1`, `--wq2`, `--wq2-village`, `--wq2-school`, `--wq2-anganwadi`, `--wq3`, `--wq5`, `--wq5-ftk`, `--wq5-lab` and `--l2` with a distinct `--output`. The script checks coverage, counts and totals before saving the capture. Replays validate existing keys and values on read-back.
+
+WQ4 checks government record counts and the district identities for every parameter. It stores each completed parameter in a checkpoint and can replay the archive import without writing any measurements or sample records.
+
+```powershell
+node --env-file=.env.local scripts/sync-wqmis-parameters.mjs --snapshot data/official/wqmis-karnataka-2026-27.json --output .data/wqmis --import
+```
+
+The WQ2 contaminated-sample collector uses the published village delivery workbook to determine each district's expected contaminated-village count. It also checks the number of sample IDs returned against each village's published sample total.
+
+```powershell
+node --env-file=.env.local scripts/sync-wqmis-contaminated-samples.mjs --snapshot data/official/wqmis-karnataka-2026-27.json --output .data/wqmis --import
+```
+
+WQ1 geographic recovery uses the same captured-on date as the reconciled WQ1 district workbook. It saves the public responses by district, block and panchayat and records any branches that fail reconciliation. The command accepts repeatable `--district` IDs. With no district arguments it processes all 31. The portal supplies current aggregates, so a later replay of a historical capture can verify saved responses.
+
+```powershell
+node --env-file=.env.local scripts/recover-wq1.mjs --financial-year 2026-2027 --captured-on 2026-12-09 --district 199
+```
+
+### Supabase read-back
+
+The 9 December import added 775 district report rows, 8,424 WQ1 geographic rows and 44 individual WQ2 lab samples. The sample import covers all 40 villages reported as contaminated in the WQ2 village delivery workbook, across 11 districts. Supabase returned all 44 raw records, 44 normalized records, 44 relational samples and 431 linked parameter values. The 44 sample identities, dates, locations and reported fields matched the collected records.
+
+The existing 8 December WQ1 snapshot contains 234 blocks, 4,464 gram panchayats and 18,251 villages. The 9 December recovery added 58 block, 1,327 panchayat and 7,039 village rows over seven districts. Counts below show the administrative rows in each capture. A dash marks a district outside the 9 December WQ1 recovery.
+
+| District | 8 Dec blocks / GPs / villages | 9 Dec blocks / GPs / villages | WQ2 contaminated villages / samples |
+|---|---:|---:|---:|
+| Bagalkote | 9 / 196 / 587 | — | 0 / 0 |
+| Ballari | 5 / 100 / 272 | — | 1 / 1 |
+| Belagavi | 15 / 505 / 1229 | — | 0 / 0 |
+| BENGALURU RURAL | 4 / 101 / 878 | — | 0 / 0 |
+| Bengaluru Urban | 5 / 87 / 560 | — | 0 / 0 |
+| Bidar | 8 / 184 / 594 | — | 1 / 1 |
+| CHAMARAJANAGARA | 5 / 130 / 400 | — | 0 / 0 |
+| Chikkaballapura | 6 / 157 / 1273 | — | 2 / 2 |
+| CHIKKAMAGALURU | 9 / 226 / 999 | — | 1 / 1 |
+| Chitradurga | 6 / 189 / 947 | — | 0 / 0 |
+| Dakshina Kannada | 9 / 230 / 366 | — | 0 / 0 |
+| Davangere | 6 / 194 / 694 | — | 0 / 0 |
+| Dharwad | 7 / 144 / 348 | — | 0 / 0 |
+| Gadag | 7 / 122 / 317 | — | 1 / 1 |
+| Hassan | 8 / 0 / 0 | 8 / 226 / 1920 | 0 / 0 |
+| Haveri | 8 / 0 / 0 | 8 / 181 / 537 | 0 / 0 |
+| Kalaburagi | 11 / 0 / 0 | 11 / 233 / 752 | 3 / 5 |
+| Kodagu | 5 / 104 / 287 | 5 / 83 / 239 | 0 / 0 |
+| Kolar | 6 / 155 / 1511 | — | 0 / 0 |
+| Koppal | 7 / 153 / 580 | — | 4 / 4 |
+| Mandya | 7 / 233 / 1322 | — | 1 / 1 |
+| Mysuru | 9 / 0 / 0 | 9 / 195 / 842 | 12 / 12 |
+| Raichur | 7 / 0 / 0 | 7 / 115 / 528 | 0 / 0 |
+| RAMANAGARA | 4 / 127 / 735 | — | 0 / 0 |
+| Shivamogga | 7 / 271 / 1423 | — | 0 / 0 |
+| TUMAKURU | 10 / 0 / 0 | 10 / 294 / 2221 | 0 / 0 |
+| Udupi | 7 / 155 / 246 | — | 0 / 0 |
+| Uttara Kannada | 12 / 228 / 1248 | — | 0 / 0 |
+| Vijayanagar | 6 / 137 / 313 | — | 0 / 0 |
+| VIJAYAPURA | 13 / 213 / 654 | — | 13 / 15 |
+| Yadgir | 6 / 123 / 468 | — | 1 / 1 |
+
+The following block aggregates reconciled to their district reports. Panchayat roll-ups differed from the block reports, so the affected panchayat and village branches were excluded.
+
+| District | Block | Sources in panchayat rows | Sources in block report |
+|---|---|---:|---:|
+| Hassan | Hassan | 1407 | 1403 |
+| Haveri | Hanagal | 951 | 930 |
+| Kalaburagi | Chincholi | 462 | 452 |
+| Kodagu | Ponnampet | 633 | 598 |
+| Mysuru | Mysuru | 406 | 398 |
+| Mysuru | Piriyapatna | 695 | 694 |
+| Raichur | Devadurga | 685 | 681 |
+| Raichur | Sindhanur | 817 | 779 |
+| TUMAKURU | Kunigal | 1729 | 1674 |
+
+The production build and dashboard smoke test passed. The same five tests failed on the starting commit and on this refresh.
+
+The sections below record the original 7 December investigation and retain its original results.
+
 ---
 
 ## 1. Executive Summary
