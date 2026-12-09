@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 const date = new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeZone: "UTC" });
 const count = new Intl.NumberFormat("en-IN");
@@ -6,17 +7,21 @@ export const displayCount = value => value == null ? "Unavailable" : count.forma
 export const displayDay = value => value && Number.isFinite(Date.parse(value)) ? date.format(new Date(value)) : "Date unavailable";
 export const panel = "eco-surface p-5 sm:p-6";
 
-export function ReleaseHeader({ title, children }) {
-  return <header className="mb-7 max-w-3xl">
-    <h1 className="eco-page-title">{title}</h1>
-    {children && <div className="mt-3 leading-relaxed text-[#435a4e]">{children}</div>}
+export function ReleaseHeader({ title, icon: Icon, action, children }) {
+  return <header className="eco-page-header">
+    <div>
+      {Icon && <span className="eco-metric-icon mb-3"><Icon aria-hidden="true" size={20} strokeWidth={1.75} /></span>}
+      <h1 className="eco-page-title">{title}</h1>
+      {children && <div className="eco-page-description">{children}</div>}
+    </div>
+    {action && <Link href={action.href} className="eco-page-action">{action.label}<ArrowRight aria-hidden="true" size={16} /></Link>}
   </header>;
 }
 
 export function SourceNote({ link, label, captured }) {
-  return <p className="mt-3 text-sm text-[#435a4e]">
-    {captured && <>Captured {displayDay(captured)} · </>}
-    <a className="font-medium underline underline-offset-2" href={link}>{label}</a>
+  return <p className="eco-source-note">
+    <a href={link}>{label}<ArrowUpRight aria-hidden="true" size={14} /></a>
+    {captured && <span>Captured {displayDay(captured)}</span>}
   </p>;
 }
 

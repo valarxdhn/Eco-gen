@@ -72,7 +72,7 @@ export function AlertsClient() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#101C2C]">
+          <h1 className="eco-page-title">
             Anomaly Detection &amp; Alerts
           </h1>
           <p className="mt-1 text-sm text-[#3D566B]">
@@ -86,7 +86,7 @@ export function AlertsClient() {
           variant="outline"
           onClick={loadAlerts}
           disabled={loading}
-          className="border-[#52718A] bg-white text-[#101C2C]"
+          className="eco-page-action"
         >
           <RefreshCw className="h-4 w-4 mr-1.5" aria-hidden="true" />
           Refresh
@@ -96,7 +96,7 @@ export function AlertsClient() {
       <DisclaimerBanner compact />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex rounded-md border border-[#D5E0E8] bg-white overflow-hidden">
+        <div className="eco-surface flex flex-wrap overflow-hidden">
           {["all", "active", "acknowledged", "resolved"].map((st) => (
             <button
               key={st}
@@ -130,7 +130,7 @@ export function AlertsClient() {
       )}
 
       {alerts.length === 0 ? (
-        <div className="rounded-lg border border-[#D5E0E8] bg-white p-8 text-center text-sm text-[#3D566B]">
+        <div className="eco-surface p-8 text-center text-sm text-[#50665c]">
           {loading ? "Loading alerts..." : "No alerts match the selected status."}
         </div>
       ) : (
@@ -138,7 +138,7 @@ export function AlertsClient() {
           {alerts.map((alert) => (
             <li
               key={alert.id}
-              className="rounded-lg border border-[#D5E0E8] bg-white p-4 shadow-xs"
+              className="eco-surface p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
@@ -215,7 +215,7 @@ export function AlertsClient() {
       )}
 
       {/* Correlated Incidents Timeline */}
-      {isStaff && <section className="rounded-lg border border-[#D5E0E8] bg-white p-5 shadow-xs space-y-3">
+      {isStaff && <section className="eco-surface space-y-3 p-5">
         <div>
           <h2 className="text-base font-bold text-[#101C2C]">
             Correlated Incidents (Sensors × Community × Lab)
