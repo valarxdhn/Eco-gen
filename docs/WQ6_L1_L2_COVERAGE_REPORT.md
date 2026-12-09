@@ -60,3 +60,7 @@ Yadgir L2-linked rows span six blocks and 252 block/panchayat/village combinatio
 | Yadgir | 677 |
 
 Each L2-linked row has a distinct sample ID and a testing date. This is stored coverage, not proof that each block's complete source list is present.
+
+The latest read-only source request to WQ6/L1 timed out. The L2 report page returned HTTP 200. A hosted query across all locations found 1,991 L2-prefixed records in Yadgir, no missing linked locations or testing dates, and no duplicate sample IDs within that set. Other districts have WQMIS samples with other source identities; their presence must not be counted as verified L2-linked coverage.
+
+The household collector was rerun against a temporary copy of the Yadgir checkpoints without its import option. It exited with status 1 because the tested lists reported 219 against the saved 220 for Gurumitkal and 838 against 840 for Shorapur. It retained only the separately reconciled contaminated lists for those blocks, yielding 1,992 records across all six blocks. This is a partial replay and does not establish current statewide source totals or complete block coverage. No hosted rows were written.

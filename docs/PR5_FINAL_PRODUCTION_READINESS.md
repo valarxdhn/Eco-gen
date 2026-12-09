@@ -18,6 +18,8 @@ The redesign retains the current WQ4 district table. Previous live read-only API
 
 The current branch passed lint, 64 automated tests, the production build, and 18 route checks in local demo mode. The existing master preview passed 29 read-only API checks against hosted data. The integration branch had previously passed the same live checks. These results do not establish hosted staff access.
 
+The hosted `profiles` table returned no rows during the latest read-only check. No authorized hosted staff account was available for a real sign-in, and the missing view returned `PGRST205` to both anonymous and service-role requests. No account was created. Both authenticated-user and staff-session access require verification in an authorized environment.
+
 ## Coverage and release
 
 [District and block coverage](WQ6_L1_L2_COVERAGE_REPORT.md) shows 31 historical WQ6/L1 district aggregates with missing test dates and 1,991 distinct L2-linked samples in Yadgir. Source totals for WQ6/L1, statewide individual L2 coverage, and unresolved block discrepancies remain unverified. Aggregates are not sample measurements.
@@ -27,3 +29,9 @@ Review the candidate migrations and rollback in staging, reconcile the ledger, o
 ## Next.js feedback
 
 The feedback draft was corrected to describe scripted HTTP requests. The documentation describes `nextUrl` as an extended URL but does not establish the expected host normalization for this setup. The revised draft asks for clarification and has not been submitted.
+
+## Latest source checks
+
+The WQ6/L1 report request timed out. The L2 report page returned HTTP 200, but a reachable report page does not establish statewide individual-record coverage. Read-only hosted counts remain 31 WQ6 district rows with 31 distinct source IDs and missing testing dates, and 1,991 distinct L2-linked sample IDs in Yadgir. The [coverage report](WQ6_L1_L2_COVERAGE_REPORT.md) distinguishes these from other WQMIS sample records.
+
+The latest Yadgir checkpoint replay exited with errors after two tested-list counts disagreed with the saved totals. No hosted import was requested. A current policy comparison found all 13 candidate policies absent and confirmed the hosted profiles table has zero rows. Anonymous access still returned five Delhi rows. Staff authentication, authenticated public-user requests and staff-view access therefore remain unresolved in the hosted environment.
