@@ -9,3 +9,54 @@
 The saved Yadgir page replay verified 1,992 samples including one already stored under a different source identity. Two tested lists failed reconciliation and contributed only independently reconciled contaminated lists. Statewide L2 sample coverage remains incomplete. Sources and acquisition history are in the [extraction report](WQMIS_DATA_EXTRACTION_REPORT.md).
 
 Read-only follow-up confirmed 31 distinct WQ6 source IDs and 1,991 distinct L2 sample IDs. The records retain their source identifiers. L1 is the portal's contaminant-wise WQ6 report, not an additional count to add to WQ6. Source totals and periods cannot be newly reconciled while the WQ6 endpoint is unavailable.
+
+## Hosted district coverage
+
+Read-only query on 9 December 2026. WQ6 rows are district aggregates. L2 counts cover records whose source identifier begins `l2:`; zero means no such stored rows were found, and does not represent a government report total. District labels are the original WQ6 labels.
+
+| District | WQ6 aggregate rows | L2-linked samples |
+| --- | ---: | ---: |
+| Bagalkote | 1 | 0 |
+| Ballari | 1 | 0 |
+| Belagavi | 1 | 0 |
+| BENGALURU RURAL | 1 | 0 |
+| Bengaluru Urban | 1 | 0 |
+| Bidar | 1 | 0 |
+| CHAMARAJANAGARA | 1 | 0 |
+| Chikkaballapura | 1 | 0 |
+| CHIKKAMAGALURU | 1 | 0 |
+| Chitradurga | 1 | 0 |
+| Dakshina Kannada | 1 | 0 |
+| Davangere | 1 | 0 |
+| Dharwad | 1 | 0 |
+| Gadag | 1 | 0 |
+| Hassan | 1 | 0 |
+| Haveri | 1 | 0 |
+| Kalaburagi | 1 | 0 |
+| Kodagu | 1 | 0 |
+| Kolar | 1 | 0 |
+| Koppal | 1 | 0 |
+| Mandya | 1 | 0 |
+| Mysuru | 1 | 0 |
+| Raichur | 1 | 0 |
+| RAMANAGARA | 1 | 0 |
+| Shivamogga | 1 | 0 |
+| TUMAKURU | 1 | 0 |
+| Udupi | 1 | 0 |
+| Uttara Kannada | 1 | 0 |
+| Vijayanagar | 1 | 0 |
+| VIJAYAPURA | 1 | 0 |
+| Yadgir | 1 | 1,991 |
+
+Yadgir L2-linked rows span six blocks and 252 block/panchayat/village combinations. The previously observed 1,992 sample result includes one sample stored under a different source identity.
+
+| Yadgir block | Hosted L2-linked rows |
+| --- | ---: |
+| Gurumitkal | 6 |
+| Hunasagi | 310 |
+| Shahapur | 439 |
+| Shorapur | 25 |
+| Wadagera | 534 |
+| Yadgir | 677 |
+
+Each L2-linked row has a distinct sample ID and a testing date. This is stored coverage, not proof that each block's complete source list is present.

@@ -7,3 +7,5 @@ The repository uses Next.js App Router, server APIs, Supabase RLS-backed public 
 The main checkout had an existing modified completion report, which was preserved. No database migrations were applied and no production data was modified in this review.
 
 The integration branch subsequently fixed same-origin requests to the local IPv4 address being rejected by the API proxy. Explicit `ECOGENE_APP_ORIGIN` continues to take precedence. A local demo authentication smoke check and database scope regression were added.
+
+The follow-up adds separately reviewable policy repair and rollback candidates, a district-wise coverage matrix, and a [production-readiness report](PR5_FINAL_PRODUCTION_READINESS.md). These candidates have not been applied to the hosted project.
