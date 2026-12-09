@@ -147,7 +147,7 @@ export function RiskMapInner({ pins = [], selectedPin, onSelectPin, label = "Wat
     <div className="relative">
       <div
         ref={containerRef}
-        className="h-[460px] w-full rounded-lg border border-[#D5E0E8] bg-[#EBF1F5]"
+        className="eco-map"
         aria-label={label}
       />
       {tileStatus === "loading" && (

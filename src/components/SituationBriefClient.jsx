@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
@@ -72,7 +71,7 @@ export function SituationBriefClient() {
   }, [loadBrief]);
 
   return (
-    <div className="space-y-6 bg-white p-6 rounded-lg border border-[#D5E0E8]">
+    <div className="eco-surface space-y-6 p-4 sm:p-6">
       <div className="no-print flex flex-wrap items-end justify-between gap-3 border-b border-[#D5E0E8] pb-4">
         <div className="flex flex-wrap gap-3 items-end">
           <div>
@@ -84,7 +83,7 @@ export function SituationBriefClient() {
               type="date"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
-              className="rounded border border-[#C6D5E0] px-2.5 py-1.5 text-xs"
+              className="eco-select"
             />
           </div>
           <div>
@@ -96,7 +95,7 @@ export function SituationBriefClient() {
               type="date"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
-              className="rounded border border-[#C6D5E0] px-2.5 py-1.5 text-xs"
+              className="eco-select"
             />
           </div>
         </div>
@@ -112,7 +111,7 @@ export function SituationBriefClient() {
       </div>
 
       <header className="border-b border-[#101C2C] pb-3">
-        <h1 className="text-xl font-bold text-[#101C2C]">
+        <h1 className="eco-page-title">
           EcoGene Watch — Community Water Situation Brief
         </h1>
         <p className="text-xs text-[#3D566B] mt-1">
@@ -126,19 +125,19 @@ export function SituationBriefClient() {
       {summary.generatedAt && !error && <>
       <p className="text-sm">Measurement summary uses {summary.govCount} of {summary.total} matching records.</p>
       <section className="grid gap-4 sm:grid-cols-2 text-xs">
-        <div className="rounded border border-[#D5E0E8] p-3">
+        <div className="eco-figure">
           <div className="text-[#3D566B] font-semibold">Mean Turbidity</div>
           <div className="text-lg font-bold text-[#101C2C] mt-1">{summary.turbAvg} NTU</div>
         </div>
-        <div className="rounded border border-[#D5E0E8] p-3">
+        <div className="eco-figure">
           <div className="text-[#3D566B] font-semibold">Mean TDS</div>
           <div className="text-lg font-bold text-[#101C2C] mt-1">{summary.tdsAvg} ppm</div>
         </div>
       </section>
-      {summary.staff === null && <p className="text-sm"><Link href="/admin" className="underline">Staff sign-in</Link> is required to see incident and laboratory records.</p>}
+      {summary.staff === null && <p className="text-sm">Private incident and laboratory records are unavailable.</p>}
       {summary.staff?.unavailable && <p role="status" className="text-sm">Staff records are temporarily unavailable.</p>}
       {summary.staff && !summary.staff.unavailable && <section className="grid gap-4 sm:grid-cols-2 text-xs" aria-label="Staff records">
-        <div className="rounded border border-[#D5E0E8] p-3">
+        <div className="eco-figure">
           <div className="text-[#3D566B] font-semibold">Alerts Logged</div>
           <div className="text-lg font-bold text-[#101C2C] mt-1">
             {summary.staff.alerts.length}
@@ -147,7 +146,7 @@ export function SituationBriefClient() {
             Active: {summary.staff.alerts.filter((a) => a.status === "active").length}
           </div>
         </div>
-        <div className="rounded border border-[#D5E0E8] p-3">
+        <div className="eco-figure">
           <div className="text-[#3D566B] font-semibold">Reports &amp; Verified Lab</div>
           <div className="text-lg font-bold text-[#101C2C] mt-1">
             {summary.staff.reports.length} / {summary.staff.labRecords.length}

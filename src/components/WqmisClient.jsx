@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { RefreshCw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
@@ -85,7 +84,7 @@ export function WqmisClient() {
       if (!res.ok) {
         setError(
           res.status === 401
-            ? "Staff sign-in required for bulk import. Please sign in at Administration (/admin) first."
+            ? "Bulk import is currently unavailable."
             : json.error || "Bulk import failed."
         );
         return;
@@ -148,12 +147,6 @@ export function WqmisClient() {
             <Upload className="h-4 w-4 mr-1.5" aria-hidden="true" />
             Bulk CSV / Excel Import
           </Button>
-          <Link
-            href="/admin"
-            className="inline-flex h-8 items-center rounded-lg bg-[#101C2C] px-3 text-xs font-semibold text-[#F5F7FA]"
-          >
-            Admin Sync Console
-          </Link>
         </div>
       </div>
 

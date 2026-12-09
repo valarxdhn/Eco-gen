@@ -3,6 +3,8 @@
   "git": {
     "deploymentEnabled": {
       "codex/bengaluru-south-scope": false,
+      "codex/ecogene-merge-review": false,
+      "codex/ecogene-ui-redesign": false,
       "fix/audit-and-real-data-flow": false,
       "master": false
     }
