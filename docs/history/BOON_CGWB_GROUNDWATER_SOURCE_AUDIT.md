@@ -1,6 +1,6 @@
 # Boon and CGWB groundwater source audit
 
-**Verified 7 December 2026.** The strongest source for dated groundwater chemistry observations is the CGWB manual chemical dataset published by the National Water Informatics Centre (NWIC) through the National Water Data Portal (NWDP). Its Karnataka resource is already integrated into EcoGene Watch. A fresh read of the official API matched all 120 pilot rows in Supabase by their existing source identities. Zero rows were added during this audit.
+**Verified 7 December 2026.** The strongest source for dated groundwater chemistry observations is the CGWB manual chemical dataset published by the National Water Informatics Centre (NWIC) through the National Water Data Portal (NWDP). Its Karnataka resource is already integrated into EcoGene. A fresh read of the official API matched all 120 pilot rows in Supabase by their existing source identities. Zero rows were added during this audit.
 
 ## What Boon publishes
 
@@ -48,7 +48,7 @@ The following counts are nonblank source cells across the entire Karnataka CSV. 
 - All 13,007 rows had a station label and both coordinate fields populated. All acquisition timestamps parsed in the day-first source format. Fields include state, district, LGD codes, tehsil, block, village and hydrological hierarchy. The Karnataka archive has station names and a row serial, with no separate durable station code verified. CKAN `_id` identifies an API row within that resource.
 - EC is published in µS/cm in the CSV. Its JSON header contains an encoding error, which the existing importer maps using the verified CSV unit. Keep nitrate as nitrogen separate from nitrate as NO₃ in CGWB reports unless a documented conversion is performed. Preserve raw cells and units when normalizing trace-metal concentrations or hardness.
 - The CSV provides a raw, source-reported TDS field, but contains no row-level method information confirming how TDS was determined. For example, Abhyath Mangale, Kodagu, on 25 May 2018 reports TDS **0 mg/L** alongside EC **1,050 µS/cm**. The existing 120-record pilot has 23 non-null raw TDS cells, of which 13 are reported zero. Preserve the raw zeros, and flag zero TDS with positive EC for laboratory-method or source-sentinel review before using it in validated measurement trends. This audit did not reinterpret or edit live observations.
-- Boon’s EC-derived TDS is a different data product. If EcoGene Watch later calculates estimated TDS, publish it under a distinct derived series with its input observation ID, formula, coefficient, version, unit and uncertainty. Do not fill a missing TDS measurement with the estimate. A separately maintained area aggregate should also record its sampling window, aggregation method, station count and geographic level.
+- Boon’s EC-derived TDS is a different data product. If EcoGene later calculates estimated TDS, publish it under a distinct derived series with its input observation ID, formula, coefficient, version, unit and uncertainty. Do not fill a missing TDS measurement with the estimate. A separately maintained area aggregate should also record its sampling window, aggregation method, station count and geographic level.
 
 ## Supabase mapping and duplicate controls
 

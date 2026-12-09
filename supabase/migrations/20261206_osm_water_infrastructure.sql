@@ -1,5 +1,5 @@
 -- ============================================================================
--- EcoGene Watch — OpenStreetMap Water Infrastructure Migration
+-- EcoGene — OpenStreetMap Water Infrastructure Migration
 -- File: supabase/migrations/20261206_osm_water_infrastructure.sql
 -- Safe, non-destructive migration for public.osm_water_infrastructure.
 -- Does NOT mix OSM infrastructure with water quality lab or IoT tables.

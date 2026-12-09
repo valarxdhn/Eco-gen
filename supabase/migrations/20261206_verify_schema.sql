@@ -1,5 +1,5 @@
 -- ============================================================================
--- EcoGene Watch — Read-Only Schema & RLS Verification Queries
+-- EcoGene — Read-Only Schema & RLS Verification Queries
 -- Run after applying 20261206_ecogene_complete_reconciliation.sql
 -- ============================================================================
 

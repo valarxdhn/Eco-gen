@@ -4,7 +4,7 @@ import { GroundwaterRelease } from "@/components/GroundwaterRelease";
 import { ReleaseHeader } from "@/components/ReleaseLayout";
 import { districtTable } from "@/lib/wqmisPublished";
 
-export const metadata = { title: "Groundwater · EcoGene Watch" };
+export const metadata = { title: "Groundwater · EcoGene" };
 
 export default async function Groundwater({ searchParams }) {
   const query = await searchParams;

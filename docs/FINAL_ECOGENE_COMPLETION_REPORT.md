@@ -1,4 +1,4 @@
-# EcoGene Watch integration audit
+# EcoGene integration audit
 
 Status: verified integration with outstanding external dependencies on 9 December 2026. The prior [stabilization report](FINAL_REPOSITORY_STABILIZATION_REPORT.md) and [file inventory](TRACKED_FILE_AUDIT.md) record the preceding implementation and verification.
 

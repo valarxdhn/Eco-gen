@@ -1,4 +1,4 @@
--- EcoGene Watch — Relational Supabase Migration (2026-12-06)
+-- EcoGene — Relational Supabase Migration (2026-12-06)
 -- Idempotent, safe to run on existing databases without dropping data.
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";

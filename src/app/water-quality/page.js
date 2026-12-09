@@ -4,7 +4,7 @@ import { WaterQualityResults } from "@/components/WaterQualityResults";
 import { ACTIVE_WATER_SCOPE, canonicalDistrict } from "@/lib/karnatakaScope";
 import { districtTable, captureDay } from "@/lib/wqmisPublished";
 
-export const metadata = { title: "Water Quality · EcoGene Watch" };
+export const metadata = { title: "Water Quality · EcoGene" };
 
 export default async function WaterQuality({ searchParams }) {
   const search = await searchParams;

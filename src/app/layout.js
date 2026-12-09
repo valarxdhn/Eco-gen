@@ -18,7 +18,7 @@ const notoDevanagari = Noto_Sans_Devanagari({
 });
 
 export const metadata = {
-  title: "EcoGene Watch · Karnataka Water Quality",
+  title: "EcoGene · Karnataka Water Quality",
   description:
     "Karnataka district water-quality reports, published sample results and historical groundwater monitoring.",
   manifest: "/manifest.webmanifest",

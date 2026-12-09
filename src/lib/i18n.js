@@ -40,7 +40,7 @@ export const TRANSLATIONS = {
     },
     disclaimer: {
       title: "Preliminary Monitoring Scope:",
-      body: "EcoGene Watch tracks physical turbidity (NTU) and Total Dissolved Solids (ppm) for community awareness. Sensor readings alone cannot certify drinking-water safety and do not detect radiation, DNA damage, or specific chemical/biological contaminants. Always rely on certified laboratory testing for safety decisions.",
+      body: "EcoGene tracks physical turbidity (NTU) and Total Dissolved Solids (ppm) for community awareness. Sensor readings alone cannot certify drinking-water safety and do not detect radiation, DNA damage, or specific chemical/biological contaminants. Always rely on certified laboratory testing for safety decisions.",
     },
     dashboard: {
       title: "Monitoring Dashboard",
@@ -105,7 +105,7 @@ export const TRANSLATIONS = {
     education: {
       title: "Education, Scientific Scope & Limitations",
       subtitle:
-        "Plain-language guide to what EcoGene Watch measures, why community participation matters, and the strict scientific boundaries of this prototype.",
+        "Plain-language guide to what EcoGene measures, why community participation matters, and the strict scientific boundaries of this prototype.",
       turbidityTitle: "1. What is Turbidity (NTU)?",
       turbidityBody:
         "Turbidity measures how cloudy or muddy water looks because of tiny suspended particles like silt, clay, or runoff, measured in NTU. Sudden cloudiness after rain or discharge is an early sign to inspect the water source.",
@@ -120,7 +120,7 @@ export const TRANSLATIONS = {
         "A quick sensor check gives an early warning only. A certified laboratory test is required to confirm whether water is actually safe to drink.",
       limitsTitle: "Strict Scientific Limitations & Future Scope",
       limitsLead:
-        "In regions with environmental risk histories such as Jadugoda, transparent monitoring is essential. However, EcoGene Watch is strictly a preliminary turbidity and TDS screening tool:",
+        "In regions with environmental risk histories such as Jadugoda, transparent monitoring is essential. However, EcoGene is strictly a preliminary turbidity and TDS screening tool:",
       limitsList: [
         "It does NOT detect radiation or radioactive contamination (in Jadugoda or elsewhere).",
         "It does NOT detect DNA damage, specific toxic chemicals, or all biological germs.",
@@ -166,7 +166,7 @@ export const TRANSLATIONS = {
     },
     disclaimer: {
       title: "ಪ್ರಾಥಮಿಕ ಪರಿಶೀಲನೆಯ ಮಿತಿ:",
-      body: "EcoGene Watch ಕೇವಲ ನೀರಿನ ಮಬ್ಬುತನ (NTU) ಮತ್ತು ಕರಗಿರುವ ಉಪ್ಪಿನಾಂಶ (TDS ppm) ಮಾತ್ರ ತೋರಿಸುತ್ತದೆ. ಈ ಸೆನ್ಸರ್ ಅಂಕಿಅಂಶಗಳಿಂದ ಮಾತ್ರ ನೀರು ಕುಡಿಯಲು ಸುರಕ್ಷಿತವೇ ಎಂದು ಹೇಳಲು ಸಾಧ್ಯವಿಲ್ಲ. ವಿಕಿರಣ, ಡಿಎನ್‌ಎ ಹಾನಿ ಅಥವಾ ರಾಸಾಯನಿಕ/ಸೂಕ್ಷ್ಮಾಣು ವಿಷವನ್ನು ಇದು ಪತ್ತೆಹಚ್ಚುವುದಿಲ್ಲ. ಕುಡಿಯುವ ನೀರಿನ ಸುರಕ್ಷತೆಗೆ ಅಧಿಕೃತ ಲ್ಯಾಬ್ ಪರೀಕ್ಷೆಯೇ ಅಂತಿಮ.",
+      body: "EcoGene ಕೇವಲ ನೀರಿನ ಮಬ್ಬುತನ (NTU) ಮತ್ತು ಕರಗಿರುವ ಉಪ್ಪಿನಾಂಶ (TDS ppm) ಮಾತ್ರ ತೋರಿಸುತ್ತದೆ. ಈ ಸೆನ್ಸರ್ ಅಂಕಿಅಂಶಗಳಿಂದ ಮಾತ್ರ ನೀರು ಕುಡಿಯಲು ಸುರಕ್ಷಿತವೇ ಎಂದು ಹೇಳಲು ಸಾಧ್ಯವಿಲ್ಲ. ವಿಕಿರಣ, ಡಿಎನ್‌ಎ ಹಾನಿ ಅಥವಾ ರಾಸಾಯನಿಕ/ಸೂಕ್ಷ್ಮಾಣು ವಿಷವನ್ನು ಇದು ಪತ್ತೆಹಚ್ಚುವುದಿಲ್ಲ. ಕುಡಿಯುವ ನೀರಿನ ಸುರಕ್ಷತೆಗೆ ಅಧಿಕೃತ ಲ್ಯಾಬ್ ಪರೀಕ್ಷೆಯೇ ಅಂತಿಮ.",
     },
     dashboard: {
       title: "ನೀರಿನ ಗುಣಮಟ್ಟದ ಮುಖಪುಟ",
@@ -246,7 +246,7 @@ export const TRANSLATIONS = {
         "ಸೆನ್ಸರ್ ಪರೀಕ್ಷೆ ತಕ್ಷಣದ ಪ್ರಾಥಮಿಕ ಎಚ್ಚರಿಕೆ ಮಾತ್ರ; ನೀರು ಕುಡಿಯಲು ಯೋಗ್ಯವೇ ಎಂಬುದನ್ನು ಅಧಿಕೃತ ಪ್ರಯೋಗಾಲಯ (Lab) ಪರೀಕ್ಷೆಯಿಂದ ಮಾತ್ರ ದೃಢಪಡಿಸಬಹುದು.",
       limitsTitle: "ವೈಜ್ಞಾನಿಕ ಮಿತಿಗಳು ಮತ್ತು ಮುಂದಿನ ಯೋಜನೆ",
       limitsLead:
-        "ಜಾಡುಗೋಡದಂತಹ ಪ್ರದೇಶಗಳಲ್ಲಿ ಪರಿಸರದ ಬಗ್ಗೆ ಎಚ್ಚರಿಕೆ ಅಗತ್ಯ. ಆದರೆ EcoGene Watch ಕೇವಲ ಪ್ರಾಥಮಿಕ ಮಬ್ಬುತನ ಮತ್ತು TDS ಪರಿಶೀಲನೆಗೆ ಮಾತ್ರ:",
+        "ಜಾಡುಗೋಡದಂತಹ ಪ್ರದೇಶಗಳಲ್ಲಿ ಪರಿಸರದ ಬಗ್ಗೆ ಎಚ್ಚರಿಕೆ ಅಗತ್ಯ. ಆದರೆ EcoGene ಕೇವಲ ಪ್ರಾಥಮಿಕ ಮಬ್ಬುತನ ಮತ್ತು TDS ಪರಿಶೀಲನೆಗೆ ಮಾತ್ರ:",
       limitsList: [
         "ಇದು ವಿಕಿರಣ (Radiation) ಅಥವಾ ವಿಕಿರಣಶೀಲ ಮಾಲಿನ್ಯವನ್ನು ಪತ್ತೆಹಚ್ಚುವುದಿಲ್ಲ.",
         "ಇದು ಡಿಎನ್‌ಎ ಹಾನಿ, ನಿರ್ದಿಷ್ಟ ವಿಷಕಾರಿ ರಾಸಾಯನಿಕಗಳು ಅಥವಾ ಎಲ್ಲಾ ರೋಗಾಣುಗಳನ್ನು ಪತ್ತೆಹಚ್ಚುವುದಿಲ್ಲ.",
@@ -292,7 +292,7 @@ export const TRANSLATIONS = {
     },
     disclaimer: {
       title: "शुरुआती जांच की सीमाएं:",
-      body: "EcoGene Watch केवल पानी का गंदलापन (NTU) और घुले हुए नमक/खनिज (TDS ppm) की शुरुआती जांच करता है। केवल इन नंबरों से यह पक्का नहीं होता कि पानी पीने लायक है। यह रेडिएशन, DNA नुकसान या किसी खास केमिकल/बीमारी के कीटाणु की जांच नहीं करता। पीने के पानी के लिए मान्यता प्राप्त लैब टेस्ट ही मान्य है।",
+      body: "EcoGene केवल पानी का गंदलापन (NTU) और घुले हुए नमक/खनिज (TDS ppm) की शुरुआती जांच करता है। केवल इन नंबरों से यह पक्का नहीं होता कि पानी पीने लायक है। यह रेडिएशन, DNA नुकसान या किसी खास केमिकल/बीमारी के कीटाणु की जांच नहीं करता। पीने के पानी के लिए मान्यता प्राप्त लैब टेस्ट ही मान्य है।",
     },
     dashboard: {
       title: "जल निगरानी डैशबोर्ड",
@@ -357,7 +357,7 @@ export const TRANSLATIONS = {
     education: {
       title: "जानकारी, वैज्ञानिक दायरा और सीमाएं",
       subtitle:
-        "EcoGene Watch क्या मापता है, लोगों की भागीदारी क्यों ज़रूरी है, और इस शुरुआती सिस्टम की सीमाएं क्या हैं।",
+        "EcoGene क्या मापता है, लोगों की भागीदारी क्यों ज़रूरी है, और इस शुरुआती सिस्टम की सीमाएं क्या हैं।",
       turbidityTitle: "1. गंदलापन (Turbidity - NTU) क्या है?",
       turbidityBody:
         "पानी में तैरती मिट्टी या बारीक कणों की वजह से पानी कितना धुंधला दिखता है, इसे NTU में मापा जाता है। बारिश के बाद अचानक गंदलापन बढ़ना सतर्क होने का शुरुआती संकेत है।",
@@ -372,7 +372,7 @@ export const TRANSLATIONS = {
         "सेंसर की जांच सिर्फ शुरुआती संकेत देती है; पानी पीने लायक है या नहीं, यह पक्का करने के लिए मान्यता प्राप्त लैब टेस्ट ज़रूरी है।",
       limitsTitle: "सख्त वैज्ञानिक सीमाएं और भविष्य की योजना",
       limitsLead:
-        "जादूगोड़ा जैसे संवेदनशील इलाकों में पारदर्शी निगरानी बहुत ज़रूरी है, लेकिन EcoGene Watch अभी केवल शुरुआती गंदलापन और TDS जांच उपकरण है:",
+        "जादूगोड़ा जैसे संवेदनशील इलाकों में पारदर्शी निगरानी बहुत ज़रूरी है, लेकिन EcoGene अभी केवल शुरुआती गंदलापन और TDS जांच उपकरण है:",
       limitsList: [
         "यह रेडिएशन या रेडियोधर्मी प्रदूषण (जादूगोड़ा या कहीं और) का पता नहीं लगाता।",
         "यह DNA नुकसान, किसी खास ज़हरीले केमिकल या सभी बैक्टीरिया की जांच नहीं करता।",

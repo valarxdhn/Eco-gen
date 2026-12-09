@@ -3,7 +3,7 @@ import { displayCount, panel, ReleaseHeader, SourceNote } from "@/components/Rel
 import { ACTIVE_WATER_SCOPE } from "@/lib/karnatakaScope";
 import { laboratoryCapture, laboratoryDirectory, laboratoryTesting } from "@/lib/wqmisPublished";
 
-export const metadata = { title: "Laboratories · EcoGene Watch" };
+export const metadata = { title: "Laboratories · EcoGene" };
 
 export default function Laboratories() {
   return <>

@@ -55,22 +55,22 @@ Baseline: the consolidated `master` tree plus stabilization changes. There is on
 | `data/official/wqmis-karnataka-2026-27-wq4.json` | Preserve wqmis karnataka 2026 27 wq4 | — | Archive, import source or provenance evidence | IMPORTANT | Keep | Retain original geography, identifiers and values |
 | `data/official/wqmis-karnataka-2026-27.json` | Preserve wqmis karnataka 2026 27 | — | Published source bundle | CRITICAL | Keep | Retain original geography, identifiers and values |
 | `docs/BUG_AND_RISK_REGISTER.md` | Bug and risk register | — | Current audit or operational reference | IMPORTANT | Keep | Retains verifiable project history |
-| `docs/COMPLETE_REPOSITORY_AUDIT.md` | EcoGene Watch · production deployment audit | — | Current audit or operational reference | IMPORTANT | Keep | Retains verifiable project history |
-| `docs/CONSOLIDATION_REPORT.md` | EcoGene Watch consolidation report | — | Current audit or operational reference | IMPORTANT | Keep | Retains verifiable project history |
+| `docs/COMPLETE_REPOSITORY_AUDIT.md` | EcoGene · production deployment audit | — | Current audit or operational reference | IMPORTANT | Keep | Retains verifiable project history |
+| `docs/CONSOLIDATION_REPORT.md` | EcoGene consolidation report | — | Current audit or operational reference | IMPORTANT | Keep | Retains verifiable project history |
 | `docs/DATA_SOURCE_AUDIT.md` | Data sources and measurement integrity | — | Current audit or operational reference | IMPORTANT | Keep | Retains verifiable project history |
 | `docs/FINAL_REPOSITORY_STABILIZATION_REPORT.md` | FINAL REPOSITORY STABILIZATION REPORT | — | Current audit or operational reference | IMPORTANT | Keep | Retains verifiable project history |
 | `docs/IMPLEMENTATION_ROADMAP.md` | Implementation roadmap | — | Current audit or operational reference | IMPORTANT | Keep | Retains verifiable project history |
-| `docs/REMEDIATION_STATUS.md` | EcoGene Watch remediation results | — | Current audit or operational reference | IMPORTANT | Keep | Retains verifiable project history |
+| `docs/REMEDIATION_STATUS.md` | EcoGene remediation results | — | Current audit or operational reference | IMPORTANT | Keep | Retains verifiable project history |
 | `docs/SUPABASE_DATABASE_AUDIT.md` | Supabase database audit | — | Current audit or operational reference | IMPORTANT | Keep | Retains verifiable project history |
 | `docs/TRACKED_FILE_AUDIT.md` | TRACKED FILE AUDIT | — | Current audit or operational reference | IMPORTANT | Keep | Retains verifiable project history |
 | `docs/WQMIS_DATA_EXTRACTION_REPORT.md` | JJM WQMIS Data Extraction & Integration Report | — | Current audit or operational reference | IMPORTANT | Keep | Retains verifiable project history |
 | `docs/history/ADDITIONAL_WATER_DATA_SOURCES_AUDIT.md` | Additional water data sources audit | — | Historical findings | OPTIONAL | Keep | Retains verifiable project history |
 | `docs/history/BOON_CGWB_GROUNDWATER_SOURCE_AUDIT.md` | Boon and CGWB groundwater source audit | — | Historical findings | OPTIONAL | Keep | Retains verifiable project history |
-| `docs/history/ECOGENE_WATCH_COMPLETE_AUDIT.md` | EcoGene Watch Complete Technical Audit | — | Historical findings | OPTIONAL | Keep | Retains verifiable project history |
-| `docs/history/ECOGENE_WATCH_DEMO_IMPLEMENTATION_REPORT.md` | EcoGene Watch Demo Implementation Report | — | Historical findings | OPTIONAL | Keep | Retains verifiable project history |
-| `docs/history/ECOGENE_WATCH_IMPLEMENTATION_REPORT.md` | EcoGene Watch Implementation Report | — | Historical findings | OPTIONAL | Keep | Retains verifiable project history |
+| `docs/history/ECOGENE_COMPLETE_AUDIT.md` | EcoGene Complete Technical Audit | — | Historical findings | OPTIONAL | Keep | Retains verifiable project history |
+| `docs/history/ECOGENE_DEMO_IMPLEMENTATION_REPORT.md` | EcoGene Demo Implementation Report | — | Historical findings | OPTIONAL | Keep | Retains verifiable project history |
+| `docs/history/ECOGENE_IMPLEMENTATION_REPORT.md` | EcoGene Implementation Report | — | Historical findings | OPTIONAL | Keep | Retains verifiable project history |
 | `docs/history/JAL_SHAKTI_DATA_INTEGRATION_REPORT.md` | Jal Shakti groundwater data integration | — | Historical findings | OPTIONAL | Keep | Retains verifiable project history |
-| `docs/history/SUPABASE_RLS_ACCESS_REPAIR_REPORT.md` | EcoGene Watch Supabase access repair | — | Historical findings | OPTIONAL | Keep | Retains verifiable project history |
+| `docs/history/SUPABASE_RLS_ACCESS_REPAIR_REPORT.md` | EcoGene Supabase access repair | — | Historical findings | OPTIONAL | Keep | Retains verifiable project history |
 | `eslint.config.mjs` | ESLint rule and ignore configuration | `eslint-config-next/core-web-vitals`, `eslint/config` | npm run lint | IMPORTANT | Keep | Required by CI |
 | `firmware/ecogene_esp32/ecogene_esp32.ino` | Integrate optional ESP32 hardware | ESP32 Arduino toolchain and ingestion API | Firmware flashed separately | OPTIONAL | Keep | Preserves supported hardware workflow |
 | `jsconfig.json` | JavaScript path aliases and editor configuration | — | Next.js and editor | CRITICAL | Keep | Runtime imports depend on configured aliases |

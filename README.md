@@ -1,6 +1,6 @@
-# EcoGene Watch
+# EcoGene
 
-EcoGene Watch is a software-only water-quality information platform. It brings together government water-quality records, laboratory results, community reports, and mapped water infrastructure. Physical sensors and ESP32 devices are not required for current operation.
+EcoGene is a software-only water-quality information platform. It brings together government water-quality records, laboratory results, community reports, and mapped water infrastructure. Physical sensors and ESP32 devices are not required for current operation.
 
 ## What it includes
 

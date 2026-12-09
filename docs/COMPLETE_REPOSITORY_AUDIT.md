@@ -1,4 +1,4 @@
-# EcoGene Watch · production deployment audit
+# EcoGene · production deployment audit
 
 **8 December 2026 · PARTIALLY FUNCTIONAL · release approval withheld.**
 
@@ -12,13 +12,13 @@ This is a read-only audit of the current working tree, including uncommitted cod
 
 ## Checkout and architecture
 
-Local branch fix/audit-and-real-data-flow tracked origin/fix/audit-and-real-data-flow. HEAD 53d1ded “Initial commit: EcoGene Watch”; preceding de7e59e “Initial commit from Create Next App”. Fetch/push remote https://github.com/valarxdhn/Eco-gen.git. Local tracking state was inspected without fetch or reset. Remote head freshness is unverified.
+Local branch fix/audit-and-real-data-flow tracked origin/fix/audit-and-real-data-flow. HEAD 53d1ded (initial project commit); preceding de7e59e “Initial commit from Create Next App”. Fetch/push remote https://github.com/valarxdhn/Eco-gen.git. Local tracking state was inspected without fetch or reset. Remote head freshness is unverified.
 
 Existing modified files and untracked inputs, captured separately from the audit documents:
 
 ```text
 .env.example
-docs/history/ECOGENE_WATCH_IMPLEMENTATION_REPORT.md
+docs/history/ECOGENE_IMPLEMENTATION_REPORT.md
 README.md
 package-lock.json
 package.json

@@ -38,9 +38,9 @@ export async function dispatchCriticalNotification({ title, body, metadata = {} 
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: "EcoGene Watch <alerts@ecogene-watch.local>",
+          from: "EcoGene <alerts@ecogene-watch.local>",
           to: [recipient],
-          subject: `[EcoGene Watch] ${title}`,
+          subject: `[EcoGene] ${title}`,
           text: `${body}\n\nTimestamp (UTC): ${new Date().toISOString()}`,
         }),
         signal: AbortSignal.timeout(5000),

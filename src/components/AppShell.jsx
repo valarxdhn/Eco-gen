@@ -37,7 +37,7 @@ export function AppShell({ children }) {
         <div className="eco-sidebar-inner">
           <Link href="/" onClick={() => setOpen(false)} className="eco-brand">
             <span className="eco-brand-mark"><Droplets aria-hidden="true" size={21} /></span>
-            <span>EcoGene <span className="eco-brand-secondary">Watch</span></span>
+            <span>EcoGene</span>
           </Link>
           <button ref={toggle} type="button" aria-expanded={open} aria-controls="site-navigation" aria-label="Toggle navigation"
             onClick={() => setOpen(value => !value)} className="eco-menu-toggle">
@@ -60,7 +60,7 @@ export function AppShell({ children }) {
       </header>
       <div className="eco-content">
       <div className="eco-topbar no-print"><div className="eco-frame">
-        <span>{current?.[1] ?? (staff ? "Staff tools" : "EcoGene Watch")}</span>
+        <span>{current?.[1] ?? (staff ? "Staff tools" : "EcoGene")}</span>
         <span className="eco-scope"><Map aria-hidden="true" size={14} /> Karnataka</span>
       </div></div>
       <div className="eco-frame no-print flex justify-end gap-2 pt-4" role="group" aria-label="Language selection">
@@ -69,7 +69,7 @@ export function AppShell({ children }) {
       </div>
       <main id="main-content" tabIndex={-1} className="eco-frame eco-main">{children}</main>
       <footer className="eco-frame eco-footer no-print">
-        <span>EcoGene Watch</span><Link href="/sources">Data sources and coverage</Link>
+        <span>EcoGene</span><Link href="/sources">Data sources and coverage</Link>
       </footer>
       </div>
     </div>

@@ -1,4 +1,4 @@
--- EcoGene Watch live reconciliation
+-- EcoGene live reconciliation
 -- Idempotent read-only audit draft: APPLY ONLY AFTER REVIEW AND EXPLICIT APPROVAL.
 -- This migration does not drop or truncate tables and does not fabricate records.
 

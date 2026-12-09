@@ -1,4 +1,4 @@
-# EcoGene Watch repository stabilization
+# EcoGene repository stabilization
 
 Audit date: 9 December 2026.
 

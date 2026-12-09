@@ -55,7 +55,7 @@ export function getDemoStore() {
     );
   if (!demoAllowed) {
     throw new Error(
-      "Local demo persistence is disabled. Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY before using EcoGene Watch."
+      "Local demo persistence is disabled. Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY before using EcoGene."
     );
   }
   if (!globalThis.__ecogeneCleanStore) {

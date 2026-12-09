@@ -1,4 +1,4 @@
-# EcoGene Watch Implementation Report
+# EcoGene Implementation Report
 
 **Updated:** 7 December 2026
 

@@ -8,7 +8,7 @@ const OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
 function getOpenRouterHeaders() {
   return {
     "HTTP-Referer": process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
-    "X-Title": "EcoGene Watch",
+    "X-Title": "EcoGene",
   };
 }
 

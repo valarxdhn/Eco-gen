@@ -86,7 +86,7 @@ export async function initWqmisSession(
   partialParams = { type: "1" }
 ) {
   const pageRes = await fetchWithRetry(`${WQMIS_BASE_URL}${pagePath}`, {
-    headers: { "User-Agent": "EcoGeneWatch/1.0 (Public Water Quality Sync)", Accept: "text/html" },
+    headers: { "User-Agent": "EcoGene/1.0 (Public Water Quality Sync)", Accept: "text/html" },
   });
   const cookieHeader = extractCookies(pageRes);
   const html = await pageRes.text();
@@ -97,7 +97,7 @@ export async function initWqmisSession(
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
-        "User-Agent": "EcoGeneWatch/1.0 (Public Water Quality Sync)",
+        "User-Agent": "EcoGene/1.0 (Public Water Quality Sync)",
         ...(cookieHeader ? { Cookie: cookieHeader } : {}),
       },
       body: new URLSearchParams(partialParams),
@@ -288,7 +288,7 @@ function computeContaminationStatus(core, additionalParams, { pType, remedialDat
 }
 
 /**
- * Normalize one WQ2 sample row into EcoGene Watch's wqmis_normalized_records shape.
+ * Normalize one WQ2 sample row into EcoGene's wqmis_normalized_records shape.
  */
 export function normalizeWq2SampleRow(sampleRow, villageRow, { state, financialYear, pType }) {
   const sampleId = String(sampleRow.SampleId || "").trim();

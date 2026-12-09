@@ -1,4 +1,4 @@
--- EcoGene Watch — WQMIS Normalized Records Missing Columns (2026-12-06)
+-- EcoGene — WQMIS Normalized Records Missing Columns (2026-12-06)
 -- Adds columns that the application expects but the deployed Supabase schema lacks.
 -- Idempotent: safe to re-run, preserves existing records.
 
