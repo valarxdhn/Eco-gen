@@ -69,7 +69,9 @@ export function WaterQualityResults({ districts, captured, initialDistrict, init
           return <article className={panel} key={sample.id}>
             <div className="eco-reading-head">
               <p className="eco-reading-method">{sample.sample_source === "ftk" ? "Field test kit screening" : "Laboratory result"}</p>
-              <h2 className="eco-card-title break-words">{[place.village, place.gram_panchayat, place.block, place.district].filter(Boolean).join(" · ")}</h2>
+              <h2 className="eco-card-title break-words">{[place.village, place.gram_panchayat].filter(Boolean).join(" · ") || "Sample location"}</h2>
+              <p className="text-sm">{[place.block && `Block: ${place.block}`, place.district && `District: ${place.district}`].filter(Boolean).join(" · ")}</p>
+              <p className="break-all text-sm"><strong>Sample ID:</strong> {sample.sample_id || "Unavailable"}</p>
               {sample.laboratory_name && <p className="text-sm text-[#50665c]">{sample.laboratory_name}</p>}
               <p className="flex items-start gap-2 text-sm text-[#50665c]">
                 <CalendarDays className="mt-0.5 shrink-0" aria-hidden="true" size={15} />
@@ -81,7 +83,7 @@ export function WaterQualityResults({ districts, captured, initialDistrict, init
                 <dt>{result.parameter_name}</dt><dd>{result.measured_value}{result.unit ? ` ${result.unit}` : " · Unit unavailable"}</dd>
               </div>)}
             </dl>
-            <p className="mt-3 break-all text-xs text-[#50665c]">Sample {sample.sample_id}</p>
+
             <SourceNote link={sample.source_url} label="WQMIS source" />
           </article>;
         })}
