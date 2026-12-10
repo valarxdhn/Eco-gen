@@ -1,3 +1,4 @@
+import { laboratoryDirectory, laboratoryCapture } from "../wqmisPublished.js";
 import {
   canonicalDistrict,
   scopeKarnatakaQuery,
@@ -44,6 +45,26 @@ const sampleUnits = {
 export async function evidence(question, district, getClient, signal) {
   const records = [],
     notes = [];
+  const labQuestion = /\blab(?:s|orator(?:y|ies))?\b|ಪ್ರಯೋಗಾಲಯ/i.test(question);
+  const directoryIntent = /near|where|find|directory|list|address|contact|facility|facilities|which|how many|ಹತ್ತಿರ|ಎಲ್ಲಿ/i.test(question) ||
+    (labQuestion && district && !/results?|readings?|samples?|measured|measurement/i.test(question));
+  const testingService = /where.{0,70}(?:test.{0,25}water|water.{0,25}test)|where.{0,50}(?:submit|send).{0,30}sample/i.test(question);
+  if (((labQuestion && directoryIntent) || testingService) && !/lab(?:oratory)? (?:results?|readings?)|sample measurements/i.test(question)) {
+    if (!district) return { records, notes: ["Ask which Karnataka district the user wants to search."] };
+    const entry = laboratoryDirectory?.records.find(row => canonicalDistrict(row.district) === district);
+    if (entry) records.push({ district, value: entry.metrics.laboratories, unit: "listed laboratories",
+      date: laboratoryCapture, source: "WQMIS WQ3 laboratory directory", reference: laboratoryDirectory.source_url });
+    if (district === "Dakshina Kannada") {
+      for (const [location, address] of [
+        ["RDW&SD district water testing laboratory, Mangaluru", "Zilla Panchayat building, Kottara, Mangaluru 575006"],
+        ["RDW&SD sub-divisional water testing laboratory, Puttur", "Assistant Executive Engineer’s office, Darbe, Puttur 574202"],
+        ["RDW&SD water testing laboratory, Belthangady", "Near the MLA office, Belthangady 574214"],
+      ]) records.push({ district, location, address, source: "JJM WQMIS facility directory",
+        reference: "https://ejalshakti.gov.in/WQMIS/Main/lab_parameterlist?st_id=15" });
+    }
+    notes.push("District directory coverage. Distance, opening hours and public sample acceptance are unverified.");
+    return { records, notes };
+  }
   const groundwater =
     /groundwater|ground water|water table|well depth|ಅಂತರ್ಜಲ/i.test(question);
   const rainfall = /rain|ಮಳೆ/i.test(question);
