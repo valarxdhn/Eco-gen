@@ -7,6 +7,18 @@ import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
 import { ACTIVE_WATER_SCOPE } from "@/lib/karnatakaScope";
 import { displayCount, displayDay, panel, SourceNote } from "./ReleaseLayout";
 
+function groupByPlace(samples) {
+  const groups = new Map();
+  for (const sample of samples) {
+    const place = sample.locations || {};
+    const fields = [place.state, place.district, place.block, place.gram_panchayat, place.village, place.station_name];
+    const key = fields.some(Boolean) ? JSON.stringify(fields) : sample.id;
+    if (!groups.has(key)) groups.set(key, { key, place, samples: [] });
+    groups.get(key).samples.push(sample);
+  }
+  return [...groups.values()];
+}
+
 export function WaterQualityResults({ districts, captured, initialDistrict, initialSource }) {
   const [query, setQuery] = useState({ district: initialDistrict, source: initialSource, page: 1 });
   const [response, setResponse] = useState(null);
@@ -64,14 +76,16 @@ export function WaterQualityResults({ districts, captured, initialDistrict, init
     {current?.data && <>
       <p className="eco-status mb-2" role="status">{current.data.total ? `${displayCount(current.data.total)} matching ${current.data.total === 1 ? "sample" : "samples"} · Page ${page}` : "No individual sample measurements are available here for this district and test-method selection in FY 2026–27."}</p>
       <div className="grid gap-4 md:grid-cols-2">
-        {current.data.samples.map(sample => {
-          const place = sample.locations;
-          return <article className={panel} key={sample.id}>
-            <div className="eco-reading-head">
-              <p className="eco-reading-method">{sample.sample_source === "ftk" ? "Field test kit screening" : "Laboratory result"}</p>
-              <h2 className="eco-card-title break-words">{[place.village, place.gram_panchayat].filter(Boolean).join(" · ") || "Sample location"}</h2>
-              <p className="text-sm">{[place.block && `Block: ${place.block}`, place.district && `District: ${place.district}`].filter(Boolean).join(" · ")}</p>
-              <p className="break-all text-sm"><strong>Sample ID:</strong> {sample.sample_id || "Unavailable"}</p>
+        {groupByPlace(current.data.samples).map(({ key, place, samples }) => (
+          <article className={panel} key={key}>
+            <h3 className="eco-card-title break-words">{[place.village, place.gram_panchayat].filter(Boolean).join(" · ") || place.station_name || "Sample location"}</h3>
+            <p className="text-sm">{place.block && place.block === place.district
+              ? `Block and district: ${place.district}`
+              : [place.block && `Block: ${place.block}`, place.district && `District: ${place.district}`].filter(Boolean).join(" · ")}</p>
+            {samples.map(sample => (
+            <details key={sample.id} open={samples.length === 1} className="mt-3 border-t pt-2">
+              <summary className="cursor-pointer break-words"><strong>Sample ID: {sample.sample_id || "Unavailable"}</strong> · {sample.sample_source === "ftk" ? "Field test kit screening" : "Laboratory result"}</summary>
+              <div className="eco-reading-head">
               {sample.laboratory_name && <p className="text-sm text-[#50665c]">{sample.laboratory_name}</p>}
               <p className="flex items-start gap-2 text-sm text-[#50665c]">
                 <CalendarDays className="mt-0.5 shrink-0" aria-hidden="true" size={15} />
@@ -85,8 +99,10 @@ export function WaterQualityResults({ districts, captured, initialDistrict, init
             </dl>
 
             <SourceNote link={sample.source_url} label="WQMIS source" />
-          </article>;
-        })}
+            </details>
+            ))}
+          </article>
+        ))}
       </div>
       {current.data.total > current.data.limit && <nav aria-label="Sample pages" className="mt-5 flex gap-3">
         <button type="button" className="eco-page-action disabled:opacity-60" disabled={page === 1}
