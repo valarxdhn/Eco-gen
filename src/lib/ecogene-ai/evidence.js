@@ -57,7 +57,7 @@ export async function evidence(question, district, getClient, signal) {
       date: laboratoryCapture, source: "WQMIS WQ3 laboratory directory", reference: laboratoryDirectory.source_url });
     const listing = entry && facilitiesByDistrict[entry.district_id];
     for (const facility of listing?.facilities || []) {
-      records.push({ district, location: facility.name, address: facility.address,
+      records.push({ district, location: facility.name, address: facility.address, facilityType: facility.type,
         source: "JJM WQMIS facility directory", reference: listing.reference });
     }
     notes.push("District directory coverage. Distance, opening hours and public sample acceptance are unverified.");

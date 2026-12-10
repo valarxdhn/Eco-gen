@@ -5,15 +5,18 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Bagalakote",
-        "address": "RDW&SD LAB, BAGALKOT District Water Quality Testing Laboratory , Vidhyagiri, 17th Cross, Near Hanuman Temple , garden backside , Bagalkot"
+        "address": "RDW&SD LAB, BAGALKOT District Water Quality Testing Laboratory , Vidhyagiri, 17th Cross, Near Hanuman Temple , garden backside , Bagalkot",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Hungund",
-        "address": "Taluka Water Quality Testing Laboratory , Ilakal road , behind Thalsidhar office , Government College Building, Hungund"
+        "address": "Taluka Water Quality Testing Laboratory , Ilakal road , behind Thalsidhar office , Government College Building, Hungund",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Jamakhandi",
-        "address": "House no:10, behind GLBC quarters, Sharada Nagar, Jamkhandi"
+        "address": "House no:10, behind GLBC quarters, Sharada Nagar, Jamkhandi",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -23,11 +26,13 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Ballari",
-        "address": "RDW&SD, Bellary at ZP premises, Fort, Ballari District"
+        "address": "RDW&SD, Bellary at ZP premises, Fort, Ballari District",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Sandur",
-        "address": "Behind PRED Sub Division Office"
+        "address": "Behind PRED Sub Division Office",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -37,23 +42,28 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Belagavi",
-        "address": "RDW&SD District lab, PRED Building Krishna devaraya circle Belagavi"
+        "address": "RDW&SD District lab, PRED Building Krishna devaraya circle Belagavi",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Chikkodi",
-        "address": "Executive engineer RDWS & Division Chikodi near NM road ZP compound Chikodi 591201"
+        "address": "Executive engineer RDWS & Division Chikodi near NM road ZP compound Chikodi 591201",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Athani",
-        "address": "Near GOVT Hospital PWD Office Compound Athani"
+        "address": "Near GOVT Hospital PWD Office Compound Athani",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Gokak",
-        "address": "Near Basaveshwar Circle Infront JSS College Gokak 591307"
+        "address": "Near Basaveshwar Circle Infront JSS College Gokak 591307",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Soundathi",
-        "address": "RDW&SD Sub Division, near Shivaji Circle PWD compound Saundatti. Belgavi"
+        "address": "RDW&SD Sub Division, near Shivaji Circle PWD compound Saundatti. Belgavi",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -63,7 +73,8 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Bengaluru Rural",
-        "address": "RDW&SD District Level Water sample Testing laboratory, Opposite New KSRTC bus depot, Taluk Panchayath Compound Doddaballapur -561203"
+        "address": "RDW&SD District Level Water sample Testing laboratory, Opposite New KSRTC bus depot, Taluk Panchayath Compound Doddaballapur -561203",
+        "type": "DISTRICT LEVEL"
       }
     ]
   },
@@ -73,7 +84,8 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Bengaluru Urban",
-        "address": "RDW&SD, GROUND FLOOR, ZP BUILDING, S KARIYAPPA ROAD, BANASHANKARI, BANGALORE-560070"
+        "address": "RDW&SD, GROUND FLOOR, ZP BUILDING, S KARIYAPPA ROAD, BANASHANKARI, BANGALORE-560070",
+        "type": "DISTRICT LEVEL"
       }
     ]
   },
@@ -83,15 +95,18 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Bidar",
-        "address": "RDW&S DISTRICT WATER QUALITY TESTING LABORATORY, OLD VETERINARY HOSPITAL, BEHIND ZP OFFICE,OLD CITY, BIDAR"
+        "address": "RDW&S DISTRICT WATER QUALITY TESTING LABORATORY, OLD VETERINARY HOSPITAL, BEHIND ZP OFFICE,OLD CITY, BIDAR",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Aurad",
-        "address": "RDW&SD Subdivision office #73 apmc yard, opposite to DCC bank Aurad B"
+        "address": "RDW&SD Subdivision office #73 apmc yard, opposite to DCC bank Aurad B",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Humnabad",
-        "address": "Taluka Panchayath office, old building, opp. to court, Near SBI Bank, Tharmaidan, Humnabad - 585330"
+        "address": "Taluka Panchayath office, old building, opp. to court, Near SBI Bank, Tharmaidan, Humnabad - 585330",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -101,19 +116,23 @@
     "facilities": [
       {
         "name": "PALYA MVS WTP LAB",
-        "address": "Koludevana gudda near indira gandhi school palya, kollegala taluk"
+        "address": "Koludevana gudda near indira gandhi school palya, kollegala taluk",
+        "type": "WTP Lab"
       },
       {
         "name": "Water testing laboratory, WTP Near Moorarji Desai School, Jannur Road, Ummathuru village, Chamarajanagara.",
-        "address": "RDW&SD WTP Near Moorarji Desai School, Jannur Road, Ummathuru village, Chamarajanagara."
+        "address": "RDW&SD WTP Near Moorarji Desai School, Jannur Road, Ummathuru village, Chamarajanagara.",
+        "type": "WTP Lab"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Chamarajanagar",
-        "address": "Executive Engineer, RDW &SD PRED Building ,Court Road ,Chamarajanagar-571313"
+        "address": "Executive Engineer, RDW &SD PRED Building ,Court Road ,Chamarajanagar-571313",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Kollegal",
-        "address": "RDWSD SUB DIVISION PREMISES, KOLLEGAL 571440"
+        "address": "RDWSD SUB DIVISION PREMISES, KOLLEGAL 571440",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -123,15 +142,18 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Chikkaballapura",
-        "address": "Rural drinking water and sanitation division water quality testing lab chickaballapur, MG Road, opp Pillappa complex, beside to Panchayath raj & engineering division Chickaballapur (T)&(D)-562101"
+        "address": "Rural drinking water and sanitation division water quality testing lab chickaballapur, MG Road, opp Pillappa complex, beside to Panchayath raj & engineering division Chickaballapur (T)&(D)-562101",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Chintamani",
-        "address": "RDWSD NR extension old LIC office Road Chintamani-563125"
+        "address": "RDWSD NR extension old LIC office Road Chintamani-563125",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Gowribidanur",
-        "address": "RURAL DRINKING WATER AND SANITATION DEPARTMENT,GOWRIBIDANUR"
+        "address": "RURAL DRINKING WATER AND SANITATION DEPARTMENT,GOWRIBIDANUR",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -141,15 +163,18 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Chikkamagalur",
-        "address": "District Water Testing Lab, Rural Drinking Water Supply Division, Zilla Panchayath, Chickmagalur"
+        "address": "District Water Testing Lab, Rural Drinking Water Supply Division, Zilla Panchayath, Chickmagalur",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Kadur",
-        "address": "AEE officeRural water drinking and sanitation department subdivision Kiran comlex ,U B ROAD kadurkadur(t),chikmagalore(d)"
+        "address": "AEE officeRural water drinking and sanitation department subdivision Kiran comlex ,U B ROAD kadurkadur(t),chikmagalore(d)",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Koppa",
-        "address": "Assistant Executive Engineer, Rdwssd ,balagadi ,Koppa Sub division, koppa, Chickamagaluru (D) - 577126"
+        "address": "Assistant Executive Engineer, Rdwssd ,balagadi ,Koppa Sub division, koppa, Chickamagaluru (D) - 577126",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -159,15 +184,18 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Chitradurga",
-        "address": "ZILLA PANCHAYATH OFFICE ROAD,PRASHANTH NAGAR,CHITRADURGA-577501"
+        "address": "ZILLA PANCHAYATH OFFICE ROAD,PRASHANTH NAGAR,CHITRADURGA-577501",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Challakere",
-        "address": "Sinchu Niliya 1st cross Somuguudu road near urban helath center challakere town chitradurga district"
+        "address": "Sinchu Niliya 1st cross Somuguudu road near urban helath center challakere town chitradurga district",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Hosadurga",
-        "address": "Sri Dattatreya Nilaya, Vidya Nagara 1st Cross, Hossdurga"
+        "address": "Sri Dattatreya Nilaya, Vidya Nagara 1st Cross, Hossdurga",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -177,47 +205,58 @@
     "facilities": [
       {
         "name": "Karopady (Kanchinadkapadavu)",
-        "address": "R2V2+H6, Kanchinadka Padavu , Karnataka"
+        "address": "R2V2+H6, Kanchinadka Padavu , Karnataka",
+        "type": "WTP Lab"
       },
       {
         "name": "KINNIGOLI",
-        "address": "Kollurupadavu , Karnataka"
+        "address": "Kollurupadavu , Karnataka",
+        "type": "WTP Lab"
       },
       {
         "name": "MALAVOOR",
-        "address": "Malavoor water treatment plant"
+        "address": "Malavoor water treatment plant",
+        "type": "WTP Lab"
       },
       {
         "name": "Mani (Gadiyara)",
-        "address": "Gadiyara , Bantwal Taluk , Karnataka"
+        "address": "Gadiyara , Bantwal Taluk , Karnataka",
+        "type": "WTP Lab"
       },
       {
         "name": "MOODABIDRE",
-        "address": "Moodabidri Water Treatment Plant"
+        "address": "Moodabidri Water Treatment Plant",
+        "type": "WTP Lab"
       },
       {
         "name": "Narikombu (Mundajera)",
-        "address": "Moondajera , Bantwal Taluk , Karnataka"
+        "address": "Moondajera , Bantwal Taluk , Karnataka",
+        "type": "WTP Lab"
       },
       {
         "name": "Sangabettu (Kerebali)",
-        "address": "Water Treatment Plant Sangabettu,, Bantwal Taluk , Karnataka"
+        "address": "Water Treatment Plant Sangabettu,, Bantwal Taluk , Karnataka",
+        "type": "WTP Lab"
       },
       {
         "name": "Sarapady (Tekkikadu)",
-        "address": "Water Treatment Plant Tekkikadu Sarapady, Bantwal Taluk , Karnataka,"
+        "address": "Water Treatment Plant Tekkikadu Sarapady, Bantwal Taluk , Karnataka,",
+        "type": "WTP Lab"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Dakshina Kannada",
-        "address": "Dakshin Kannada District Lab, Zilla Panchayat building, Kottara, Mangalore- 575006"
+        "address": "Dakshin Kannada District Lab, Zilla Panchayat building, Kottara, Mangalore- 575006",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Belthangady",
-        "address": "Rdwsd Laboratory near to MLA office beltangady 574214, Dakshina kannada"
+        "address": "Rdwsd Laboratory near to MLA office beltangady 574214, Dakshina kannada",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "Sub Divisional Water Quality Testing Laboratory ,Puttur, RDW&SD",
-        "address": "O/o Assistant Executive Engineer RDW&SD , Darbe, Puttur 574202"
+        "address": "O/o Assistant Executive Engineer RDW&SD , Darbe, Puttur 574202",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -227,11 +266,13 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Davanagere",
-        "address": "DAVANGERE ZILLA PANCHAYATA NH-4 ROAD DAVANGERE"
+        "address": "DAVANGERE ZILLA PANCHAYATA NH-4 ROAD DAVANGERE",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Channagiri",
-        "address": "TALUK PANCHAYATHI BUILDING NH 13 OPP IB CHANNAGIRI PIN 577213"
+        "address": "TALUK PANCHAYATHI BUILDING NH 13 OPP IB CHANNAGIRI PIN 577213",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -241,11 +282,13 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Dharwad",
-        "address": "Haliyal Road Durga Colony,Near Bendre Collage ,PRE Sub Division 1st floor Dharwad 580001"
+        "address": "Haliyal Road Durga Colony,Near Bendre Collage ,PRE Sub Division 1st floor Dharwad 580001",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Kalaghatgi",
-        "address": "Vidyagiri, Kalaghatagi"
+        "address": "Vidyagiri, Kalaghatagi",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -255,15 +298,18 @@
     "facilities": [
       {
         "name": "Gadag District DBOT Package-1 Water Quality Testing Laboratory",
-        "address": "DBOT Package -1 Achamatti Cross Chikkanaragunda Tq.Naragunda Districr Gadag"
+        "address": "DBOT Package -1 Achamatti Cross Chikkanaragunda Tq.Naragunda Districr Gadag",
+        "type": "WTP Lab"
       },
       {
         "name": "Gadag District DBOT Package-2 Water Quality Testing Laboratory",
-        "address": "DBOT Package-2 At:Jyalawadagi Post Mundavada Tq.Mundaragi District: Gadag"
+        "address": "DBOT Package-2 At:Jyalawadagi Post Mundavada Tq.Mundaragi District: Gadag",
+        "type": "WTP Lab"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Gadag",
-        "address": "RURAL DRINKING WATER AND SANITATION DEPARTMENT GADAG. DISTRICT WATER QUALITY TESTING LABORATORY O/o Executive Engineer, Industrial estate, Hubballi road GADAG 582103"
+        "address": "RURAL DRINKING WATER AND SANITATION DEPARTMENT GADAG. DISTRICT WATER QUALITY TESTING LABORATORY O/o Executive Engineer, Industrial estate, Hubballi road GADAG 582103",
+        "type": "DISTRICT LEVEL"
       }
     ]
   },
@@ -273,23 +319,28 @@
     "facilities": [
       {
         "name": "Gandasi lab",
-        "address": "Gandasi lab,lalanakere gp,Arasikere tq,Hassan"
+        "address": "Gandasi lab,lalanakere gp,Arasikere tq,Hassan",
+        "type": "WTP Lab"
       },
       {
         "name": "Shanatigrama DBOT Lab",
-        "address": "Shantigrama WTP, Haradanahalli Village, Halekote GP, Hassan"
+        "address": "Shantigrama WTP, Haradanahalli Village, Halekote GP, Hassan",
+        "type": "WTP Lab"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Hassan",
-        "address": "Rural Drinking Water And Sanitation Department ,Zilla Panchayat Office, Hassan"
+        "address": "Rural Drinking Water And Sanitation Department ,Zilla Panchayat Office, Hassan",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Arasikere",
-        "address": "RDWS&SD sub division lab, in old IB BH road arsikere 573103"
+        "address": "RDWS&SD sub division lab, in old IB BH road arsikere 573103",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Holenarasipura",
-        "address": "RDWSD OFFICE HOLENARASIPURA"
+        "address": "RDWSD OFFICE HOLENARASIPURA",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -299,15 +350,18 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Haveri",
-        "address": "Executive engineer Rural drinking water and sanitation division, Vidyanagar old ZP compound, near Vartabhavan, Haveri- 581110"
+        "address": "Executive engineer Rural drinking water and sanitation division, Vidyanagar old ZP compound, near Vartabhavan, Haveri- 581110",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Ranibennur",
-        "address": "Assistant Executive Engineer,Rural Drinking Water & Sanitation,Sub Division, IBCompound,IBPremises ,Ranebennur-581115"
+        "address": "Assistant Executive Engineer,Rural Drinking Water & Sanitation,Sub Division, IBCompound,IBPremises ,Ranebennur-581115",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Shiggaon",
-        "address": "C/o Office of the Assistant Executive Engineer, Rural Drinking Water and Sanitation Department, Sub Division Shiggaon 581205"
+        "address": "C/o Office of the Assistant Executive Engineer, Rural Drinking Water and Sanitation Department, Sub Division Shiggaon 581205",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -317,15 +371,18 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Kalaburagi",
-        "address": "Opposite KGB Bank , kushnoor Road, Kalburgi 585105"
+        "address": "Opposite KGB Bank , kushnoor Road, Kalburgi 585105",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Jewargi",
-        "address": "Assistant Executive Engineer, RDW&SD Sub division, Room No 203, Mini Vidhana Soudha 2nd floor, Shahapur Road, Jewargi - 585 310"
+        "address": "Assistant Executive Engineer, RDW&SD Sub division, Room No 203, Mini Vidhana Soudha 2nd floor, Shahapur Road, Jewargi - 585 310",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Sedam",
-        "address": "Rural drinking water and sanitation department PWD office campus gulbarga cross sedam"
+        "address": "Rural drinking water and sanitation department PWD office campus gulbarga cross sedam",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -335,11 +392,13 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Kodagu",
-        "address": "RDW&SD, ZILLA PANCHAYATH OFFICE, SOMWARPET, SOMWARPET (TQ), KODAGU (DIST)"
+        "address": "RDW&SD, ZILLA PANCHAYATH OFFICE, SOMWARPET, SOMWARPET (TQ), KODAGU (DIST)",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Virajapet",
-        "address": "Assistant Executive Engineer, Rural Drinking Water and Sanitation Department, Subdivision Office, Ponnampet, Virajpete (Tq), Kodagu (District)"
+        "address": "Assistant Executive Engineer, Rural Drinking Water and Sanitation Department, Subdivision Office, Ponnampet, Virajpete (Tq), Kodagu (District)",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -349,15 +408,18 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Kolar",
-        "address": "Vijayashree Nilaya, kolar bypass,Near royal Enfield showroom, Kolar 563102."
+        "address": "Vijayashree Nilaya, kolar bypass,Near royal Enfield showroom, Kolar 563102.",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Bangarpete",
-        "address": "chandrareddy complex near kuvempu circle,BANGARAPET-563114"
+        "address": "chandrareddy complex near kuvempu circle,BANGARAPET-563114",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Srinivasapura",
-        "address": "RDWSD,MARUTHI NAGARA,2nd CROSS,SRINIVASAPURA"
+        "address": "RDWSD,MARUTHI NAGARA,2nd CROSS,SRINIVASAPURA",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -367,15 +429,18 @@
     "facilities": [
       {
         "name": "KOPPAL DBOT WTP LAB",
-        "address": "Koppal WSP Project DBOT Water Treatment Plant Mannerhal Village Hanmasagar - 583281 Kushtagi Taluk Koppal district Karnataka State"
+        "address": "Koppal WSP Project DBOT Water Treatment Plant Mannerhal Village Hanmasagar - 583281 Kushtagi Taluk Koppal district Karnataka State",
+        "type": "WTP Lab"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Koppala",
-        "address": "Executive engineer RDW&SD, Taluk Office compound, Vignana Bhavana Koppala"
+        "address": "Executive engineer RDW&SD, Taluk Office compound, Vignana Bhavana Koppala",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Kustagi",
-        "address": "Shree Siddalingappa S/O Thotappa Pattanashettira, Ward No01,Krushangiri colony, Kustagi"
+        "address": "Shree Siddalingappa S/O Thotappa Pattanashettira, Ward No01,Krushangiri colony, Kustagi",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -385,15 +450,18 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Mandya",
-        "address": "RURAL WATER SUPPLY & SANITATION DIVISION LABORATORY,BANNUR ROAD,OPP RURAL POLICE STATION MANDYA"
+        "address": "RURAL WATER SUPPLY & SANITATION DIVISION LABORATORY,BANNUR ROAD,OPP RURAL POLICE STATION MANDYA",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Nagamangala",
-        "address": "HLBC GUEST HOUSE , Near Taluk panchayath NAGAMANGALA"
+        "address": "HLBC GUEST HOUSE , Near Taluk panchayath NAGAMANGALA",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Pandavapura",
-        "address": "COURT ROAD PRED SUB DIVISION BUILDING ,NEAR COURT PANDAVAPURA"
+        "address": "COURT ROAD PRED SUB DIVISION BUILDING ,NEAR COURT PANDAVAPURA",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -403,19 +471,23 @@
     "facilities": [
       {
         "name": "MVS Hullahalli Nanjangud RDWS",
-        "address": "Madapura"
+        "address": "Madapura",
+        "type": "WTP Lab"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Mysuru",
-        "address": "Mysuru District Water Quality Testing Laboratory, Room No 05,Zilla Panchayath Premises, Near Law court, Chamarajapuram Mohalla, Lakshmipuram,Mysuru, Pincode 570005."
+        "address": "Mysuru District Water Quality Testing Laboratory, Room No 05,Zilla Panchayath Premises, Near Law court, Chamarajapuram Mohalla, Lakshmipuram,Mysuru, Pincode 570005.",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab HD Kote",
-        "address": "# 68,1st Floor,Near OHT,Housing Board Area,H D Kote Taluk,Pin Code: 571114"
+        "address": "# 68,1st Floor,Near OHT,Housing Board Area,H D Kote Taluk,Pin Code: 571114",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Krishnarajanagar",
-        "address": "The Assistant executive engineer,RDWS&SD,Hasan road,K R Nagar-571602 Mysuru"
+        "address": "The Assistant executive engineer,RDWS&SD,Hasan road,K R Nagar-571602 Mysuru",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -425,19 +497,23 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Raichur",
-        "address": "Shop No5 & 6, Ground Floor, Santoshi Mall, Arab Mohalla, Gaushala Road, Tippu Sultan Circle, RAICHUR"
+        "address": "Shop No5 & 6, Ground Floor, Santoshi Mall, Arab Mohalla, Gaushala Road, Tippu Sultan Circle, RAICHUR",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "Food Microbiology Laboratory, PRFQAL UAS Raichur",
-        "address": "Food Microbiology Laboratory, PRFQAL University of Agricultural Sciences Raichur"
+        "address": "Food Microbiology Laboratory, PRFQAL University of Agricultural Sciences Raichur",
+        "type": "REGIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Lingsugur",
-        "address": "Assitant Executive Engineer, RDW&SD Department, Sub Division office, Lingsugur, Raichur District, Karnataka - 584122"
+        "address": "Assitant Executive Engineer, RDW&SD Department, Sub Division office, Lingsugur, Raichur District, Karnataka - 584122",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Sindhanur",
-        "address": "Devika nivas near SLV hotel vidyanagara 6th cross sindhanur"
+        "address": "Devika nivas near SLV hotel vidyanagara 6th cross sindhanur",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -447,15 +523,18 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Ramanagara",
-        "address": "RDW&SD District Lab, 3rd floor zilla panchayath office Ramanagaram- 562159"
+        "address": "RDW&SD District Lab, 3rd floor zilla panchayath office Ramanagaram- 562159",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Kanakapura",
-        "address": "RDWSD, 2nd floor, Mini Vidhana soudha Kanakapura 562117"
+        "address": "RDWSD, 2nd floor, Mini Vidhana soudha Kanakapura 562117",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Magadi",
-        "address": "RDWSD BUILDING GANDI CIRCLE MAGADI TALUK 562120"
+        "address": "RDWSD BUILDING GANDI CIRCLE MAGADI TALUK 562120",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -465,27 +544,33 @@
     "facilities": [
       {
         "name": "RDW&SD District lab Shivamogga",
-        "address": "antharagange GP, antharagange village bhadravathi shivamogga"
+        "address": "antharagange GP, antharagange village bhadravathi shivamogga",
+        "type": "WTP Lab"
       },
       {
         "name": "RDW&SD District Lab Shivamogga",
-        "address": "Holebenavalli GP Holebenavalli Village Shivamogga"
+        "address": "Holebenavalli GP Holebenavalli Village Shivamogga",
+        "type": "WTP Lab"
       },
       {
         "name": "WTP Lab Gowthampura MVS",
-        "address": "Gowthampura MVS,Kannuru , Gowthampura (GP),Sagara , Shivamogga."
+        "address": "Gowthampura MVS,Kannuru , Gowthampura (GP),Sagara , Shivamogga.",
+        "type": "WTP Lab"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Shivamogga",
-        "address": "R.T.O OFFICE ROAD D.C OFFICE COMPOUND SHIMOGA-577201"
+        "address": "R.T.O OFFICE ROAD D.C OFFICE COMPOUND SHIMOGA-577201",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Hosanagara",
-        "address": "Water testing laboratory, opposite to forest office, behind Panchayat Raj Engineering office behind, Hosanagara taluk , Shimogga district"
+        "address": "Water testing laboratory, opposite to forest office, behind Panchayat Raj Engineering office behind, Hosanagara taluk , Shimogga district",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Sagar",
-        "address": "Near I.B Office, Beside P.R.D Sub division office, Gandhinagar, Sagar."
+        "address": "Near I.B Office, Beside P.R.D Sub division office, Gandhinagar, Sagar.",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -495,15 +580,18 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Tumakuru",
-        "address": "Zilla Panchayath Compund, Tumakur"
+        "address": "Zilla Panchayath Compund, Tumakur",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Madhugiri",
-        "address": "RDWS SUB DIVISION LAB MADHUGIRI RWS Office, Lingenahalli, Madhugiri"
+        "address": "RDWS SUB DIVISION LAB MADHUGIRI RWS Office, Lingenahalli, Madhugiri",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Tiptur",
-        "address": "RURAL DRINKING WATER SANITATION DEPARTMENT BEHIND PRED OFFICE BH ROAD OPPOSITE KALPATARU DEGREE COLLEGE TIPTUR"
+        "address": "RURAL DRINKING WATER SANITATION DEPARTMENT BEHIND PRED OFFICE BH ROAD OPPOSITE KALPATARU DEGREE COLLEGE TIPTUR",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -513,7 +601,8 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Udupi",
-        "address": "RDW & SD Divisional Water Quality Testing Laboratory , Udupi, 1st floor, Old Zilla Panchayat Building, Bannanje, Udupi District"
+        "address": "RDW & SD Divisional Water Quality Testing Laboratory , Udupi, 1st floor, Old Zilla Panchayat Building, Bannanje, Udupi District",
+        "type": "DISTRICT LEVEL"
       }
     ]
   },
@@ -523,27 +612,33 @@
     "facilities": [
       {
         "name": "UTTARA KANNADA DISTRICT WATER TESTING LABORATORY",
-        "address": "TAHASILDAR OFFICE FIRST FLOOR KARWAR"
+        "address": "TAHASILDAR OFFICE FIRST FLOOR KARWAR",
+        "type": "WTP Lab"
       },
       {
         "name": "WATER TREATMENT PLANT LABORATORY AT MADANGERI MVS",
-        "address": "Balale"
+        "address": "Balale",
+        "type": "WTP Lab"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Uttara Kannada",
-        "address": "1st floor, Thasildhar office, beside zilla panchayath office, karwar, 581301"
+        "address": "1st floor, Thasildhar office, beside zilla panchayath office, karwar, 581301",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD water quality Testing lab ,Halyala",
-        "address": "samartya soudha building, near taluk panchayat Halyal"
+        "address": "samartya soudha building, near taluk panchayat Halyal",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Honnavar",
-        "address": "PRED OFFICE NEAR COURT ROAD HONNAVAR ,581334"
+        "address": "PRED OFFICE NEAR COURT ROAD HONNAVAR ,581334",
+        "type": "SUB DIVISIONAL LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Sirsi",
-        "address": "Karnataka Rajya Sarakari Naukarara Sangha Shakhe Sirsi, Rural Drinking water & Sanitation Sub Division Sirsi Uttara Kannada 581402"
+        "address": "Karnataka Rajya Sarakari Naukarara Sangha Shakhe Sirsi, Rural Drinking water & Sanitation Sub Division Sirsi Uttara Kannada 581402",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -553,15 +648,18 @@
     "facilities": [
       {
         "name": "Shivapura WTP",
-        "address": "WTP Near shivapura, shivapura GP Kudligi Tq Vijayanagara Dist"
+        "address": "WTP Near shivapura, shivapura GP Kudligi Tq Vijayanagara Dist",
+        "type": "WTP Lab"
       },
       {
         "name": "RDWS&S water quality testing laboratory Kudligi (Vijayanagara)",
-        "address": "RDWS&S Sub-division water quality testing laboratory, Opposite govt diploma college, PRED building, Kudligi(tq) Vijayanagara (district)"
+        "address": "RDWS&S Sub-division water quality testing laboratory, Opposite govt diploma college, PRED building, Kudligi(tq) Vijayanagara (district)",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Huvina Hadagali ( Vijayanagara)",
-        "address": "Near indeera canteen Hoovina Hadagali"
+        "address": "Near indeera canteen Hoovina Hadagali",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -571,11 +669,13 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Vijayapura",
-        "address": "District water quality testing laboratory, Kanakadasa Badavane Zilla Panchayat Compound Panchayat Raj Division office opposite, Vijayapur-586104"
+        "address": "District water quality testing laboratory, Kanakadasa Badavane Zilla Panchayat Compound Panchayat Raj Division office opposite, Vijayapur-586104",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Indi",
-        "address": "Water Quality Testing laboratory Sub Division, Agarakheda Road,Near old AC office, Indi"
+        "address": "Water Quality Testing laboratory Sub Division, Agarakheda Road,Near old AC office, Indi",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   },
@@ -585,11 +685,13 @@
     "facilities": [
       {
         "name": "RDW&SD Water Quality Testing Lab Yadgir",
-        "address": "Panchayat Raj, opposite to Mudnal Petrol Bunk, Yadgir"
+        "address": "Panchayat Raj, opposite to Mudnal Petrol Bunk, Yadgir",
+        "type": "DISTRICT LEVEL"
       },
       {
         "name": "RDW&SD Water Quality Testing Lab Shorapur",
-        "address": "AEE Quarters, Taluk Panchayat Near, Shorapur"
+        "address": "AEE Quarters, Taluk Panchayat Near, Shorapur",
+        "type": "SUB DIVISIONAL LEVEL"
       }
     ]
   }
