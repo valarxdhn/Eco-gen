@@ -115,6 +115,7 @@ export default function EcoGeneChat({ district = "" }) {
                     <li key={i}>
                       {[
                         r.location,
+                        r.address,
                         r.district,
                         r.parameter,
                         r.value,

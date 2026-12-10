@@ -1,3 +1,4 @@
+import facilitiesByDistrict from "../../../data/official/wqmis-karnataka-lab-facilities.json" with { type: "json" };
 import { laboratoryDirectory, laboratoryCapture } from "../wqmisPublished.js";
 import {
   canonicalDistrict,
@@ -54,13 +55,10 @@ export async function evidence(question, district, getClient, signal) {
     const entry = laboratoryDirectory?.records.find(row => canonicalDistrict(row.district) === district);
     if (entry) records.push({ district, value: entry.metrics.laboratories, unit: "listed laboratories",
       date: laboratoryCapture, source: "WQMIS WQ3 laboratory directory", reference: laboratoryDirectory.source_url });
-    if (district === "Dakshina Kannada") {
-      for (const [location, address] of [
-        ["RDW&SD district water testing laboratory, Mangaluru", "Zilla Panchayat building, Kottara, Mangaluru 575006"],
-        ["RDW&SD sub-divisional water testing laboratory, Puttur", "Assistant Executive Engineer’s office, Darbe, Puttur 574202"],
-        ["RDW&SD water testing laboratory, Belthangady", "Near the MLA office, Belthangady 574214"],
-      ]) records.push({ district, location, address, source: "JJM WQMIS facility directory",
-        reference: "https://ejalshakti.gov.in/WQMIS/Main/lab_parameterlist?st_id=15" });
+    const listing = entry && facilitiesByDistrict[entry.district_id];
+    for (const facility of listing?.facilities || []) {
+      records.push({ district, location: facility.name, address: facility.address,
+        source: "JJM WQMIS facility directory", reference: listing.reference });
     }
     notes.push("District directory coverage. Distance, opening hours and public sample acceptance are unverified.");
     return { records, notes };
