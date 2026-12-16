@@ -47,7 +47,7 @@ const metrics = [
 export default function Overview() {
   return (
     <>
-      <header className="eco-hero">
+      <header className="eco-hero water-banner">
         <div className="eco-hero-copy">
           <p className="eco-hero-period">
             <CalendarDays aria-hidden="true" size={15} /> Financial year{" "}
@@ -74,26 +74,6 @@ export default function Overview() {
           </div>
         </div>
       </header>
-      <nav
-        aria-label="Research tools"
-        className="eco-filter-row py-5 flex flex-wrap gap-4"
-      >
-        {[
-          ["/analytics", "Detailed analytics"],
-          ["/water-quality", "Raw observations"],
-          ["/groundwater", "Historical groundwater and maps"],
-          ["/research/map", "Advanced map layers"],
-          ["/wqmis", "WQMIS records"],
-          ["/sources", "Data sources"],
-          ["/brief", "Situation brief and exports"],
-          ["/api/readings?source=gov&format=csv", "Download public CSV"],
-          ["/laboratories", "Laboratories"],
-        ].map(([href, label]) => (
-          <Link className="eco-page-action" key={href} href={href}>
-            {label}
-          </Link>
-        ))}
-      </nav>
       <section
         className="eco-overview-section"
         aria-labelledby="statewide-totals"
@@ -140,6 +120,29 @@ export default function Overview() {
         ) : (
           <p role="status">WQMIS snapshot unavailable.</p>
         )}
+      </section>
+      <section className="eco-overview-section">
+        <div className="eco-section-heading"><h2>Research tools</h2></div>
+      <nav
+        aria-label="Research tools"
+        className="research-tools"
+      >
+        {[
+          ["/analytics", "Detailed analytics"],
+          ["/water-quality", "Raw observations"],
+          ["/groundwater", "Historical groundwater and maps"],
+          ["/research/map", "Advanced map layers"],
+          ["/wqmis", "WQMIS records"],
+          ["/sources", "Data sources"],
+          ["/brief", "Situation brief and exports"],
+          ["/api/readings?source=gov&format=csv", "Download public CSV"],
+          ["/laboratories", "Laboratories"],
+        ].map(([href, label]) => (
+          <Link className="eco-page-action" key={href} href={href}>
+            {label} <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
+        ))}
+      </nav>
       </section>
       <div className="eco-overview-section eco-coverage-layout">
         <DistrictCoverage districts={districtTable} />

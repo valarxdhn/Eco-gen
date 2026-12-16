@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { importFlaggedVillageSamples } from "./import-local-wq2.mjs";
@@ -87,4 +87,11 @@ if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === imp
     try { console.log(JSON.stringify(await importFlaggedVillageSamples(db))); }
     catch (error) { console.error("WQ2 import failed",error.code ?? error.name); process.exitCode=1; }
   } finally { db.close(); }
+  // Only refresh an existing local demo. No Supabase credentials or hosted writes.
+  if (path.resolve(process.cwd(),".data","imports") === path.resolve(store)) {
+    if (existsSync(path.join(store,"wqmis-samples.json"))) {
+      try { await import("./refresh-demo-samples.mjs"); }
+      catch (error) { console.error("Public sample refresh failed",error.message); process.exitCode=1; }
+    }
+  }
 }

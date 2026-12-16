@@ -1,4 +1,8 @@
 "use client";
+
+import { ArrowUpRight, Bell, FlaskConical, LocateFixed, MapPinned, MapPin, MessageSquareText, Search, TriangleAlert } from "lucide-react";
+import additionalPlaces from "@/data/householdPlaces.json";
+import { AreaAlerts } from "./AreaAlerts";
 import { reservoirSites } from "@/data/reservoirSites";
 import { inKarnataka } from "@/lib/karnatakaScope";
 import { placeDirectory, findPlaces, placeKey } from "@/lib/citizenPlaces";
@@ -191,7 +195,7 @@ export function CitizenHome({ districts }) {
   const rows = water.data?.samples || EMPTY;
   const flaggedRows = flagged.data?.samples || EMPTY;
   const places = useMemo(() => placeDirectory(directory, districts, district,
-    [...rows.map(row => row.locations), ...flaggedRows]), [directory, districts, district, rows, flaggedRows]);
+    [...rows.map(row => row.locations), ...flaggedRows], additionalPlaces), [directory, districts, district, rows, flaggedRows]);
   const districtPlaces = useMemo(() => places.filter(place => place.district === draftDistrict), [places, draftDistrict]);
   const blocks = districtPlaces.filter(place => place.block && !place.village).map(place => place.block).sort();
   const villages = districtPlaces.filter(place => place.village && (!draftBlock || placeKey(place.block) === placeKey(draftBlock)))
@@ -390,7 +394,7 @@ export function CitizenHome({ districts }) {
   }
   return (
     <div className="citizen" lang={kn ? "kn" : "en"}>
-      <header className="eco-hero no-print">
+      <header className="eco-hero water-banner no-print">
         <div className="eco-hero-copy">
           <p className="eco-hero-period">
             {t(
@@ -401,22 +405,15 @@ export function CitizenHome({ districts }) {
           <h1>{t("Water in your area", "ನಿಮ್ಮ ಪ್ರದೇಶದ ನೀರು")}</h1>
           <p className="eco-hero-description">
             {t(
-              "Find local test results, explore monitoring stations and report a water problem.",
+              "Choose a location to see water test results and pollution alerts.",
               "ಸ್ಥಳೀಯ ಪರೀಕ್ಷಾ ಫಲಿತಾಂಶಗಳನ್ನು ಹುಡುಕಿ, ವೀಕ್ಷಣಾ ಕೇಂದ್ರಗಳನ್ನು ನೋಡಿ ಮತ್ತು ನೀರಿನ ಸಮಸ್ಯೆಯನ್ನು ತಿಳಿಸಿ.",
             )}
           </p>
-          <div className="eco-hero-actions">
-            <a className="eco-action eco-action-primary" href="#area">
-              {t("Check water in my area", "ನನ್ನ ಪ್ರದೇಶದ ನೀರನ್ನು ಪರಿಶೀಲಿಸಿ")}
-            </a>
-            <Link href="/research" className="eco-action eco-action-secondary">
-              {t("Data & Research", "ದತ್ತಾಂಶ ಮತ್ತು ಸಂಶೋಧನೆ")}
-            </Link>
-          </div>
         </div>
       </header>
-      <section id="area" className="cit-panel no-print" onFocus={() => setDirectoryNeeded(true)}>
-        <h2>{t("Find a location", "ಸ್ಥಳ ಹುಡುಕಿ")}</h2>
+      <div className="water-start no-print">
+      <section id="area" className="cit-panel" onFocus={() => setDirectoryNeeded(true)}>
+        <h2><MapPin aria-hidden="true" size={22} />{t("Find a location", "ಸ್ಥಳ ಹುಡುಕಿ")}</h2>
         <form onSubmit={event => {
           event.preventDefault();
           if (!draftDistrict || search.trim() || (draftDistrict === district && draftBlock === block && draftVillage === village)) return;
@@ -525,14 +522,16 @@ export function CitizenHome({ districts }) {
           <button type="button" onClick={() => { setDirectoryFailed(false); retryDirectory(n => n + 1); }}>
             {t("Retry place directory", "ಸ್ಥಳಗಳ ಪಟ್ಟಿಯನ್ನು ಮತ್ತೆ ಪಡೆಯಿರಿ")}
           </button> : t("Loading place directory…", "ಸ್ಥಳಗಳ ಪಟ್ಟಿ ಪಡೆಯಲಾಗುತ್ತಿದೆ…")}</p>}
+        <div className="water-actions">
         <button type="submit" className="eco-action eco-action-primary" disabled={!draftDistrict || Boolean(search.trim()) || (draftDistrict === district && draftBlock === block && draftVillage === village)}>
-          {t("Search Location", "ಸ್ಥಳ ಹುಡುಕಿ")}
+          <Search size={17} aria-hidden="true" />{t("Search Location", "ಸ್ಥಳ ಹುಡುಕಿ")}
         </button>
         <button type="button" onClick={() => { cancelLocation(); choose(""); clearReportMode(); applyArea(["", "", ""]); }}>{t("Reset location", "ಸ್ಥಳ ತೆರವುಗೊಳಿಸಿ")}</button>
+        </div>
         </form>
         {district && !ground.data && !ground.error && <p role="status">{t("Searching for observations…", "ವೀಕ್ಷಣೆಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…")}</p>}
-        <small><a href="https://lgdirectory.gov.in/">{t("Place names · Local Government Directory", "ಸ್ಥಳನಾಮಗಳು · ಸ್ಥಳೀಯ ಆಡಳಿತ ನಿರ್ದೇಶಿಕೆ")}</a></small>
-        <div><button type="button" onClick={locate} disabled={gpsState === "loading"}>
+        <div className="water-nearby">
+        <div><button type="button" onClick={locate} disabled={gpsState === "loading"}><LocateFixed size={18} aria-hidden="true" />
           {gpsState === "loading" ? t("Finding your location…", "ಸ್ಥಳ ಹುಡುಕಲಾಗುತ್ತಿದೆ…") :
             gpsState && gpsState !== "ok" ? t("Retry location", "ಸ್ಥಳಕ್ಕಾಗಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ") :
             t("Use my location for nearby stations", "ಹತ್ತಿರದ ಕೇಂದ್ರಗಳಿಗಾಗಿ ನನ್ನ ಸ್ಥಳ ಬಳಸಿ")}
@@ -542,8 +541,33 @@ export function CitizenHome({ districts }) {
           "Nearby search uses a 25 km radius. Your coordinates stay in this browser.",
           "ಹತ್ತಿರದ ಹುಡುಕಾಟದ ವ್ಯಾಪ್ತಿ 25 ಕಿ.ಮೀ. ನಿಮ್ಮ ಸ್ಥಾನ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿಯೇ ಉಳಿಯುತ್ತದೆ.",
         )}</p>
+        </div>
+        <small><a href="https://lgdirectory.gov.in/">{t("Place names · Local Government Directory", "ಸ್ಥಳನಾಮಗಳು · ಸ್ಥಳೀಯ ಆಡಳಿತ ನಿರ್ದೇಶಿಕೆ")}</a></small>
       </section>
-      <section className="cit-panel">
+      <aside className="water-tools">
+        {!district && <div className="water-tip">
+          <h2><Bell aria-hidden="true" size={19}/>{t("Water pollution alerts","ನೀರಿನ ಮಾಲಿನ್ಯ ಎಚ್ಚರಿಕೆಗಳು")}</h2>
+          <p>{t("Select a district to check flagged tap water samples. Add a taluk or village for more local results.","ನಳ್ಳಿ ನೀರಿನ ಮಾದರಿಗಳ ಎಚ್ಚರಿಕೆಗಾಗಿ ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ. ಸ್ಥಳೀಯ ಫಲಿತಾಂಶಗಳಿಗಾಗಿ ತಾಲ್ಲೂಕು ಅಥವಾ ಗ್ರಾಮ ಸೇರಿಸಿ.")}</p>
+        </div>}
+        <nav aria-label={t("Quick links","ತ್ವರಿತ ಕೊಂಡಿಗಳು")}>
+          {[
+            [MapPinned, "#water-map", t("Explore water map","ನೀರಿನ ನಕ್ಷೆ ನೋಡಿ")],
+            [FlaskConical, "/laboratories", t("Find a testing lab","ಪ್ರಯೋಗಾಲಯ ಹುಡುಕಿ")],
+            [TriangleAlert, "/reports", t("Report a water problem","ನೀರಿನ ಸಮಸ್ಯೆ ತಿಳಿಸಿ")],
+            [MessageSquareText, district ? "/ai?district="+encodeURIComponent(district) : "/ai", t("Ask EcoGene AI","ಇಕೋಜೀನ್ AI ಕೇಳಿ")],
+            [MapPin, "/research", t("Data & Research","ದತ್ತಾಂಶ ಮತ್ತು ಸಂಶೋಧನೆ")],
+          ].map(([Icon,href,label]) => <Link key={href} href={href}><Icon size={19} aria-hidden="true"/>{label}<ArrowUpRight size={16} aria-hidden="true"/></Link>)}
+        </nav>
+      </aside>
+      </div>
+      <AreaAlerts onArea={({district:next,block:taluk=""})=>{
+        cancelLocation();
+        clearReportMode();
+        choose(next);
+        B(taluk);
+        applyArea([next,taluk,""]);
+      }} district={district} block={block} village={village} />
+      {(district || gps) && <section className="cit-panel">
         <h2>{t("Local water report", "ಸ್ಥಳೀಯ ನೀರಿನ ವರದಿ")}</h2>
         <h3>
           {context ||
@@ -677,7 +701,7 @@ export function CitizenHome({ districts }) {
             "ಸ್ಥಳೀಯ ವರದಿ · ಮುದ್ರಿಸಿ / PDF ಉಳಿಸಿ",
           )}
         </button>
-      </section>
+      </section>}
       <section id="water-map" className="cit-panel no-print">
         <div className="eco-map-heading">
         <h2>{t("Water map", "ನೀರಿನ ನಕ್ಷೆ")}</h2>
@@ -804,25 +828,11 @@ export function CitizenHome({ districts }) {
         )}
         </details>
       </section>
-      <section className="cit-panel no-print">
+      {(alerts.data?.alerts?.length > 0) && <section className="cit-panel no-print">
         <h2>{t("Recent approved alerts", "ಇತ್ತೀಚಿನ ಅನುಮೋದಿತ ಎಚ್ಚರಿಕೆಗಳು")}</h2>
         <FeedState feed={alerts} kn={kn} />
-        {alerts.data &&
-          (alerts.data.alerts.length ? (
-            alerts.data.alerts.map((a) => (
-              <p key={a.id}>
-                {a.alert_type} · {a.recorded_at}
-              </p>
-            ))
-          ) : (
-            <p>
-              {t(
-                "District-verified public alerts are unavailable.",
-                "ಜಿಲ್ಲೆ ದೃಢೀಕರಿಸಿದ ಸಾರ್ವಜನಿಕ ಎಚ್ಚರಿಕೆಗಳು ಲಭ್ಯವಿಲ್ಲ.",
-              )}
-            </p>
-          ))}
-      </section>
+        {alerts.data.alerts.map(a => <p key={a.id}>{a.alert_type} · {a.recorded_at}</p>)}
+      </section>}
       <section className="cit-panel no-print">
         <h2>{t("Report a water problem", "ನೀರಿನ ಸಮಸ್ಯೆ ತಿಳಿಸಿ")}</h2>
         <p>

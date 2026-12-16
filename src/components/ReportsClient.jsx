@@ -42,7 +42,7 @@ function writeOfflineQueue(items) {
   }
 }
 
-export function ReportsClient() {
+export function ReportsClient({ blocks }) {
   const { lang, t } = useLanguage();
   const [reports, setReports] = useState([]);
   const [offlineQueue, setOfflineQueue] = useState([]);
@@ -59,6 +59,35 @@ export function ReportsClient() {
   const [imageFile, setImageFile] = useState(null);
   const imageInput = useRef(null);
   const [website, setWebsite] = useState("");
+
+  const [district, setDistrict] = useState("");
+  const [block, setBlock] = useState("");
+  const [service, setService] = useState("");
+  const [draft, setDraft] = useState(null);
+  const [drafting, setDrafting] = useState(false);
+  const [receipt, setReceipt] = useState(null);
+  const kn = lang === "kn";
+  const details = { title, area, district, block, service, category, description,
+    concern_date: concernDate, language_code: lang, website };
+  const snapshot = JSON.stringify(details);
+  const current = draft?.snapshot === snapshot ? draft : null;
+
+  async function prepareEmail(event) {
+    if (!event.currentTarget.form.reportValidity() || !service || drafting) return;
+    setDrafting(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/reports/draft", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: snapshot, signal: AbortSignal.timeout(30000),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      setDraft({ ...result, snapshot });
+    } catch (err) {
+      setError(err.message || "Could not generate a draft. Please retry.");
+    } finally { setDrafting(false); }
+  }
 
   const loadReports = useCallback(async () => {
     setLoading(true);
@@ -125,14 +154,23 @@ export function ReportsClient() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    const send = e.nativeEvent.submitter?.value === "send";
+    if (send && !current?.token) return;
+    if (send && !window.confirm("Submit this report and email the reviewed letter to " + current?.department.email + "?")) return;
+    if (submitting) return;
+    if (send && !navigator.onLine) {
+      setError("Reconnect to send the reviewed report.");
+      return;
+    }
     setSubmitting(true);
     setError(null);
     setSuccessMsg(null);
+    setReceipt(null);
 
     const jsonPayload = {
       submission_id: crypto.randomUUID(),
       title,
-      area,
+      area: area.trim(), district, block,
       concern_date: concernDate,
       category,
       description,
@@ -145,6 +183,7 @@ export function ReportsClient() {
       const nextQueue = [...readOfflineQueue(), jsonPayload];
       writeOfflineQueue(nextQueue);
       setOfflineQueue(nextQueue);
+      setDraft(null);
       setTitle("");
       setArea("");
       setDescription("");
@@ -160,6 +199,12 @@ export function ReportsClient() {
       formData.append("submission_id", jsonPayload.submission_id);
       formData.append("title", title);
       formData.append("area", area);
+      formData.append("district", district);
+      formData.append("block", block);
+      if (send) {
+        const { service, body, subject, expires, token } = current;
+        formData.append("approved_letter", JSON.stringify({ service, body, subject, expires, token }));
+      }
       formData.append("concern_date", concernDate);
       formData.append("category", category);
       formData.append("description", description);
@@ -175,16 +220,20 @@ export function ReportsClient() {
         throw new Error(json.error || "Failed to submit report.");
       }
 
+      setDraft(null);
       setTitle("");
       setArea("");
       setDescription("");
       setImageFile(null);
       if (imageInput.current) imageInput.current.value = "";
+      setReceipt(current ? { ...current, delivery: json.delivery, id: json.report.id } : null);
       setSuccessMsg(t.reports.successOnline + " · ID " + json.report.id);
       await loadReports();
     } catch (err) {
       // Network failure fallback -> queue offline
-      if (err instanceof TypeError && !imageFile) {
+      if (send && err instanceof TypeError) {
+        setError("Submission and email status unknown. Check before resubmitting.");
+      } else if (err instanceof TypeError && !imageFile) {
         const nextQueue = [...readOfflineQueue(), jsonPayload];
         writeOfflineQueue(nextQueue);
         setOfflineQueue(nextQueue);
@@ -253,7 +302,34 @@ export function ReportsClient() {
             </div>
           )}
 
+          {receipt && <section className="mb-4 rounded-lg border p-4 text-sm break-words" role="status">
+            <strong>EcoGene · {receipt.id}</strong>
+            <p>{receipt.delivery === "accepted" ? "Email accepted for delivery. Government registration is unconfirmed." :
+              receipt.delivery === "unknown" ? "Delivery status unknown. Check before sending again." :
+              "EcoGene saved your report. To email the department, open your email app and press Send."}</p>
+            {receipt.delivery !== "accepted" && <details open={receipt.delivery !== "unknown"}>
+              <summary>Department email · {receipt.department.email}</summary>
+              <a className="eco-page-action" href={`mailto:${receipt.department.email}?subject=${encodeURIComponent(receipt.subject)}&body=${encodeURIComponent(receipt.body)}`}>Open email app</a>
+              <p className="whitespace-pre-wrap">{receipt.body}</p>
+            </details>}
+          </section>}
           <form onSubmit={handleSubmit} className="eco-report-form space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label>{kn ? "ಜಿಲ್ಲೆ" : "District"}
+                <select className="eco-select w-full" required value={district} onChange={e => {
+                  setDistrict(e.target.value); setBlock(""); setService("");
+                }}>
+                  <option value="">{kn ? "ಜಿಲ್ಲೆ ಆರಿಸಿ" : "Choose district"}</option>
+                  {Object.keys(blocks).sort().map(name => <option key={name}>{name}</option>)}
+                </select>
+              </label>
+              <label>{kn ? "ತಾಲ್ಲೂಕು / ಬ್ಲಾಕ್" : "Taluk / block"}
+                <select className="eco-select w-full" required disabled={!district} value={block} onChange={e => setBlock(e.target.value)}>
+                  <option value="">{kn ? "ತಾಲ್ಲೂಕು ಆರಿಸಿ" : "Choose taluk"}</option>
+                  {blocks[district]?.map(name => <option key={name}>{name}</option>)}
+                </select>
+              </label>
+            </div>
             <input
               type="text"
               name="website"
@@ -291,7 +367,7 @@ export function ReportsClient() {
                 type="text"
                 required
                 minLength={3}
-                maxLength={160}
+                maxLength={100}
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
                 placeholder={t.reports.fieldAreaPlaceholder}
@@ -366,12 +442,38 @@ export function ReportsClient() {
               {imageFile && <ReportPhotoCheck file={imageFile} category={category} description={description} language={lang} />}
             </div>
 
+            <section className="space-y-3 rounded-lg border border-[#cadbd5] p-4 text-sm">
+              <label>{kn ? "ವಿಭಾಗಕ್ಕೆ ಇಮೇಲ್" : "Email a department"}
+                <select className="eco-select w-full" value={service} onChange={e => setService(e.target.value)}>
+                  <option value="">EcoGene only</option>
+                  <option value="rural">Rural drinking water or supply</option>
+                  <option value="pollution">Environmental pollution</option>
+                  {district === "Bengaluru Urban" && <option value="bwssb">BWSSB service area</option>}
+                </select>
+              </label>
+              {service ? <>
+                <p>EcoGene AI will use your category and description to draft a letter. Leave out personal details. The photo stays with EcoGene.</p>
+                <Button type="button" className="h-auto w-full whitespace-normal py-3" disabled={drafting || submitting} onClick={prepareEmail}>
+                  {drafting ? "Preparing…" : current ? "Refresh draft" : "Prepare email with EcoGene AI"}
+                </Button>
+                {current && <div className="space-y-2 break-words">
+                  <strong>{current.department.name}</strong>
+                  <p>{current.department.email} · <a className="underline" href={current.department.source} target="_blank" rel="noreferrer">Published contact</a></p>
+                  {!current.ai && <p role="status">AI unavailable. This draft uses your original description.</p>}
+                  <p className="font-semibold">{current.subject}</p>
+                  <p className="whitespace-pre-wrap">{current.body}</p>
+                  <p>Check the recipient and facts. Edit the fields above to revise the draft.</p>
+                  {current.token ? <Button type="submit" className="h-auto w-full whitespace-normal py-3" value="send" disabled={submitting}>Submit and email department</Button> :
+                    <p>Submit below, then send the prepared letter from your email app.</p>}
+                </div>}
+              </> : <p>For other local services, use <a className="underline" href="https://ipgrs.karnataka.gov.in/" target="_blank" rel="noreferrer">Karnataka Janaspandana</a>.</p>}
+            </section>
             <Button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || drafting}
               className="eco-report-submit w-full"
             >
-              {submitting ? t.reports.submittingBtn : t.reports.submitBtn}
+              {submitting ? t.reports.submittingBtn : service ? "Submit to EcoGene only" : t.reports.submitBtn}
             </Button>
           </form>
         </section>

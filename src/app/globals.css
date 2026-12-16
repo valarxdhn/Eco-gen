@@ -379,3 +379,52 @@
   box-shadow: 0 0 0 2px #1262a3, 0 0 0 6px #1262a337;
 }
 .eco-user-location:focus-visible { outline: 3px solid #173e52; outline-offset: 4px; }
+
+/* Citizen home and research overview */
+.eco-hero.water-banner {
+  min-height: 0;
+  padding: clamp(1.35rem,3vw,2.45rem);
+  background-position: center 55%;
+}
+.water-banner h1 { font-size:clamp(2rem,3.5vw,3.2rem); margin:.55rem 0; }
+.water-banner .eco-hero-description { max-width:36rem; }
+.water-banner .eco-hero-period { padding:0; letter-spacing:.045em; }
+.citizen { grid-template-columns:minmax(0,1fr); gap:1.15rem; }
+.water-start { display:grid; gap:1.15rem; min-width:0; }
+.water-start #area { padding:clamp(1rem,2vw,1.65rem); }
+.water-start h2 { display:flex; align-items:center; gap:.55rem; font-size:1.28rem; font-weight:680; }
+.water-start svg,.research-tools svg { flex:none; }
+.water-start label { font-size:.88rem; margin:.85rem 0 0; min-width:0; }
+.water-start :is(input,select) { font-weight:450; font-size:1rem; border-color:#acbfb6; border-radius:.5rem; }
+.water-start .cit-fields { grid-template-columns:minmax(0,1fr); gap:0 .8rem; }
+.water-actions { display:flex; align-items:center; gap:.25rem .75rem; flex-wrap:wrap; margin:.7rem 0; }
+.water-actions button[type=submit] { background:#12543e; color:white; border-color:#12543e; }
+.water-actions button[type=submit]:enabled:hover { background:#093f2e; box-shadow:none; }
+.water-actions button[type=button],.water-nearby button { display:inline-flex; align-items:center; gap:.5rem; border:0; padding:.35rem .2rem; margin:0; font-size:.9rem; }
+.water-nearby { border-top:1px solid #dae4df; padding-top:.5rem; }
+.water-nearby button { color:#125b7c; }
+.water-start .water-nearby p { background:none; padding:0; margin:0 0 .5rem; font-size:.84rem; }
+.water-start small { font-size:.76rem; }
+.water-tools { overflow:hidden; background:white; border:1px solid #d1dfd8; border-radius:var(--eco-radius); display:flex; flex-direction:column; }
+.water-tip { padding:1.25rem; background:#e5f2ed; color:#144c3a; }
+.water-tip h2 { font-size:1.04rem; }
+.water-tip p { margin-top:.45rem; font-size:.9rem; line-height:1.55; color:#34574d; }
+.water-tools nav { padding:.35rem 1.2rem; display:grid; flex:1; }
+.water-tools a { display:flex; align-items:center; gap:.8rem; font-size:.94rem; font-weight:600; padding:.8rem 0; min-height:3.35rem; color:#173e34; }
+.water-tools a+a { border-top:1px solid #e1eae5; }
+.water-tools a svg:first-child { color:#17668a; }
+.water-tools a svg:last-child { margin-left:auto; color:#57746b; }
+.water-tools a:hover { color:#12628c; text-decoration:underline; }
+.research-tools { display:grid; gap:.6rem; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.research-tools a { justify-content:space-between; min-height:3.1rem; background:white; }
+@media(min-width:700px) {
+  .water-start .cit-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(min-width:950px) {
+  .water-start { grid-template-columns:minmax(0,2fr) minmax(17rem,1fr); }
+}
+@media(max-width:699px) {
+  .research-tools { grid-template-columns:1fr; }
+  .water-actions button[type=submit] { flex:1; justify-content:center; }
+  .water-banner .eco-hero-description { font-size:.9rem; }
+}

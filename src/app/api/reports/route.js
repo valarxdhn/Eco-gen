@@ -1,3 +1,5 @@
+import { approvedLetter, sendLetter } from "@/lib/reportLetter";
+import { validArea } from "@/lib/reportBlocks";
 import sharp from "sharp";
 import { NextResponse } from "next/server";
 import {
@@ -85,6 +87,7 @@ export async function POST(request) {
   const body = new Response(new Blob(chunks), {headers: request.headers});
   const contentType = request.headers.get("content-type") || "";
   let payload;
+  let review;
   let uploadedFile = null;
 
   if (contentType.includes("multipart/form-data")) {
@@ -94,11 +97,17 @@ export async function POST(request) {
     if (form.get("website")) {
       return NextResponse.json({ error: "Submission rejected." }, { status: 400 });
     }
+    if (!validArea(form.get("district"), form.get("block")) || String(form.get("area") || "").trim().length < 3) {
+      return NextResponse.json({ error: "Select a valid Karnataka district and block." }, { status: 400 });
+    }
+    if (form.has("approved_letter")) {
+      try { review = JSON.parse(form.get("approved_letter")); } catch { review = {}; }
+    }
     payload = {
       submission_id: form.get("submission_id") || undefined,
       title: String(form.get("title") || ""),
       description: String(form.get("description") || ""),
-      area: String(form.get("area") || ""),
+      area: [String(form.get("area") || "").trim(), form.get("block"), form.get("district")].join(", "),
       concern_date: String(form.get("concern_date") || ""),
       category: String(form.get("category") || ""),
       language_code: String(form.get("language_code") || "en"),
@@ -129,6 +138,10 @@ export async function POST(request) {
       if (json.website) {
         return NextResponse.json({ error: "Submission rejected." }, { status: 400 });
       }
+      if (json.district !== undefined || json.block !== undefined) {
+        if (!validArea(json.district, json.block)) return NextResponse.json({error:"Invalid location."}, {status:400});
+        json.area = [json.area, json.block, json.district].join(", ");
+      }
       payload = json;
     } catch {
       return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
@@ -141,6 +154,11 @@ export async function POST(request) {
       { error: "Validation failed", details: parsed.error.flatten() },
       { status: 400 }
     );
+  }
+
+  const letter = review && !isDemoDataMode() ? approvedLetter(review, parsed.data) : null;
+  if (review !== undefined && !letter) {
+    return NextResponse.json({ error: "Refresh the email draft and review it again before sending." }, { status: 400 });
   }
 
   let image_path = null;
@@ -170,7 +188,8 @@ export async function POST(request) {
       image_path,
       image_mime,
     });
-    return NextResponse.json({ report: { id: report.id, status: report.status } }, { status: 201 });
+    const delivery = letter ? await sendLetter(letter, report.id) : undefined;
+    return NextResponse.json({ delivery, report: { id: report.id, status: report.status } }, { status: 201 });
   } catch (err) {
     console.error("[/api/reports POST] error:", err);
     const classified = classifyDatabaseError(err);

@@ -168,6 +168,8 @@ export async function fetchWaterQualitySamples({
   sampleSource,
   contaminationStatus,
   district,
+  block,
+  village,
   from,
   to,
   page = 1,
@@ -193,6 +195,9 @@ export async function fetchWaterQualitySamples({
       .not("sample_id", "is", null).neq("sample_id", "").not("sample_tested_date", "is", null)
       .not("water_quality_parameters.measured_value", "is", null)
       .not("water_quality_parameters.unit", "is", null).neq("water_quality_parameters.unit", "");
+  }
+  for (const [field, value] of Object.entries({ block, village })) {
+    if (value) query = query.ilike("locations." + field, value.replace(/[\\%_*]/g, "\\$&"));
   }
   if (from) query = query.gte("sample_tested_date", from.slice(0, 10));
   if (to) query = query.lte("sample_tested_date", to.slice(0, 10));

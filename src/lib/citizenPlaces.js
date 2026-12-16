@@ -2,7 +2,7 @@ import { canonicalDistrict } from "./karnatakaScope.js";
 
 export const placeKey = value => (value || "").trim().toLowerCase();
 
-export function placeDirectory(directory, districts, sampleDistrict, samples) {
+export function placeDirectory(directory, districts, sampleDistrict, samples, additional=[]) {
   const places = new Map();
   function add(district, block = "", village = "", native = "") {
     const label = [village, block, district].filter(Boolean).join(" · ");
@@ -20,6 +20,12 @@ export function placeDirectory(directory, districts, sampleDistrict, samples) {
         add(district, block, village, native);
       }
     }
+  }
+  for (const [district,rawBlock,village] of additional) {
+    if (!districts.includes(district)) continue;
+    const block = places.get(placeKey([rawBlock,district].join(" · ")))?.block || rawBlock;
+    add(district,block);
+    add(district,block,village);
   }
   for (const area of samples) {
     if (!area || !sampleDistrict) continue;
