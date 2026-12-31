@@ -17,19 +17,21 @@ export async function GET() {
 
   let supabaseStatus = "missing_env";
   let errorCode = null;
+  let publishedRecordsPresent = null;
 
   if (serviceRoleConfigured) {
     try {
       const admin = createAdminSupabaseClient();
-      const { error } = await measureSupabaseRequest(
-        "wqmis_normalized_records", "health_probe",
-        admin.from("wqmis_normalized_records").select("id").limit(1).abortSignal(AbortSignal.timeout(6500))
+      const { data, error } = await measureSupabaseRequest(
+        "published_wqmis_normalized_records", "health_probe",
+        admin.from("published_wqmis_normalized_records").select("id").limit(1).abortSignal(AbortSignal.timeout(6500))
       );
       if (error) {
         errorCode = classifyDatabaseError(error).errorCode;
         supabaseStatus = errorCode;
       } else {
         supabaseStatus = "connected";
+        publishedRecordsPresent = Boolean(data?.length);
       }
     } catch (err) {
       errorCode = classifyDatabaseError(err).errorCode;
@@ -41,9 +43,10 @@ export async function GET() {
   }
 
   logPerformance("api_route", { route: "/api/health", status: supabaseStatus, duration_ms: elapsedMs(startedAt) });
-  const ok = supabaseConfigured && supabaseStatus === "connected";
+  const ok = supabaseConfigured && supabaseStatus === "connected" && publishedRecordsPresent === true;
   return NextResponse.json({
     ok,
+    publishedRecordsPresent,
     service: "ecogene-watch",
     supabaseStatus,
     ...(errorCode ? { errorCode } : {}),

@@ -395,3 +395,18 @@ describe("WQMIS normalization & file parsing", () => {
     assert.equal(emptyNorm.ok, false);
   });
 });
+
+it("keeps conflicting WQ4 readings unresolved across permutations and repeats", () => {
+  const base = completeWq4Sample("Not detected");
+  const first = parseWq4Row(base).record;
+  const second = parseWq4Row({ ...base, TDS: "310" }).record;
+  for (const rows of [[first, second, first], [second, first, second]]) {
+    const [row] = mergeWq4SampleRows(rows);
+    assert.equal(row.tds, null);
+    assert.equal(row.contamination_status, "unknown");
+    assert.deepEqual(row.raw_data.conflicting_fields, ["tds"]);
+    assert.equal(row.raw_data.source_rows.length, 3);
+  }
+  assert.equal(mergeWq4SampleRows([first, first])[0].tds, 300);
+  assert.notEqual(parseWq4Row({...base, Result: "Not safe"}).record.contamination_status, "safe");
+});

@@ -73,10 +73,12 @@ export async function recordAuditLog({ actor, actor_role, action, target_type, t
   if (isSupabaseConfigured()) {
     const admin = createAdminSupabaseClient();
     if (admin) {
-      await admin.from("audit_logs").insert(entry);
+      const { error } = await admin.from("audit_logs").insert(entry);
+      if (error) throw new Error("Audit write failed");
       return entry;
     }
   }
+  if (!isDemoDataMode()) throw new Error("Audit storage unavailable");
 
   const store = getDemoStore();
   store.auditLogs.unshift(entry);

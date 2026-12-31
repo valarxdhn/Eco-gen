@@ -141,7 +141,7 @@ function deriveContaminationStatus(norm, rawStatus) {
     norm.arsenic, norm.iron, norm.chloride, norm.residual_chlorine,
   ].every(Number.isFinite) && bacteriologicalStatus === "negative";
   const lowerStatus = String(rawStatus || "").toLowerCase();
-  const saysSafe = lowerStatus.includes("safe") || lowerStatus.includes("within") || lowerStatus.includes("pass");
+  const saysSafe = /^(?:safe|within(?: limits?)?|pass(?:ed)?)$/.test(lowerStatus.trim());
   if (/\b(?:contaminated|unsafe|fail(?:ed)?)\b/.test(lowerStatus.replace(/\bnot\s+contaminated\b/g, ""))) {
     return "contaminated";
   }
@@ -305,6 +305,7 @@ export function mergeWq4SampleRows(records = []) {
     if (!current) {
       grouped.set(key, {
         ...record,
+        _conflicts: new Set(),
         _sourceRows: [record.raw_data],
         _officialSafeClaims: [record._officialSafeClaim || ""],
         _bacteriologicalResults: record.bacteriological_result ? [record.bacteriological_result] : [],
@@ -312,7 +313,12 @@ export function mergeWq4SampleRows(records = []) {
       continue;
     }
     for (const field of measurementFields) {
-      if (current[field] === null || current[field] === undefined) current[field] = record[field] ?? null;
+      if (record[field] == null || current._conflicts.has(field)) continue;
+      if (current[field] == null) current[field] = record[field];
+      else if (current[field] !== record[field]) {
+        current._conflicts.add(field);
+        current[field] = null; // Never choose one of several reported values.
+      }
     }
     if (record.bacteriological_result) current._bacteriologicalResults.push(record.bacteriological_result);
     if (record.contamination_status === "contaminated") current.contamination_status = "contaminated";
@@ -323,15 +329,17 @@ export function mergeWq4SampleRows(records = []) {
     const rawRows = record._sourceRows;
     const safeClaims = record._officialSafeClaims;
     const bacterialResults = [...new Set(record._bacteriologicalResults.map((result) => String(result).trim()).filter(Boolean))];
+    const conflicts = [...record._conflicts].sort();
+    delete record._conflicts;
     delete record._sourceRows;
     delete record._officialSafeClaims;
     delete record._bacteriologicalResults;
     delete record._officialSafeClaim;
     record.bacteriological_result = bacterialResults.length ? bacterialResults.join(" | ") : null;
     if (record.contamination_status !== "contaminated") {
-      record.contamination_status = deriveContaminationStatus(record, safeClaims.join(" "));
+      record.contamination_status = deriveContaminationStatus(record, [...new Set(safeClaims.filter(Boolean))].join(" "));
     }
-    record.raw_data = { source_rows: rawRows };
+    record.raw_data = { source_rows: rawRows, ...(conflicts.length ? { conflicting_fields: conflicts } : {}) };
     return record;
   });
 }

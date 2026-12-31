@@ -204,7 +204,7 @@ export async function fetchWaterQualitySamples({
   if (to) query = query.lte("sample_tested_date", to.slice(0, 10));
   if (contaminationStatus) query = query.eq("contamination_status", contaminationStatus);
 
-  if(signal) query=query.abortSignal(signal);
+  if (signal || publicOnly) query = query.abortSignal(signal || AbortSignal.timeout(9000));
   const { data, count, error } = await query.range(start, start + safeLimit - 1);
   if (error) throw error;
   const samples = publicOnly ? (data || []).map(({ source_record_id, ...row }) => ({

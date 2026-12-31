@@ -48,18 +48,8 @@ function useFeed(path, samples = false) {
         return res.json();
       }
       const data = await get(path);
-      if (samples) {
-        const total = data.total;
-        for (let page = 2; (page - 1) * 100 < total; page++) {
-          const next = await get(path + "&page=" + page);
-          if (!next.samples.length) break;
-          data.samples.push(...next.samples);
-        }
-        data.samples = [
-          ...new Map(data.samples.map((s) => [s.id, s])).values(),
-        ];
-        if (data.samples.length < total) throw new Error();
-      }
+      if (samples && (!Array.isArray(data.samples) || !Number.isInteger(data.total) ||
+        data.total < data.samples.length || (data.total > 0 && !data.samples.length))) throw new Error();
       if (!controller.signal.aborted) {
         const partial=path.startsWith("/api/groundwater") ? retainGroundwater(cache.get(path)?.data,data) : {data,stale:[]};
         const record=remember(cache,path,partial.data);
@@ -171,7 +161,7 @@ export function CitizenHome({ districts }) {
   useEffect(() => cancelLocation, [cancelLocation]);
   const suffix = "?district=" + encodeURIComponent(district);
   const water = useFeed(
-    district ? "/api/water-quality/samples?" + new URLSearchParams({district,block,village,limit:"100"}) : null,
+    district ? "/api/water-quality/samples?" + new URLSearchParams({district,block,village,limit:"5"}) : null,
     true,
   );
   const ground = useFeed(
@@ -611,7 +601,7 @@ export function CitizenHome({ districts }) {
                       "Most recent published samples shown",
                       "ಇತ್ತೀಚಿನ ಪ್ರಕಟಿತ ಮಾದರಿಗಳು",
                     )}{" "}
-                    · {Math.min(local.length, 5)} / {local.length}
+                    · {local.length} / {water.data.total}
                   </p>
                   {local.slice(0, 5).map((s) => (
                     <article key={s.id}>
