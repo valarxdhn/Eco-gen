@@ -90,9 +90,9 @@ export function AlertsClient() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="eco-page-title">
+          <h2 className="eco-page-title">
             <Label>Public water-quality alerts</Label>
-          </h1>
+          </h2>
           <p className="mt-1 text-sm text-[#3D566B]">
             {kn?"ಸಕ್ರಿಯ ಎಂದರೆ ಪ್ರಕರಣ ಇನ್ನೂ ತೆರೆದಿದೆ. ಈಗಲೂ ಅಪಾಯವಿದೆ ಎಂದು ಇದರರ್ಥವಲ್ಲ. ದಾಖಲೆಯ ದಿನಾಂಕ ಪರಿಶೀಲಿಸಿ.":"Active means a case is still open. Check the observation date before assuming a current risk."}
           </p>

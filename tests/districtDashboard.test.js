@@ -30,8 +30,9 @@ test("District scope and captured totals stay distinct",()=>{
   assert.equal(get("Bagalkote").samples,null);
   assert.equal(get("Bagalkote").ground.levels.rows,2891);
   assert.equal(get("Bagalkote").ground.quality.rows,272);
-  assert.equal(get("Yadgir").ground.levels.rows,6);
-  assert.equal(get("Ramanagara").ground,null);
+  for(const [name,levels,quality] of [["Yadgir",2898,227],["Chikkaballapura",2027,174],["Ramanagara",2805,279],["Vijayanagar",3050,194]]) {
+    assert.deepEqual([get(name).ground.levels.rows,get(name).ground.quality.rows],[levels,quality]);
+  }
   assert.equal(districtRows.reduce((sum,r)=>sum+(r.samples?.samples??0),0),2035);
   for(const [type,total] of [["levels",123467],["quality",13007]])assert.equal(districtRows.reduce((sum,r)=>sum+(r.ground?.[type]?.rows??0),0),total);
 });

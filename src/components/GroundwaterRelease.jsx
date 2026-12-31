@@ -77,6 +77,7 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
       </select>
     </label>
     </div>
+    {[...(data?.levels||[]),...(data?.quality||[])].some(row=>row.station?.source_district) && <p className="text-sm">{kn?"ಹಳೆಯ CGWB ದಾಖಲೆಗಳನ್ನು ತಾಲ್ಲೂಕಿನ ಆಧಾರದ ಮೇಲೆ ಇಂದಿನ ಜಿಲ್ಲೆಗೆ ಸೇರಿಸಿ ತೋರಿಸಲಾಗಿದೆ.":"Older CGWB records are grouped by current district using the recorded block."}</p>}
     <section className={panel} id="stations" aria-labelledby="station-map-title">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
       <div className="flex items-center gap-3">
@@ -112,6 +113,7 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
           </label>
           {observation && <article aria-live="polite" aria-label={kn?"ಆಯ್ದ ಕೇಂದ್ರದ ಅಳತೆ":"Selected station observation"} className="mt-3 rounded-lg border p-4">
             <h3 className="eco-card-title">{selectedPin.title}</h3>
+            {observation.station.source_district && <p>{kn?"ಮೂಲ ದಾಖಲೆಯ ಜಿಲ್ಲೆ ಮತ್ತು ತಾಲ್ಲೂಕು":"CGWB district and block as published"} · {observation.station.source_district} · {observation.station.source_block}</p>}
             <p>{kn?"ಲಭ್ಯವಿರುವ ಇತ್ತೀಚಿನ ಅಳತೆ":"Latest available observation"} · <LocalDay value={observation.observed_at || observation.sample_collection_date}/></p>
             {selectedPin.dataset === "levels" ? <p><Label>Groundwater level</Label> · {observation.measured_value ?? "Unavailable"} {observation.unit}</p> :
               <dl>{observation.parameters.map(parameter => <div key={parameter.parameter_name} className="eco-value-row">

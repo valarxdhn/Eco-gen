@@ -12,9 +12,10 @@ const navigation = [
   ["/","Check water",LayoutGrid,"ನೀರಿನ ಮಾಹಿತಿ"],
   ["/water-quality","Water quality",Droplets,"ನೀರಿನ ಗುಣಮಟ್ಟ"],
   ["/groundwater","Groundwater",Waves,"ಅಂತರ್ಜಲ"],
-  ["/#alerts","Alerts",Bell,"ಎಚ್ಚರಿಕೆಗಳು"],
+  ["/alerts","Alerts",Bell,"ಎಚ್ಚರಿಕೆಗಳು"],
   ["/reports","Report a problem",MessageSquare,"ಸಮಸ್ಯೆ ತಿಳಿಸಿ"],
   ["/laboratories","Find a lab",FlaskConical,"ಪ್ರಯೋಗಾಲಯ ಹುಡುಕಿ"],
+  ["/map","Water map",Map,"ನೀರಿನ ನಕ್ಷೆ"],
   ["/research","Research",Database,"ಸಂಶೋಧನೆ"],
   ["/districts","Districts",Map,"ಜಿಲ್ಲೆಗಳು"],
   ["/analytics","Analytics",ChartNoAxesCombined,"ವಿಶ್ಲೇಷಣೆ"],
@@ -58,10 +59,10 @@ export function AppShell({ children }) {
             {open ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
           </button>
           <nav id="site-navigation" aria-label={kn?"ಮುಖ್ಯ ಮೆನು":"Main navigation"} className="eco-navigation" data-open={open}>
-            {navLinks(navigation.slice(0,6))}
-            <details open={navigation.slice(6).some(([href])=>href===pathname)}>
+            {navLinks(navigation.slice(0,7))}
+            <details open={navigation.slice(7).some(([href])=>href===pathname)}>
               <summary className="cursor-pointer px-4 py-3 font-semibold">{kn?"ಹೆಚ್ಚಿನ ಮಾಹಿತಿ":"Explore data"}</summary>
-              {navLinks(navigation.slice(6))}
+              {navLinks(navigation.slice(7))}
             </details>
             <Link href="/ai" aria-current={pathname === "/ai" ? "page" : undefined} className="eco-ai-brand" onClick={() => setOpen(false)}><Image src="/images/ecogene-ai-mark.svg" alt="" width={24} height={24} className="eco-logo" /> EcoGene AI</Link>
           </nav>

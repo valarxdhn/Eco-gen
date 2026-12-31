@@ -131,6 +131,7 @@ export function DistrictOverview({row:r,meta,kn}){
       <section className={card}>
         <h3 className="eco-card-title">{t("Historical groundwater","ಹಿಂದಿನ ಅಂತರ್ಜಲ ಮಾಹಿತಿ")}</h3>
         <GroundwaterCounts district={r.name} t={t} n={n}/>
+        <p>{t("Older CGWB records are grouped by present district where the recorded block identifies it. Other records retain the source district.","ಹಳೆಯ CGWB ದಾಖಲೆಗಳಲ್ಲಿ ತಾಲ್ಲೂಕು ಸ್ಪಷ್ಟವಾಗಿದ್ದರೆ ಇಂದಿನ ಜಿಲ್ಲೆಯಡಿ ತೋರಿಸಲಾಗಿದೆ. ಉಳಿದವು ಮೂಲ ದಾಖಲೆಯ ಜಿಲ್ಲೆಯಲ್ಲೇ ಇವೆ.")}</p>
         <p>CGWB / NWDP · {t("Snapshot","ದಾಖಲಿಸಿದ ದಿನಾಂಕ")} <LocalDay value={meta.evidenceDay}/></p>
         {["levels","quality"].map(key=>{
           const data=r.ground?.[key], last=data?.last;

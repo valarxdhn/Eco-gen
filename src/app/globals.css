@@ -410,18 +410,20 @@
 .water-tip h2 { font-size:1.04rem; }
 .water-tip p { margin-top:.45rem; font-size:.9rem; line-height:1.55; color:#34574d; }
 .water-tools nav { padding:.35rem 1.2rem; display:grid; flex:1; }
-.water-tools a { display:flex; align-items:center; gap:.8rem; font-size:.94rem; font-weight:600; padding:.8rem 0; min-height:3.35rem; color:#173e34; }
-.water-tools a+a { border-top:1px solid #e1eae5; }
-.water-tools a svg:first-child { color:#17668a; }
-.water-tools a svg:last-child { margin-left:auto; color:#57746b; }
-.water-tools a:hover { color:#12628c; text-decoration:underline; }
+.water-tools nav a { display:flex; align-items:center; gap:.8rem; font-size:.94rem; font-weight:600; padding:.8rem 0; min-height:3.35rem; color:#173e34; }
+.water-tools nav a+a { border-top:1px solid #e1eae5; }
+.water-tools nav a svg:first-child { color:#17668a; }
+.water-tools nav a svg:last-child { margin-left:auto; color:#57746b; }
+.water-tools nav a:hover { color:#12628c; text-decoration:underline; }
+.water-tip:hover h2 { text-decoration:underline; }
+.water-tools a:focus-visible { outline:3px solid #17668a; outline-offset:-3px; }
+@media(min-width:950px) {
+  .water-start.with-tools { grid-template-columns:minmax(0,2fr) minmax(17rem,1fr); }
+}
 .research-tools { display:grid; gap:.6rem; grid-template-columns:repeat(3,minmax(0,1fr)); }
 .research-tools a { justify-content:space-between; min-height:3.1rem; background:white; }
 @media(min-width:700px) {
   .water-start .cit-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
-}
-@media(min-width:950px) {
-  .water-start { grid-template-columns:minmax(0,2fr) minmax(17rem,1fr); }
 }
 @media(max-width:699px) {
   .research-tools { grid-template-columns:1fr; }

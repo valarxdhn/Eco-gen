@@ -1,4 +1,6 @@
 import { existsSync } from "node:fs";
+import { locateObservation } from "./groundwaterDistrict.js";
+import { canonicalDistrict } from "./karnatakaScope.js";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { groundwaterDatasets, groundwaterSourceLink } from "./nwdpGroundwater.js";
@@ -11,11 +13,16 @@ export function readLocalGroundwater(district, limit, dataset = null, block, vil
     db.exec("BEGIN");
     const feeds = db.prepare("SELECT kind,checked FROM feeds ORDER BY checked").all();
     if (feeds.length !== 2) return null;
-    let where = district ? "kind=? AND district=?" : "kind=?";
+    // Keep the read-only replay aligned with public grouping before pagination.
+    db.function("cgwb_place", {deterministic:true}, (record,field)=>{
+      const {station}=locateObservation(JSON.parse(record));
+      return field==="district" ? canonicalDistrict(station?.district) : station?.[field]??null;
+    });
+    let where = district ? "kind=? AND cgwb_place(record,'district')=?" : "kind=?";
     const filters = [];
     for (const [field, value] of Object.entries({block, village})) {
       if (!value) continue;
-      where += " AND json_extract(record, '$.station." + field + "') = ? COLLATE NOCASE";
+      where += " AND cgwb_place(record, '" + field + "') = ? COLLATE NOCASE";
       filters.push(value);
     }
     const rows = db.prepare("SELECT record FROM observations WHERE " + where + " ORDER BY observed DESC,id LIMIT ?");
@@ -24,7 +31,7 @@ export function readLocalGroundwater(district, limit, dataset = null, block, vil
     for (const [kind,source] of Object.entries(groundwaterDatasets)) {
       if (dataset && dataset !== kind) continue;
       const args = district ? [kind,district,...filters] : [kind];
-      data[kind === "level" ? "levels" : "quality"] = rows.all(...args,limit).map(row=>JSON.parse(row.record));
+      data[kind === "level" ? "levels" : "quality"] = rows.all(...args,limit).map(row=>locateObservation(JSON.parse(row.record)));
       data[kind+"Total"] = counts.get(...args).count;
       data.sources[kind] = {title:source.title,link:groundwaterSourceLink(kind)};
     }

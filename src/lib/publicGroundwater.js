@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { requireAdminSupabaseClient } from "@/lib/supabase";
 import { groundwaterDatasets, groundwaterSourceLink, levelResources, NWDP_SOURCE } from "@/lib/nwdpGroundwater";
-import { publicDistrict, scopeKarnatakaQuery } from "@/lib/karnatakaScope";
+import { publicDistrict } from "@/lib/karnatakaScope";
+
+import {groundwaterScope,locateObservation} from "./groundwaterDistrict.js";
 
 const MAX_OBSERVATIONS = 1000;
 const STATION = "station:locations!inner(id,station_name,state,district,block,village,latitude,longitude)";
@@ -14,10 +16,8 @@ export async function groundwaterResponse(request, allowLocal=false) {
     const village = params.get("village")?.trim();
     if (((block || village) && !district) || (village && !block)) return NextResponse.json({error:"Choose a district first."},{status:400});
     function scope(query) {
-      query = scopeKarnatakaQuery(query, { district, relation: "station" });
-      for (const [field, value] of Object.entries({block, village})) {
-        if (value) query = query.ilike("station." + field, value.replace(/[\\%_]/g, "\\$&"));
-      }
+      query = groundwaterScope(query,district,block);
+      if (village) query = query.ilike("station.village", village.replace(/[\\%_]/g, "\\$&"));
       return query;
     }
     const dataset = params.get("dataset");
@@ -46,8 +46,8 @@ export async function groundwaterResponse(request, allowLocal=false) {
     ]);
     if ((!levels || levels.error) && (!quality || quality.error)) throw new Error("Groundwater reads failed.");
     return NextResponse.json({
-      levels: levels?.error ? null : levels?.data,
-      quality: quality?.error ? null : quality?.data,
+      levels: levels?.error ? null : levels?.data?.map(locateObservation),
+      quality: quality?.error ? null : quality?.data?.map(locateObservation),
       levelTotal: levels?.error ? null : levels?.count,
       qualityTotal: quality?.error ? null : quality?.count,
       lastSync: null,

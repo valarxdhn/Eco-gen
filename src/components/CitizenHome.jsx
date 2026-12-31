@@ -4,6 +4,7 @@ import {ObservationInfo} from "./ObservationInfo";
 import {PlaceSearch,PlaceMemory} from "./PlaceSearch";
 
 import { ArrowUpRight, Bell, FlaskConical, LocateFixed, MapPinned, MapPin, MessageSquareText, Search, TriangleAlert } from "lucide-react";
+import { useRouter } from "next/navigation";
 import additionalPlaces from "@/data/householdPlaces.json";
 import {isReleased,remember,unavailable,retainGroundwater} from "@/lib/citizenAvailability";
 import { AreaAlerts } from "./AreaAlerts";
@@ -151,7 +152,20 @@ function FeedState({ feed, kn }) {
   );
 }
 
-export function CitizenHome({ districts }) {
+export function CitizenHome({ districts, view="home" }) {
+  const home=view==="home", map=view==="map", alertsPage=view==="alerts";
+  const router=useRouter();
+  useEffect(()=>{
+    if(!home) return;
+    const follow = () => {
+      if(location.hash==="#water-map") router.replace("/map");
+      if(location.hash==="#alerts") router.replace("/alerts");
+      if(location.hash==="#ecogene-ai") router.replace("/ai");
+    };
+    follow();
+    window.addEventListener("hashchange", follow);
+    return ()=>window.removeEventListener("hashchange",follow);
+  },[home,router]);
   const { lang } = useLanguage(),
     kn = lang === "kn";
   const t = (en, ka) => (kn ? ka : en);
@@ -175,18 +189,18 @@ export function CitizenHome({ districts }) {
   useEffect(() => cancelLocation, [cancelLocation]);
   const suffix = "?district=" + encodeURIComponent(district);
   const water = useFeed(
-    district ? "/api/water-quality/samples?" + new URLSearchParams({district,block,village,limit:"5"}) : null,
+    home && district ? "/api/water-quality/samples?" + new URLSearchParams({district,block,village,limit:"5"}) : null,
     true,
   );
   const ground = useFeed(
-    gps ? "/api/groundwater" : district ? "/api/groundwater" + suffix + "&block=" + encodeURIComponent(block) + "&village=" + encodeURIComponent(village) :
-      layer === "quality" ? "/api/groundwater?dataset=quality" :
+    alertsPage ? null : gps ? "/api/groundwater" : district ? "/api/groundwater" + suffix + "&block=" + encodeURIComponent(block) + "&village=" + encodeURIComponent(village) :
+      !map ? null : layer === "quality" ? "/api/groundwater?dataset=quality" :
       layer === "levels" ? "/api/groundwater?dataset=level" : null,
   );
-  const osm = useFeed(isReleased("infra") && ["reservoir","infra"].includes(layer) ? "/api/osm/infrastructure" + suffix : null);
-  const localImports = process.env.NODE_ENV === "development" && district;
+  const osm = useFeed((map || gps) && isReleased("infra") && ["reservoir","infra"].includes(layer) ? "/api/osm/infrastructure" + suffix : null);
+  const localImports = home && process.env.NODE_ENV === "development" && district;
   const flagged = useFeed(localImports ? "/api/water-quality/samples"+suffix+"&report=local-wq2" : null);
-  const alerts = useFeed("/api/alerts?limit=3");
+
   const [directoryNeeded, setDirectoryNeeded] = useState(false);
   const [directoryAttempt, retryDirectory] = useState(0);
   const [directory, setDirectory] = useState(null);
@@ -256,7 +270,7 @@ export function CitizenHome({ districts }) {
       title: s.station_name,
       strokeColor: "#12463d",
       fillColor: layer === "quality" ? "#9d5417" : "#166384",
-      get detail() {return [s.district, s.block, s[layer][0].day, ...(layer === "quality"
+      get detail() {return [s.district, s.block, s.source_district && "CGWB: "+s.source_district, s[layer][0].day, ...(layer === "quality"
         ? (s.quality[0].parameters || []).filter(p => p.measured_value != null).map(p => [p.parameter_name,p.measured_value,p.unit].filter(v => v != null).join(" "))
         : [[s.levels[0].measured_value,s.levels[0].unit].filter(v => v != null).join(" ")])].filter(Boolean).join(" · ");},
       source: "CGWB / NWDP",
@@ -431,7 +445,7 @@ export function CitizenHome({ districts }) {
   }
   return (
     <div className="citizen" lang={kn ? "kn" : "en"}>
-      <header className="eco-hero water-banner no-print">
+      {home && <header className="eco-hero water-banner no-print">
         <div className="eco-hero-copy">
           <p className="eco-hero-period">
             {t(
@@ -447,8 +461,11 @@ export function CitizenHome({ districts }) {
             )}
           </p>
         </div>
-      </header>
-      <div className="water-start no-print">
+      </header>}
+      {map && <h1 className="eco-page-title">{t("Water map","ನೀರಿನ ನಕ್ಷೆ")}</h1>}
+      {alertsPage && <div><h1 className="eco-page-title">{t("Local water alerts","ಸ್ಥಳೀಯ ನೀರಿನ ಎಚ್ಚರಿಕೆಗಳು")}</h1>
+        <p>{t("Choose a district to check flagged tap water samples. Add a taluk or village for local results.","ನಳ್ಳಿ ನೀರಿನ ಮಾದರಿಗಳ ಎಚ್ಚರಿಕೆಗಾಗಿ ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ. ಸ್ಥಳೀಯ ಫಲಿತಾಂಶಗಳಿಗಾಗಿ ತಾಲ್ಲೂಕು ಅಥವಾ ಗ್ರಾಮ ಸೇರಿಸಿ.")}</p></div>}
+      <div className={home ? "water-start with-tools no-print" : "water-start no-print"}>
       <section id="area" className="cit-panel" onFocus={event => {if(event.target.matches("input,select")) setDirectoryNeeded(true)}}>
         <h2><MapPin aria-hidden="true" size={22} />{t("Search for a place", "ಸ್ಥಳವನ್ನು ಹುಡುಕಿ")}</h2>
         <form onSubmit={event => {
@@ -465,10 +482,10 @@ export function CitizenHome({ districts }) {
             B(area.block);V(area.village);applyArea([area.district,area.block,area.village]);
           }}
           empty={directoryFailed?t("Place directory unavailable.","ಸ್ಥಳಗಳ ಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ."):!directory?t("Loading places…","ಸ್ಥಳಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ…"):t("No match. Try another spelling or reset the district.","ಬೇರೆ ಕಾಗುಣಿತ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಜಿಲ್ಲೆಯನ್ನು ತೆರವುಗೊಳಿಸಿ.")}/>
-        <div className="flex flex-wrap gap-3">
+        {home && <div className="flex flex-wrap gap-3">
           <Link className="eco-page-action" href="/districts">{t("Browse districts","ಜಿಲ್ಲೆಗಳ ಪಟ್ಟಿ")}</Link>
           <Link className="eco-page-action" href={district?"/laboratories"+suffix:"/laboratories"}>{t("Find a testing lab","ನೀರು ಪರೀಕ್ಷಾ ಪ್ರಯೋಗಾಲಯ ಹುಡುಕಿ")}</Link>
-        </div>
+        </div>}
         <div className="cit-fields">
           <label>
             {t("District", "ಜಿಲ್ಲೆ")}
@@ -533,16 +550,16 @@ export function CitizenHome({ districts }) {
           </button> : t("Loading place directory…", "ಸ್ಥಳಗಳ ಪಟ್ಟಿ ಪಡೆಯಲಾಗುತ್ತಿದೆ…")}</p>}
         <div className="water-actions">
         <button type="submit" className="eco-action eco-action-primary" disabled={!draftDistrict || Boolean(search.trim()) || (draftDistrict === district && draftBlock === block && draftVillage === village)}>
-          <Search size={17} aria-hidden="true" />{t("Check water", "ನೀರಿನ ಮಾಹಿತಿ ನೋಡಿ")}
+          <Search size={17} aria-hidden="true" />{map?t("Show on map","ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ"):alertsPage?t("Check alerts","ಎಚ್ಚರಿಕೆಗಳನ್ನು ನೋಡಿ"):t("Check water", "ನೀರಿನ ಮಾಹಿತಿ ನೋಡಿ")}
         </button>
         <button type="button" onClick={() => { cancelLocation(); choose(""); clearReportMode(); applyArea(["", "", ""]); }}>{t("Reset location", "ಸ್ಥಳ ತೆರವುಗೊಳಿಸಿ")}</button>
         </div>
         </form>
         <p role="status">{context}</p>
         {invalidSaved && <p role="alert">{t("Saved place could not be verified. Please select it again.","ಉಳಿಸಿದ ಸ್ಥಳವನ್ನು ದೃಢಪಡಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಆಯ್ಕೆಮಾಡಿ.")}</p>}
-        <PlaceMemory samples={!water.error?water.data?.samples:null} key={context} place={{district,block,village}} kn={kn} onForget={()=>{choose("");clearReportMode();applyArea(["","",""])}}/>
-        {district && !ground.data && !ground.error && <p role="status">{t("Searching for observations…", "ವೀಕ್ಷಣೆಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…")}</p>}
-        <div className="water-nearby">
+        {home && <PlaceMemory samples={!water.error?water.data?.samples:null} key={context} place={{district,block,village}} kn={kn} onForget={()=>{choose("");clearReportMode();applyArea(["","",""])}}/>}
+        {!alertsPage && district && !ground.data && !ground.error && <p role="status">{t("Searching for observations…", "ವೀಕ್ಷಣೆಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…")}</p>}
+        {!alertsPage && <div className="water-nearby">
         <div><button type="button" onClick={locate} disabled={gpsState === "loading"}><LocateFixed size={18} aria-hidden="true" />
           {gpsState === "loading" ? t("Finding your location…", "ಸ್ಥಳ ಹುಡುಕಲಾಗುತ್ತಿದೆ…") :
             gpsState && gpsState !== "ok" ? t("Retry location", "ಸ್ಥಳಕ್ಕಾಗಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ") :
@@ -553,33 +570,33 @@ export function CitizenHome({ districts }) {
           "Nearby search uses a 25 km radius. Your coordinates stay in this browser.",
           "ಹತ್ತಿರದ ಹುಡುಕಾಟದ ವ್ಯಾಪ್ತಿ 25 ಕಿ.ಮೀ. ನಿಮ್ಮ ಸ್ಥಾನ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿಯೇ ಉಳಿಯುತ್ತದೆ.",
         )}</p>
-        </div>
+        </div>}
         <small><a href="https://lgdirectory.gov.in/">{t("Place names · Local Government Directory", "ಸ್ಥಳನಾಮಗಳು · ಸ್ಥಳೀಯ ಆಡಳಿತ ನಿರ್ದೇಶಿಕೆ")}</a></small>
       </section>
-      <aside id={district?undefined:"alerts"} className="water-tools scroll-mt-24">
-        {!district && <div className="water-tip">
+      {home && <aside className="water-tools scroll-mt-24">
+        <Link className="water-tip" href="/alerts">
           <h2><Bell aria-hidden="true" size={19}/>{t("Water pollution alerts","ನೀರಿನ ಮಾಲಿನ್ಯ ಎಚ್ಚರಿಕೆಗಳು")}</h2>
-          <p>{t("Select a district to check flagged tap water samples. Add a taluk or village for more local results.","ನಳ್ಳಿ ನೀರಿನ ಮಾದರಿಗಳ ಎಚ್ಚರಿಕೆಗಾಗಿ ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ. ಸ್ಥಳೀಯ ಫಲಿತಾಂಶಗಳಿಗಾಗಿ ತಾಲ್ಲೂಕು ಅಥವಾ ಗ್ರಾಮ ಸೇರಿಸಿ.")}</p>
-        </div>}
+          <p>{district ? context : t("Select a district to check flagged tap water samples. Add a taluk or village for more local results.","ನಳ್ಳಿ ನೀರಿನ ಮಾದರಿಗಳ ಎಚ್ಚರಿಕೆಗಾಗಿ ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ. ಸ್ಥಳೀಯ ಫಲಿತಾಂಶಗಳಿಗಾಗಿ ತಾಲ್ಲೂಕು ಅಥವಾ ಗ್ರಾಮ ಸೇರಿಸಿ.")}</p>
+        </Link>
         <nav aria-label={t("Quick links","ತ್ವರಿತ ಕೊಂಡಿಗಳು")}>
           {[
-            [MapPinned, "#water-map", t("Explore water map","ನೀರಿನ ನಕ್ಷೆ ನೋಡಿ")],
+            [MapPinned, "/map", t("Explore water map","ನೀರಿನ ನಕ್ಷೆ ನೋಡಿ")],
             [FlaskConical, district?"/laboratories?district="+encodeURIComponent(district):"/laboratories", t("Find affordable testing","ಕೈಗೆಟುಕುವ ದರದ ಪರೀಕ್ಷೆ ಹುಡುಕಿ")],
             [TriangleAlert, "/reports", t("Report a water problem","ನೀರಿನ ಸಮಸ್ಯೆ ತಿಳಿಸಿ")],
             [MessageSquareText, district ? "/ai?"+new URLSearchParams({district,block,village}) : "/ai", t("Ask EcoGene AI","ಇಕೋಜೀನ್ AI ಕೇಳಿ")],
             [MapPin, district?"/water-quality?"+new URLSearchParams({district,block,village}):"/water-quality", t("View test details","ಪರೀಕ್ಷಾ ವಿವರ ನೋಡಿ")],
           ].map(([Icon,href,label]) => <Link key={href} href={href}><Icon size={19} aria-hidden="true"/>{label}<ArrowUpRight size={16} aria-hidden="true"/></Link>)}
         </nav>
-      </aside>
+      </aside>}
       </div>
-      <AreaAlerts onArea={({district:next,block:taluk=""})=>{
+      {alertsPage && <AreaAlerts onArea={({district:next,block:taluk=""})=>{
         cancelLocation();
         clearReportMode();
         choose(next);
         B(taluk);
         applyArea([next,taluk,""]);
-      }} district={district} block={block} village={village} />
-      {(district || gps) && <section className="cit-panel">
+      }} district={district} block={block} village={village} />}
+      {home && (district || gps) && <section className="cit-panel">
         <h2>{t("Local water report", "ಸ್ಥಳೀಯ ನೀರಿನ ವರದಿ")}</h2>
         <h3>
           {context ||
@@ -593,7 +610,7 @@ export function CitizenHome({ districts }) {
         <p>{caveat}</p>
         {(district || gps) && <div className="no-print">
           <p>{t("This page checks for published updates every five minutes while open. A station may have an older observation.", "ಈ ಪುಟ ತೆರೆದಿರುವಾಗ ಪ್ರತಿ ಐದು ನಿಮಿಷಕ್ಕೆ ಪ್ರಕಟಿತ ದಾಖಲೆಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ. ಕೇಂದ್ರದ ಅಳತೆ ಹಳೆಯದಾಗಿರಬಹುದು.")}</p>
-          <button type="button" onClick={() => { if (district) { water.retry(); osm.retry(); if (localImports) flagged.retry(); } ground.retry(); alerts.retry(); }}>
+          <button type="button" onClick={() => { if (district) { water.retry(); osm.retry(); if (localImports) flagged.retry(); } ground.retry(); }}>
             {t("Check for updates", "ನವೀಕರಣ ಪರಿಶೀಲಿಸಿ")}
           </button>
         </div>}
@@ -654,6 +671,9 @@ export function CitizenHome({ districts }) {
         </section>}
         <nav className="no-print flex flex-wrap items-center gap-4" aria-label={t("Local help","ಸ್ಥಳೀಯ ಸಹಾಯ")}>
           <Link className="eco-page-action" href={district?"/laboratories"+suffix:"/laboratories"}>{t("Find a laboratory for a water test","ನೀರಿನ ಪರೀಕ್ಷೆಗೆ ಪ್ರಯೋಗಾಲಯ ಹುಡುಕಿ")}</Link>
+          {district && <Link className="eco-page-action" href={"/water-quality?"+new URLSearchParams({district,block,village})}>{t("View test details","ಪರೀಕ್ಷಾ ವಿವರ ನೋಡಿ")}</Link>}
+          {district && <Link className="eco-page-action" href="/alerts">{t("Check alerts","ಎಚ್ಚರಿಕೆಗಳನ್ನು ನೋಡಿ")}</Link>}
+          <Link className="eco-page-action" href="/map">{t("Water map","ನೀರಿನ ನಕ್ಷೆ")}</Link>
           <Link className="eco-page-action" href="/reports">{t("Report a local concern","ಸ್ಥಳೀಯ ಸಮಸ್ಯೆ ತಿಳಿಸಿ")}</Link>
         </nav>
         <h3>{t("Groundwater stations", "ಅಂತರ್ಜಲ ವೀಕ್ಷಣಾ ಕೇಂದ್ರಗಳು")}</h3>
@@ -717,9 +737,9 @@ export function CitizenHome({ districts }) {
           )}
         </button>
       </section>}
-      <section id="water-map" className="cit-panel no-print">
+      {(map || gps) && <section id="water-map" className="cit-panel no-print">
         <div className="eco-map-heading">
-        <h2>{t("Water map", "ನೀರಿನ ನಕ್ಷೆ")}</h2>
+        <h2>{map?t("Monitoring sites","ವೀಕ್ಷಣಾ ಕೇಂದ್ರಗಳು"):t("Water map", "ನೀರಿನ ನಕ್ಷೆ")}</h2>
         <label>
           {t("Map layer", "ನಕ್ಷೆಯ ಪದರ")}
           <select
@@ -785,8 +805,8 @@ export function CitizenHome({ districts }) {
             <small>{active.link ? <a href={active.link}>{active.source}</a> : active.source}</small>
           </div>
         )}
-      </section>
-      <section id="ecogene-ai" className="cit-panel no-print">
+      </section>}
+      {home && (district || gps) && <section id="ecogene-ai" className="cit-panel no-print">
         <h2 className="eco-ai-heading">
           <Image src="/images/ecogene-ai-mark.svg" alt="" width={32} height={32} className="eco-logo" />
           {t("Ask EcoGene AI", "ಇಕೋಜೀನ್ AI ಕೇಳಿ")}
@@ -846,24 +866,7 @@ export function CitizenHome({ districts }) {
           </div>
         )}
         </details>
-      </section>
-      {(alerts.data?.alerts?.length > 0) && <section className="cit-panel no-print">
-        <h2>{t("Approved alerts by observation date", "ದಿನಾಂಕವಾರು ಅನುಮೋದಿತ ಎಚ್ಚರಿಕೆಗಳು")}</h2>
-        <FeedState feed={alerts} kn={kn} />
-        {alerts.data.alerts.map(a => <p key={a.id}>{a.alert_type} · <LocalDay value={a.recorded_at}/> · <Label>{a.status}</Label></p>)}
       </section>}
-      <section className="cit-panel no-print">
-        <h2>{t("Report a water problem", "ನೀರಿನ ಸಮಸ್ಯೆ ತಿಳಿಸಿ")}</h2>
-        <p>
-          {t(
-            "Send a community report to EcoGene moderators. For an official complaint, contact your local water authority.",
-            "ಇಕೋಜೀನ್ ಪರಿಶೀಲಕರಿಗೆ ಸಮುದಾಯ ವರದಿ ಕಳುಹಿಸಿ. ಅಧಿಕೃತ ದೂರಿಗಾಗಿ ಸ್ಥಳೀಯ ಜಲ ಇಲಾಖೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ.",
-          )}
-        </p>
-        <Link className="eco-page-action" href="/reports">
-          {t("Open report form", "ವರದಿ ನಮೂನೆ ತೆರೆಯಿರಿ")}
-        </Link>
-      </section>
     </div>
   );
 }
@@ -881,6 +884,7 @@ function StationList({ stations, t, missing }) {
     return (
       <article key={s.id}>
         <strong>{s.station_name}</strong> · {s.district}
+        {s.source_district && <small> · {t("District as published", "ಮೂಲ ದಾಖಲೆಯ ಜಿಲ್ಲೆ")} · {s.source_district}</small>}
         {s.km != null && " · " + s.km.toFixed(1) + " km"}
         <p>CGWB / NWDP</p>
         {level && (
