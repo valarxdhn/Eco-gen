@@ -1,0 +1,25 @@
+# EcoGene Watch · recovery and report corrections · 31 December 2026
+
+## Release evidence
+
+Development began at bb411146f82e26a9a8dd5d7695750aacd006b7fd (master). GitHub main was 9a57d55d8909dfc844d55e08639a19f662c17ab8. The production domain used CLI deployment A7MoGPkTuhQgjV3dghFVgxaJAf2u without an exposed Git SHA. Do not assume a branch exactly matches that deployment. No production release or database write was performed.
+
+The health response changed from database_error to connected. Supabase changed from INACTIVE to ACTIVE_HEALTHY independently. The Vercel environment includes a public URL, publishable key and service key in production and preview. Host equality and backup status were not confirmed. Do not reset the project or migration ledger.
+
+Read-only inventory found 26 migrations, 58 public-schema policies, 76 indexes, 13 views, 10 foreign keys, 7 functions and two private buckets. All ordinary public-schema tables had RLS enabled. These totals are not proof that permissions or every relationship are correct. No missing location joins were found among 2,169 samples (2,044 JJM, 120 NWDP/CGWB, 5 Delhi records outside the public Karnataka scope). There were 84 published normalized records, 34 government lab statistics rows and zero lab_records. These are different data grains.
+
+## Report amendments
+
+* Contents and section headings should agree. 4.3.5 is District-Based Alert Module. 4.3.6 is Community Reporting Module.
+* Sections 3.4, 4.3.7, 5.2 and 6.3 should distinguish planned delivery from observed behavior. Saving an observation sends it to EcoGene for review. No department receipt is implied. A standard draft can be prepared without an AI key. Server delivery requires explicit enablement, configuration and approval of a reviewed letter. Production delivery was not verified or exercised. Retain the documented disabled status for the original evaluation.
+* Sections 4.5 and 5.1 retain Next.js 16.5.0, React 19.3.1 and Tailwind 4.3.3. On this branch images undergo format, size and decoding checks with manual review. No automatic scientific photo analysis or Gemini document extraction. A lab contributor enters a measured result for review. Staff must verify against the document.
+* Sections 5.2 and 6.3 should record both the earlier outage and recovery. The public Mysuru sample endpoint returned 12 measured samples. The separate household tap archive captured 16 December includes 148 samples, 11 older or undated flags and a latest test on 10 November. There were zero matching Mysuru L2 rows in the connected project. Do not add these counts. Statewide public groundwater responses contained 120 level and 97 chemistry observations. Mysuru returned zero of each. This does not imply a district-wide water condition.
+* WQMIS WQ1 snapshot on 8 December, FY 2026–27, had 282,466 planned and 116,620 reported tests across 31 districts. Mysuru had 9,900 planned and 4,712 reported. The 9 December WQ3 directory snapshot lists 102 laboratories, 79 recognised or accredited. L2 activity reports 216,150 samples tested. See data/official and src/lib/wqmisPublished.js for source links and validation. Figures reconcile to stored reports only. Do not describe them as independent live government totals, unique households, confirmed fees or current safety.
+* Sections 5.3 and 5.5 should retain earlier screenshots as historical. The first Vercel preview passed English/Kannada Mysuru chatbot checks and displayed the local lab directory. Mobile sizing was not verified. The test run took 2.47 seconds for 101 Node tests. That is not page latency. Do not assert accessibility, mobile export, end-to-end moderation, AI provider availability or delivery without further checks.
+* Keep the unverified rainfall feed, incomplete coverage, historical station observations, unverified resource assessment and future ESP32 integration explicit. Research, analytics and print/PDF controls need independent verification.
+
+## Operating the preview
+
+No model key is necessary. The only optional external adapter is Groq. To opt in on an approved account, set ECOGENE_CHAT_PROVIDER=groq, GROQ_MODEL and GROQ_API_KEY on the server only. No automatic provider switch. Groq receives only language and intent and selects an approved presentation order. Record values and factual sentences are deterministic. The request limit is 20 per minute and Groq budget is six per minute per running process. The provider timeout is 2.5 seconds. Per-instance limits do not guarantee a global spending cap. Keep the integration disabled until account billing and deployment-wide limits are verified.
+
+Before release, validate the CLI deployment diff, test a separate staging database including failed inserts, files, moderation and email interception, verify unsupported geographies, mobile layouts, PDF exports, evidence conflicts and public read policies. Obtain production approval. Recheck health, sample dates and counts, district-level groundwater coverage and alert provenance after release.

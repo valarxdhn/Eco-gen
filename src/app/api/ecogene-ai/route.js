@@ -3,7 +3,8 @@ import { publicArea } from "@/lib/publicArea";
 import { alertArea } from "@/lib/areaAlerts";
 import { answer,style } from "@/lib/ecogene-ai/citizenAnswer";
 import { z } from "zod";
-import { publicReadClient } from "@/lib/supabase";
+import {fetchWaterQualitySamples} from "@/lib/supabaseDataLayer";
+import { publicReadClient, isDemoDataMode } from "@/lib/supabase";
 import { evidence, districtIn } from "@/lib/ecogene-ai/evidence";
 import { canonicalDistrict } from "@/lib/karnatakaScope";
 
@@ -106,8 +107,10 @@ export async function POST(req) {
   }
   if(!/water|quality|test|tap|flag|alert|safe|sample|drink|ನೀರ|ನಳ್ಳಿ|ಪರೀಕ್ಷ|ಎಚ್ಚರಿಕೆ|ಮಾದರಿ|ಸುರಕ್ಷಿತ/i.test(q))
     return send(t("Ask about tap samples, groundwater levels or labs.","ನಳ್ಳಿ ಮಾದರಿ, ಅಂತರ್ಜಲ ಮಟ್ಟ ಅಥವಾ ಪ್ರಯೋಗಾಲಯಗಳ ಬಗ್ಗೆ ಕೇಳಿ."));
-  const [data,layout]=await Promise.all([publicArea(area,req.signal).catch(()=>null),
+  const [data,samples,layout]=await Promise.all([publicArea(area,req.signal).catch(()=>null),
+    isDemoDataMode()?null:fetchWaterQualitySamples({...area,publicOnly:true,limit:5,
+      signal:AbortSignal.any([req.signal,AbortSignal.timeout(6500)])}).catch(()=>null),
     style(lang,/what should|where|ಹೇಗೆ|ಏನು ಮಾಡ/i.test(q)?"action":"facts",req.signal)]);
-  const result=answer(area,data,lang,layout);
+  const result=answer(area,data,lang,layout,samples);
   return send(result.reply,result.records);
 }

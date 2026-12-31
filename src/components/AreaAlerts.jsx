@@ -132,7 +132,7 @@ function Watch({query,area,onArea}) {
     </div>
     {data?.coverage?.count>0 && <p className="text-sm">
       {t("Tap samples including archive","ಹಿಂದಿನ ದಾಖಲೆ ಸೇರಿ ನಳ್ಳಿ ಮಾದರಿಗಳು")} · <strong>{data.coverage.count}</strong>
-      {data.liveCount!=null && <> · {t("Matching database samples","ದತ್ತಸಂಚಯದಲ್ಲಿ ಹೊಂದುವ ಮಾದರಿಗಳು")} {data.liveCount}</>}
+      {data.liveCount!=null && <> · {t("Matching L2 database samples","ದತ್ತಸಂಚಯದಲ್ಲಿ ಹೊಂದುವ ಮಾದರಿಗಳು")} {data.liveCount}</>}
       {" · "}{t("Latest test","ಇತ್ತೀಚಿನ ಪರೀಕ್ಷೆ")} {data.coverage.latest}
     </p>}
     {recent.slice(0,2).map(item)}

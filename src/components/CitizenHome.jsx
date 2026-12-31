@@ -164,7 +164,7 @@ export function CitizenHome({ districts }) {
   useEffect(() => cancelLocation, [cancelLocation]);
   const suffix = "?district=" + encodeURIComponent(district);
   const water = useFeed(
-    district ? "/api/water-quality/samples" + suffix + "&limit=100" : null,
+    district ? "/api/water-quality/samples?" + new URLSearchParams({district,block,village,limit:"100"}) : null,
     true,
   );
   const ground = useFeed(

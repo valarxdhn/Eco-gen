@@ -65,3 +65,12 @@ test("adverse and conflicting measurements survive duplicates and row order",()=
     assert.deepEqual(result.alerts[0].readings.map(r=>r.value).sort(),[1,2]);
   }
 });
+test("published sample values preserve conflicting measurements but exclude private fields",()=>{
+  const samples={total:1,samples:[{sample_tested_date:"2026-10-17",source:"JJM_WQMIS",sample_source:"laboratory",
+    locations:{village:"Test",station_name:"PRIVATE"},sample_id:"PRIVATE",water_quality_parameters:
+    [1,2].map(measured_value=>({parameter_name:"X",measured_value,unit:"mg/l"}))}]};
+  const result=answer(area,null,"en","summary",samples);
+  assert.deepEqual(result.records.map(r=>r.value),[1,2]);
+  assert.match(result.reply,/2026-10-17/);
+  assert(!JSON.stringify(result).includes("PRIVATE"));
+});
