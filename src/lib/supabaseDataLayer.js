@@ -175,6 +175,7 @@ export async function fetchWaterQualitySamples({
   page = 1,
   limit = 25,
   publicOnly = false,
+  signal,
 } = {}) {
   const admin = requireAdminSupabaseClient();
   const safePage = Math.max(1, Number(page) || 1);
@@ -186,7 +187,7 @@ export async function fetchWaterQualitySamples({
     .select(publicOnly
       ? "id,sample_id,source,source_record_id,sample_source,laboratory_name,sample_collection_date,sample_tested_date,locations!inner(station_name,state,district,block,gram_panchayat,village),water_quality_parameters!inner(id,parameter_name,unit,measured_value,acceptable_limit,permissible_limit,result_status)"
       : "*, locations(*), water_quality_parameters(*)", { count: "exact" })
-    .order("sample_collection_date", { ascending: false, nullsFirst: false })
+    .order(publicOnly ? "sample_tested_date" : "sample_collection_date", { ascending: false, nullsFirst: false })
     .order("id");
   if (sampleSource) query = query.eq("sample_source", sampleSource);
   if (publicOnly) {
@@ -203,6 +204,7 @@ export async function fetchWaterQualitySamples({
   if (to) query = query.lte("sample_tested_date", to.slice(0, 10));
   if (contaminationStatus) query = query.eq("contamination_status", contaminationStatus);
 
+  if(signal) query=query.abortSignal(signal);
   const { data, count, error } = await query.range(start, start + safeLimit - 1);
   if (error) throw error;
   const samples = publicOnly ? (data || []).map(({ source_record_id, ...row }) => ({

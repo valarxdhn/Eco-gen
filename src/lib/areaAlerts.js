@@ -35,9 +35,17 @@ export function areaFindings(samples, area, today) {
     if (!latest || tested > latest) latest = tested;
     if (!s.flagged) continue;
     const collected = s.sample_collection_date;
+    const prior=found.get(s.sample_id);
+    const readings=[...new Map([...(prior?.readings || []), ...(s.findings || [])]
+      .map(row=>[JSON.stringify(row),row])).values()];
+    const archived=Boolean(s.archived);
+    if (prior && ((!prior.archived && archived) || (prior.archived===archived && prior.tested>tested))) {
+      if(prior.tested===tested && prior.archived===archived) prior.readings=readings;
+      continue;
+    }
     found.set(s.sample_id,{id:s.sample_id, district:p.district,block:p.block,village:p.village,
       tested,collected, recent:Boolean(collected && collected>=cutoff && collected<=tested),
-      readings:s.findings || [], lab:s.laboratory_name});
+      archived, readings:prior && (prior.tested!==tested || prior.archived!==archived) ? s.findings || [] : readings, lab:s.laboratory_name});
   }
   const alerts = [...found.values()].sort((a,b)=>Number(b.recent)-Number(a.recent) ||
     b.tested.localeCompare(a.tested) || a.id.localeCompare(b.id));

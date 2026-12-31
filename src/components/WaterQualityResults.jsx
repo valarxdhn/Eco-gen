@@ -1,4 +1,6 @@
 "use client";
+import {useLanguage} from "@/context/LanguageContext";
+import {remember,unavailable} from "@/lib/citizenAvailability";
 
 import additionalPlaces from "@/data/householdPlaces.json";
 import { AreaAlerts } from "./AreaAlerts";
@@ -26,8 +28,11 @@ function groupByPlace(samples) {
   return [...groups.values()];
 }
 
-export function WaterQualityResults({ demo, uploads, districts, captured, initialDistrict, initialSource }) {
-  const [query, setQuery] = useState({ district: initialDistrict, source: initialSource, page: 1 });
+export function WaterQualityResults({ demo, uploads, districts, captured, initialDistrict, initialBlock="", initialVillage="", initialSource }) {
+  const [query, setQuery] = useState({ district: initialDistrict, block:initialBlock, village:initialVillage, source: initialSource, page: 1 });
+  const {lang}=useLanguage();
+  const kn=lang==="kn";
+  const [cache]=useState(()=>new Map());
   const [response, setResponse] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const { district, block = "", village = "", source, page } = query;
@@ -81,14 +86,17 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(url, { signal: controller.signal }).then(async result => {
+    fetch(url, { signal: AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]) }).then(async result => {
       if (!result.ok) throw new Error("Sample results could not be loaded.");
-      setResponse({ url, data: await result.json() });
+      const incoming=await result.json();
+      if(controller.signal.aborted) return;
+      if(!Array.isArray(incoming.samples)) throw Error();
+      setResponse(remember(cache,url,incoming));
     }).catch(() => {
-      if (!controller.signal.aborted) setResponse({ url, failed: true });
+      if (!controller.signal.aborted) setResponse(unavailable(cache,url));
     });
     return () => controller.abort();
-  }, [url, attempt]);
+  }, [url,attempt,cache]);
 
   const summary = districts.find(row => row.name === district);
   const current = response?.url === url ? response : null;
@@ -167,8 +175,9 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
     <h2 className="eco-card-title mt-5">WQMIS samples · {location || "Karnataka"}</h2>
     {!current && <p className="eco-status" role="status">Loading published sample results…</p>}
     {current?.failed && <section className={panel}>
-      <p className="eco-status" role="alert">Published sample results are temporarily unavailable.</p>
-      <button type="button" className="eco-page-action" onClick={() => { setResponse(null); setAttempt(value => value + 1); }}>Retry</button>
+      <p className="eco-status" role="alert">{kn?"ಪರೀಕ್ಷೆಯ ಫಲಿತಾಂಶಗಳನ್ನು ಈಗ ಪಡೆಯಲಾಗುತ್ತಿಲ್ಲ.":"Published sample results are temporarily unavailable."}
+        {current.data && (kn?" ಹಿಂದಿನ ಫಲಿತಾಂಶಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ. ಪರೀಕ್ಷೆಯ ದಿನಾಂಕ ಗಮನಿಸಿ.":" Showing the last available results. Check the test dates.")}</p>
+      <button type="button" className="eco-page-action" onClick={() => { setAttempt(value => value + 1); }}>{kn?"ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ":"Retry"}</button>
     </section>}
     {current?.data && <>
       {current.data.captured && <p>Local copy of published EcoGene results taken {displayDay(current.data.captured.slice(0,10))}</p>}

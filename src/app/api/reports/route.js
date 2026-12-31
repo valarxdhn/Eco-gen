@@ -163,6 +163,7 @@ export async function POST(request) {
 
   let image_path = null;
   let image_mime = null;
+  let saved = false;
 
   try {
     const admin = isDemoDataMode() ? null : requireAdminSupabaseClient();
@@ -188,10 +189,19 @@ export async function POST(request) {
       image_path,
       image_mime,
     });
+    saved = true;
     const delivery = letter ? await sendLetter(letter, report.id) : undefined;
     return NextResponse.json({ delivery, report: { id: report.id, status: report.status } }, { status: 201 });
   } catch (err) {
-    console.error("[/api/reports POST] error:", err);
+    // A confirmed rejected insert cannot reference our new object. On ambiguous
+    // transport failure never delete an image that a committed row might own.
+    if (!saved && image_path?.startsWith("reports/") && /^(22|23|42)/.test(err?.code || "")) {
+      try {
+        const cleanup=await requireAdminSupabaseClient().storage.from("community-report-images").remove([image_path]);
+        if(cleanup.error) console.error("Report image cleanup requires review");
+      } catch { console.error("Report image cleanup requires review"); }
+    }
+    console.error("Report submission failed");
     const classified = classifyDatabaseError(err);
     return NextResponse.json({ error: classified.message }, { status: classified.status });
   }

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import {isReleased} from "@/lib/citizenAvailability";
 import { ArrowUp, Droplets, Map, Waves, CloudRain } from "lucide-react";
 import remarkGfm from "remark-gfm";
 import { useLanguage } from "@/context/LanguageContext";
@@ -14,7 +15,7 @@ const markdownComponents = {
   table: ({children}) => <div className={styles.table}><table>{children}</table></div>,
   a: ({ children }) => <span>{children}</span>,
 };
-export default function EcoGeneChat({ district = "" }) {
+export default function EcoGeneChat({ district = "", block="", village="" }) {
   const { lang } = useLanguage(),
     kn = lang === "kn";
   const t = (en, ka) => (kn ? ka : en);
@@ -45,7 +46,7 @@ export default function EcoGeneChat({ district = "" }) {
         signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          district,
+          district,block,village,lang:kn?"kn":"en",
           messages: [...history, question],
         }),
       });
@@ -77,8 +78,8 @@ export default function EcoGeneChat({ district = "" }) {
       </header>
       <p className={styles.privacy}>
         {t(
-          "Ask about a Karnataka district or a water-quality term. Your question, recent messages and matching public records are sent for AI processing. Leave out personal details.",
-          "ಕರ್ನಾಟಕದ ಜಿಲ್ಲೆ ಅಥವಾ ನೀರಿನ ಗುಣಮಟ್ಟದ ಬಗ್ಗೆ ಕೇಳಿ. ಪ್ರಶ್ನೆ, ಇತ್ತೀಚಿನ ಸಂದೇಶಗಳು ಮತ್ತು ಪ್ರಕಟಿತ ದಾಖಲೆಗಳನ್ನು AI ಸೇವೆಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ. ವೈಯಕ್ತಿಕ ಮಾಹಿತಿ ಸೇರಿಸಬೇಡಿ.",
+          "Ask about tap samples, groundwater levels or labs. Leave out personal details. Optional Groq receives only language and question category.",
+          "ನಳ್ಳಿ ಮಾದರಿ, ಅಂತರ್ಜಲ ಮಟ್ಟ ಅಥವಾ ಪ್ರಯೋಗಾಲಯಗಳ ಬಗ್ಗೆ ಕೇಳಿ. ವೈಯಕ್ತಿಕ ವಿವರ ಬೇಡ. Groq ಬಳಸಿದರೆ ಭಾಷೆ ಮತ್ತು ಪ್ರಶ್ನೆಯ ವರ್ಗ ಮಾತ್ರ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.",
         )}
       </p>
       <div className={styles.actions}>
@@ -142,10 +143,10 @@ export default function EcoGeneChat({ district = "" }) {
           <h3>{t("Understand Your Environment Better.", "ನಿಮ್ಮ ಪರಿಸರವನ್ನು ಇನ್ನಷ್ಟು ಚೆನ್ನಾಗಿ ತಿಳಿಯಿರಿ.")}</h3>
           <div className={styles.prompts}>
             {[
-              [Waves, t("What is the latest groundwater reading in Kodagu?", "ಕೊಡಗಿನ ಇತ್ತೀಚಿನ ಅಂತರ್ಜಲ ಅಳತೆ ಏನು?")],
-              [CloudRain, t("How does rainfall affect groundwater?", "ಮಳೆಯು ಅಂತರ್ಜಲದ ಮೇಲೆ ಹೇಗೆ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ?")],
-              [Droplets, t("What does TDS mean in water quality?", "ನೀರಿನ ಗುಣಮಟ್ಟದಲ್ಲಿ TDS ಎಂದರೇನು?")],
-              [Map, t("What water data is available for Karnataka?", "ಕರ್ನಾಟಕಕ್ಕೆ ಯಾವ ನೀರಿನ ಮಾಹಿತಿ ಲಭ್ಯವಿದೆ?")],
+              [Waves, t("What is the latest groundwater reading in Kodagu?", "ಕೊಡಗು ಜಿಲ್ಲೆಯ ಇತ್ತೀಚಿನ ಅಂತರ್ಜಲ ಅಳತೆ ಏನು?")],
+              ...(isReleased("rain")?[[CloudRain, t("How does rainfall affect groundwater?", "ಮಳೆಯು ಅಂತರ್ಜಲದ ಮೇಲೆ ಹೇಗೆ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ?")]]:[]),
+              [Droplets, t("Show Mysuru tap samples","Mysuru ನಳ್ಳಿ ಮಾದರಿಗಳನ್ನು ತೋರಿಸಿ")],
+              [Map, t("Find laboratories in Mysuru","Mysuru ಪ್ರಯೋಗಾಲಯ ಹುಡುಕಿ")],
             ].map(([Icon, question]) => (
               <button type="button" disabled={busy} key={question} onClick={() => {setDraft(question); composer.current?.focus();}}>
                 <Icon size={18} aria-hidden="true" /> {question}

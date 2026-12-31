@@ -11,9 +11,9 @@ export const groqProvider = {
   envKey: "GROQ_API_KEY",
   supportsStreaming: true,
 
-  async generateReply({ apiKey, modelId, messages, systemInstruction }) {
+  async generateReply({ apiKey, modelId, messages, systemInstruction, timeoutMs = 2500, signal }) {
     return generateOpenAICompatibleReply({
-      baseUrl: GROQ_ENDPOINT,
+      baseUrl: GROQ_ENDPOINT, timeoutMs, signal,
       apiKey,
       providerName: "Groq",
       modelId,

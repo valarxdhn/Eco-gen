@@ -44,7 +44,7 @@ function resolveTargetModel(requestedProviderId, requestedModelId) {
   const fallback = getDefaultAvailableModel();
   if (!fallback) {
     throw createProviderError(
-      "No approved free AI providers are configured. Add a free-tier key (GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY, or CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID) to .env.local.",
+      "Optional Groq is unavailable.",
       401
     );
   }

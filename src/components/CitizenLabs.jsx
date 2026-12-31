@@ -62,9 +62,16 @@ export function CitizenLabs({ district, block, village, demo }) {
           <input type="hidden" name="district" value={district} />
           <input type="hidden" name="block" value={block} />
           <input type="hidden" name="village" value={village} />
+          <label>Laboratory name <input required name="lab" maxLength={160}/></label>
+          <label>Report number <input required name="report_number" maxLength={160}/></label>
+          <label>Test date <input required type="date" name="tested"/></label>
+          <p>Copy one measured result exactly. A moderator will compare it with the document before publication.</p>
+          <label>Parameter <input required name="parameter" maxLength={160}/></label>
+          <label>Measured value <input required inputMode="decimal" name="value"/></label>
+          <label>Unit <input required name="unit" maxLength={160}/></label>
           <label>PDF, JPEG or PNG · up to 3 MB<input className="block w-full" type="file" name="document" required accept="application/pdf,image/jpeg,image/png" /></label>
-          <label><input type="checkbox" required name="consent" value="yes" /> I have permission to share this report for AI extraction and administrator review. Approved lab name, date, village and measurements may be published.</label>
-          <button className="eco-page-action" disabled={busy}>{busy ? "Reading document…" : "Submit for review"}</button>
+          <label><input type="checkbox" required name="consent" value="yes" /> I have permission to share this report for manual administrator review. Approved lab name, date, village and measurements may be published.</label>
+          <button className="eco-page-action" disabled={busy}>{busy ? "Submitting." : "Submit for review"}</button>
         </form>
       </details>
       {receipt && <p role="status" className="break-all">Pending administrator review · {receipt}</p>}

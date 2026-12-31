@@ -59,18 +59,6 @@ async function probeProviderEndpoint(providerId, apiKey) {
   const timeout = AbortSignal.timeout(6000);
 
   switch (providerId) {
-    case "gemini": {
-      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", {
-        headers: {"x-goog-api-key": apiKey}, signal: timeout, cache: "no-store"
-      });
-      if (!res.ok) return { ok: false, httpStatus: res.status };
-      const data = await res.json();
-      const ids = Array.isArray(data?.models)
-        ? data.models.map((m) => String(m.name || "").replace(/^models\//, ""))
-        : [];
-      return { ok: true, modelIds: ids, quotaStatus: "unknown" };
-    }
-
     case "groq": {
       const res = await fetch("https://api.groq.com/openai/v1/models", {
         method: "GET",

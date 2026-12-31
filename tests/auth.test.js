@@ -14,6 +14,7 @@ describe("signed demo sessions", () => {
       const originalNow = Date.now;
       try {
         const issuedAt = Date.now();
+        Date.now = () => issuedAt;
         const expiringToken = createDemoSessionToken("staff@example.test", "staff");
         Date.now = () => issuedAt + 8 * 60 * 60 * 1000 + 1;
         assert.equal(verifyDemoSessionToken(expiringToken), null);

@@ -1,7 +1,4 @@
-import { geminiProvider } from "./providers/gemini.js";
 import { groqProvider } from "./providers/groq.js";
-import { cloudflareProvider } from "./providers/cloudflare.js";
-import { openrouterProvider } from "./providers/openrouter.js";
 
 const providerMap = new Map();
 
@@ -13,10 +10,7 @@ export function registerProvider(provider) {
 }
 
 // Built-in providers (extensible via registerProvider)
-registerProvider(geminiProvider);
 registerProvider(groqProvider);
-registerProvider(cloudflareProvider);
-registerProvider(openrouterProvider);
 
 export function getProvider(providerId) {
   return providerMap.get(providerId) || null;

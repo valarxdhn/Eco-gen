@@ -41,8 +41,9 @@ export async function GET() {
   }
 
   logPerformance("api_route", { route: "/api/health", status: supabaseStatus, duration_ms: elapsedMs(startedAt) });
+  const ok = supabaseConfigured && supabaseStatus === "connected";
   return NextResponse.json({
-    ok: supabaseConfigured ? supabaseStatus === "connected" : false,
+    ok,
     service: "ecogene-watch",
     supabaseStatus,
     ...(errorCode ? { errorCode } : {}),
@@ -56,5 +57,5 @@ export async function GET() {
     configuration,
     appDataMode: getAppDataMode(),
     timestampUtc: new Date().toISOString(),
-  });
+  }, { status: ok ? 200 : 503, headers: { "Cache-Control": "no-store" } });
 }
