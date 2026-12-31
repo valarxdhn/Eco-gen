@@ -2,7 +2,7 @@ import {Label} from "@/context/LanguageContext";
 import { Database, Files, FlaskConical, Waves } from "lucide-react";
 import { panel, ReleaseHeader, SourceNote } from "@/components/ReleaseLayout";
 import { ACTIVE_WATER_SCOPE } from "@/lib/karnatakaScope";
-import { groundwaterDatasets, groundwaterSourceLink } from "@/lib/nwdpGroundwater";
+import { groundwaterDatasets, levelResources, groundwaterSourceLink } from "@/lib/nwdpGroundwater";
 import { captureDay, districtFields, districtReports, laboratoryCapture, laboratoryDirectory, laboratoryTesting } from "@/lib/wqmisPublished";
 
 export const metadata = { title: "Data Sources · EcoGene" };
@@ -40,7 +40,7 @@ export default function Sources() {
           <span className="eco-metric-icon"><Waves size={18} aria-hidden="true" /></span>
           <h2 className="eco-card-title"><Label>Groundwater observations</Label></h2>
         </div>
-        {Object.entries(groundwaterDatasets).map(([key, item]) => <SourceNote key={key} link={groundwaterSourceLink(key)} label={item.title} />)}
+        {[...levelResources,groundwaterDatasets.quality].map(item => <SourceNote key={item.id} link={groundwaterSourceLink(null,item)} label={item.title} />)}
         <p className="mt-4 text-sm text-[#50665c]"><Label>The Central Ground Water Board provides historical level and chemistry observations through the National Water Data Portal.</Label></p>
       </section>
     </div>

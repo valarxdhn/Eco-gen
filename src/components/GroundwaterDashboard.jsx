@@ -187,7 +187,7 @@ export function GroundwaterDashboard({ data, state, type, stationId, onStationCh
       {state.error && <p role="alert" className="mt-2 text-sm text-red-800">{state.error}</p>}
       {data && <>
         <div className="flex flex-wrap gap-x-5">
-          {type !== "quality" && <SourceNote link={data.sources.level.link} label="Level dataset" />}
+          {type !== "quality" && (data.sources.level.resources || [data.sources.level]).map(r=><SourceNote key={r.link} link={r.link} label={r.title || "Level dataset"}/>)}
           {type !== "levels" && <SourceNote link={data.sources.quality.link} label="Chemistry dataset" />}
         </div>
         {type !== "quality" && data.levels === null && <p role="alert" className="text-sm text-red-800"><Label>Level observations could not be loaded.</Label></p>}

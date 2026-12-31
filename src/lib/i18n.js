@@ -40,6 +40,7 @@ const kannadaLabels = {
       "Show all mapped stations":"ನಕ್ಷೆಯಲ್ಲಿರುವ ಎಲ್ಲ ಕೇಂದ್ರಗಳನ್ನು ತೋರಿಸಿ",
       "Station details":"ಮಾಪನ ಕೇಂದ್ರದ ವಿವರಗಳು",
       "JJM WQMIS facility directory":"JJM WQMIS ಪ್ರಯೋಗಾಲಯಗಳ ಪಟ್ಟಿ",
+      "CGWB Karnataka quarterly groundwater level (2021–2025 resource)":"CGWB ಕರ್ನಾಟಕದ ತ್ರೈಮಾಸಿಕ ಅಂತರ್ಜಲ ಮಟ್ಟ (2021–2025)",
       "CGWB Karnataka quarterly groundwater level (1991–2020 resource)":"CGWB ಕರ್ನಾಟಕದ ತ್ರೈಮಾಸಿಕ ಅಂತರ್ಜಲ ಮಟ್ಟ (1991–2020)",
       "CGWB Karnataka manual groundwater chemistry (1961–2025 resource)":"CGWB ಕರ್ನಾಟಕದ ಅಂತರ್ಜಲ ರಾಸಾಯನಿಕ ಪರೀಕ್ಷೆಗಳು (1961–2025)",
       "All districts": "ಎಲ್ಲ ಜಿಲ್ಲೆಗಳು",

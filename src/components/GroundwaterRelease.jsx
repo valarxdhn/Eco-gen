@@ -64,8 +64,9 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
   }, [data, type]);
   const selectedPin = pins.find(pin => pin.id === selected);
   const observation = selectedPin?.observation;
-  const source = selectedPin && data?.sources?.[selectedPin.dataset === "levels" ? "level" : "quality"];
+  const series = selectedPin && data?.sources?.[selectedPin.dataset === "levels" ? "level" : "quality"];
   const missingDataset = type === "all" ? data?.levels === null && data?.quality === null : data?.[type] === null;
+  const source = series?.resources?.find(r=>r.id===observation?.dataset_id) ?? series;
   return <div className="space-y-5">
     <div className={`${panel} eco-filter-row`}>
     <label><Label>District</Label>

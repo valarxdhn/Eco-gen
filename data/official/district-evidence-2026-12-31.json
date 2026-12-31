@@ -290,23 +290,117 @@
     }
   ],
   "groundwater": {
-    "Shivamogga": {
-      "quality": {
-        "rows": 16,
-        "stations": 1,
+    "Koppal": {
+      "levels": {
+        "rows": 2828,
+        "stations": 70,
         "last": {
-          "date": "2022-05-30",
-          "station": "Agumbe",
+          "date": "2024-08-09",
+          "station": "Alawandi",
+          "name": "Water level",
+          "value": 1.96,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 298,
+        "stations": 49,
+        "last": {
+          "date": "2022-05-31",
+          "station": "Jaratgi",
           "name": "pH",
-          "value": 6.41,
+          "value": 7.39,
+          "unit": "pH"
+        }
+      }
+    },
+    "Kodagu": {
+      "levels": {
+        "rows": 4438,
+        "stations": 89,
+        "last": {
+          "date": "2024-01-05",
+          "station": "Abhyath Mangale",
+          "name": "Water level",
+          "value": 3.25,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 563,
+        "stations": 79,
+        "last": {
+          "date": "2025-05-08",
+          "station": "Chattahalli",
+          "name": "pH",
+          "value": 8.12,
+          "unit": "pH"
+        }
+      }
+    },
+    "Bengaluru Rural": {
+      "levels": {
+        "rows": 4469,
+        "stations": 118,
+        "last": {
+          "date": "2024-08-25",
+          "station": "Avathi",
+          "name": "Water level",
+          "value": 7.34,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 399,
+        "stations": 71,
+        "last": {
+          "date": "2022-05-31",
+          "station": "Bairanahalli Cross",
+          "name": "pH",
+          "value": 7.47,
+          "unit": "pH"
+        }
+      }
+    },
+    "Belagavi": {
+      "levels": {
+        "rows": 9377,
+        "stations": 158,
+        "last": {
+          "date": "2024-01-05",
+          "station": "Ainapur",
+          "name": "Water level",
+          "value": 4.45,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 772,
+        "stations": 104,
+        "last": {
+          "date": "2020-05-30",
+          "station": "Ainapur",
+          "name": "pH",
+          "value": 7.33,
           "unit": "pH"
         }
       }
     },
     "Hassan": {
+      "levels": {
+        "rows": 5418,
+        "stations": 140,
+        "last": {
+          "date": "2024-08-25",
+          "station": "Achangi",
+          "name": "Water level",
+          "value": 5.35,
+          "unit": "m"
+        }
+      },
       "quality": {
-        "rows": 13,
-        "stations": 3,
+        "rows": 752,
+        "stations": 112,
         "last": {
           "date": "2022-05-28",
           "station": "Achangi",
@@ -314,36 +408,47 @@
           "value": 7.78,
           "unit": "pH"
         }
-      },
-      "levels": {
-        "rows": 19,
-        "stations": 1,
-        "last": {
-          "date": "2019-08-11",
-          "station": "Achangi",
-          "name": "Water level",
-          "value": 6.15,
-          "unit": "m"
-        }
       }
     },
-    "Chikkamagaluru": {
-      "quality": {
-        "rows": 9,
-        "stations": 2,
+    "Dakshina Kannada": {
+      "levels": {
+        "rows": 6126,
+        "stations": 119,
         "last": {
-          "date": "2022-05-27",
-          "station": "Agalegundi",
+          "date": "2024-01-05",
+          "station": "Adantadka",
+          "name": "Water level",
+          "value": 8.78,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 732,
+        "stations": 104,
+        "last": {
+          "date": "2022-05-21",
+          "station": "Chowdichar-A",
           "name": "pH",
-          "value": 6.91,
+          "value": 6.13,
           "unit": "pH"
         }
       }
     },
     "Dharwad": {
+      "levels": {
+        "rows": 2195,
+        "stations": 54,
+        "last": {
+          "date": "2024-08-25",
+          "station": "Adaragunj",
+          "name": "Water level",
+          "value": 6.4,
+          "unit": "m"
+        }
+      },
       "quality": {
-        "rows": 7,
-        "stations": 1,
+        "rows": 269,
+        "stations": 47,
         "last": {
           "date": "2022-05-26",
           "station": "Adaragunj",
@@ -353,47 +458,141 @@
         }
       }
     },
-    "Kodagu": {
-      "quality": {
-        "rows": 6,
-        "stations": 1,
-        "last": {
-          "date": "2022-05-16",
-          "station": "Abhyath Mangale",
-          "name": "pH",
-          "value": 8.37,
-          "unit": "pH"
-        }
-      },
+    "Bengaluru Urban": {
       "levels": {
-        "rows": 30,
-        "stations": 1,
+        "rows": 2846,
+        "stations": 74,
         "last": {
-          "date": "2020-11-30",
-          "station": "Abhyath Mangale",
+          "date": "2024-08-25",
+          "station": "Adugodi",
           "name": "Water level",
-          "value": 2.06,
+          "value": 3.7699997,
           "unit": "m"
         }
-      }
-    },
-    "Dakshin Kannada": {
+      },
       "quality": {
-        "rows": 23,
-        "stations": 3,
+        "rows": 182,
+        "stations": 42,
         "last": {
           "date": "2021-05-30",
-          "station": "Adyar",
+          "station": "Indiranagar",
           "name": "pH",
-          "value": 8,
+          "value": 7.6,
           "unit": "pH"
         }
       }
     },
-    "Bijapur": {
+    "Gadag": {
+      "levels": {
+        "rows": 2173,
+        "stations": 44,
+        "last": {
+          "date": "2024-08-25",
+          "station": "Basavapur",
+          "name": "Water level",
+          "value": 6.75,
+          "unit": "m"
+        }
+      },
       "quality": {
-        "rows": 7,
-        "stations": 1,
+        "rows": 239,
+        "stations": 39,
+        "last": {
+          "date": "2022-05-26",
+          "station": "Belhatti",
+          "name": "pH",
+          "value": 7.9,
+          "unit": "pH"
+        }
+      }
+    },
+    "Kalaburagi": {
+      "levels": {
+        "rows": 9419,
+        "stations": 183,
+        "last": {
+          "date": "2024-08-25",
+          "station": "Afzalpur1",
+          "name": "Water level",
+          "value": 3.5700002,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 764,
+        "stations": 129,
+        "last": {
+          "date": "2020-05-30",
+          "station": "Ainapur1",
+          "name": "pH",
+          "value": 8.534,
+          "unit": "pH"
+        }
+      }
+    },
+    "Chikkamagaluru": {
+      "levels": {
+        "rows": 4887,
+        "stations": 192,
+        "last": {
+          "date": "2024-08-25",
+          "station": "Agalegundi",
+          "name": "Water level",
+          "value": 3.33,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 692,
+        "stations": 87,
+        "last": {
+          "date": "2022-05-31",
+          "station": "Aldur",
+          "name": "pH",
+          "value": 7.04,
+          "unit": "pH"
+        }
+      }
+    },
+    "Chamarajanagara": {
+      "levels": {
+        "rows": 2250,
+        "stations": 82,
+        "last": {
+          "date": "2024-01-05",
+          "station": "Agara",
+          "name": "Water level",
+          "value": 6.63,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 188,
+        "stations": 36,
+        "last": {
+          "date": "2020-05-30",
+          "station": "Honnegowdanahalli",
+          "name": "pH",
+          "value": 7.71,
+          "unit": "pH"
+        }
+      }
+    },
+    "Vijayapura": {
+      "levels": {
+        "rows": 6278,
+        "stations": 155,
+        "last": {
+          "date": "2024-08-25",
+          "station": "Agarkhed_2",
+          "name": "Water level",
+          "value": 14.12,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 628,
+        "stations": 89,
         "last": {
           "date": "2020-05-30",
           "station": "Agasabala Cross",
@@ -403,104 +602,351 @@
         }
       }
     },
-    "Kalaburagi": {
-      "quality": {
-        "rows": 8,
-        "stations": 1,
-        "last": {
-          "date": "2018-05-25",
-          "station": "Afzalpur1",
-          "name": "pH",
-          "value": 7.842,
-          "unit": "pH"
-        }
-      }
-    },
-    "Belgaum": {
-      "quality": {
-        "rows": 14,
-        "stations": 3,
-        "last": {
-          "date": "2018-05-25",
-          "station": "Achamatti",
-          "name": "pH",
-          "value": 8.92,
-          "unit": "pH"
-        }
-      },
+    "Shivamogga": {
       "levels": {
-        "rows": 57,
-        "stations": 1,
+        "rows": 5322,
+        "stations": 192,
         "last": {
-          "date": "2018-05-25",
-          "station": "Achamatti",
+          "date": "2024-08-25",
+          "station": "Agumbe",
           "name": "Water level",
-          "value": 14.35,
+          "value": 1.5500001,
           "unit": "m"
         }
+      },
+      "quality": {
+        "rows": 783,
+        "stations": 95,
+        "last": {
+          "date": "2022-05-31",
+          "station": "Bagavalli",
+          "name": "pH",
+          "value": 6.95,
+          "unit": "pH"
+        }
       }
     },
-    "Chamarajanagara": {
-      "quality": {
-        "rows": 11,
-        "stations": 1,
+    "Bagalkote": {
+      "levels": {
+        "rows": 2891,
+        "stations": 103,
         "last": {
-          "date": "2018-05-25",
-          "station": "Agara",
+          "date": "2024-08-25",
+          "station": "Alagur",
+          "name": "Water level",
+          "value": 2.49,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 272,
+        "stations": 41,
+        "last": {
+          "date": "2023-05-31",
+          "station": "Alagur",
           "name": "pH",
-          "value": 8.75,
+          "value": 7.64,
           "unit": "pH"
         }
       }
     },
     "Chitradurga": {
-      "quality": {
-        "rows": 4,
-        "stations": 2,
+      "levels": {
+        "rows": 3745,
+        "stations": 90,
         "last": {
-          "date": "2014-05-25",
-          "station": "Aimangala1",
+          "date": "2024-08-16",
+          "station": "Aladhahalli_EW",
+          "name": "Water level",
+          "value": 8.61,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 317,
+        "stations": 68,
+        "last": {
+          "date": "2022-05-15",
+          "station": "Arehalli",
           "name": "pH",
-          "value": 8.4,
+          "value": 7.78,
           "unit": "pH"
         }
       }
     },
-    "Gadag": {
-      "quality": {
-        "rows": 2,
-        "stations": 1,
-        "last": {
-          "date": "2003-05-25",
-          "station": "Advisomapur",
-          "name": "Electrical conductivity",
-          "value": 1400,
-          "unit": "µS/cm"
-        }
-      }
-    },
-    "Koppal": {
+    "Mysuru": {
       "levels": {
-        "rows": 1,
-        "stations": 1,
+        "rows": 4995,
+        "stations": 97,
         "last": {
-          "date": "2012-01-05",
-          "station": "Abbigere",
+          "date": "2024-01-05",
+          "station": "Alaguda",
           "name": "Water level",
-          "value": 2.23,
+          "value": 2.75,
           "unit": "m"
         }
+      },
+      "quality": {
+        "rows": 570,
+        "stations": 84,
+        "last": {
+          "date": "2022-05-31",
+          "station": "Shiriyur",
+          "name": "pH",
+          "value": 7.73,
+          "unit": "pH"
+        }
       }
     },
-    "Bangalore Rural": {
+    "Udupi": {
       "levels": {
-        "rows": 13,
-        "stations": 1,
+        "rows": 3665,
+        "stations": 86,
         "last": {
-          "date": "2008-01-05",
-          "station": "Achalu",
+          "date": "2024-01-05",
+          "station": "Airodi",
           "name": "Water level",
-          "value": 1.63,
+          "value": 4.05,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 540,
+        "stations": 74,
+        "last": {
+          "date": "2023-05-18",
+          "station": "Hangarakatte",
+          "name": "pH",
+          "value": 7.62,
+          "unit": "pH"
+        }
+      }
+    },
+    "Haveri": {
+      "levels": {
+        "rows": 2432,
+        "stations": 66,
+        "last": {
+          "date": "2024-08-25",
+          "station": "Akki Alur",
+          "name": "Water level",
+          "value": 1.12,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 288,
+        "stations": 53,
+        "last": {
+          "date": "2022-05-24",
+          "station": "Hosa Huli Halli",
+          "name": "pH",
+          "value": 7.4,
+          "unit": "pH"
+        }
+      }
+    },
+    "Tumakuru": {
+      "levels": {
+        "rows": 6306,
+        "stations": 199,
+        "last": {
+          "date": "2024-08-25",
+          "station": "Ankasandrapz",
+          "name": "Water level",
+          "value": 14.599999,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 549,
+        "stations": 96,
+        "last": {
+          "date": "2022-05-19",
+          "station": "Badavanahalli(A)",
+          "name": "pH",
+          "value": 9.83,
+          "unit": "pH"
+        }
+      }
+    },
+    "Uttara Kannada": {
+      "levels": {
+        "rows": 6104,
+        "stations": 106,
+        "last": {
+          "date": "2024-08-30",
+          "station": "Alakod",
+          "name": "Water level",
+          "value": 4.4,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 814,
+        "stations": 95,
+        "last": {
+          "date": "2022-05-31",
+          "station": "Banavasi",
+          "name": "pH",
+          "value": 8.17,
+          "unit": "pH"
+        }
+      }
+    },
+    "Bidar": {
+      "levels": {
+        "rows": 3771,
+        "stations": 87,
+        "last": {
+          "date": "2024-08-25",
+          "station": "Andur",
+          "name": "Water level",
+          "value": 8.1,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 358,
+        "stations": 67,
+        "last": {
+          "date": "2020-05-30",
+          "station": "Bhalki",
+          "name": "pH",
+          "value": 8.08,
+          "unit": "pH"
+        }
+      }
+    },
+    "Ballari": {
+      "levels": {
+        "rows": 4027,
+        "stations": 97,
+        "last": {
+          "date": "2024-08-06",
+          "station": "Anandevanahali-EW",
+          "name": "Water level",
+          "value": 27.13,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 258,
+        "stations": 60,
+        "last": {
+          "date": "2022-05-26",
+          "station": "Venkatapura",
+          "name": "pH",
+          "value": 8.46,
+          "unit": "pH"
+        }
+      }
+    },
+    "Raichur": {
+      "levels": {
+        "rows": 4185,
+        "stations": 104,
+        "last": {
+          "date": "2024-01-05",
+          "station": "Amareshwara",
+          "name": "Water level",
+          "value": 5.9,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 488,
+        "stations": 82,
+        "last": {
+          "date": "2022-05-31",
+          "station": "Ballatagi",
+          "name": "pH",
+          "value": 8,
+          "unit": "pH"
+        }
+      }
+    },
+    "Kolar": {
+      "levels": {
+        "rows": 4639,
+        "stations": 158,
+        "last": {
+          "date": "2024-08-25",
+          "station": "Angondanahalli",
+          "name": "Water level",
+          "value": 4.5,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 475,
+        "stations": 99,
+        "last": {
+          "date": "2022-06-05",
+          "station": "Angondanahalli",
+          "name": "pH",
+          "value": 8.45,
+          "unit": "pH"
+        }
+      }
+    },
+    "Davangere": {
+      "levels": {
+        "rows": 4218,
+        "stations": 114,
+        "last": {
+          "date": "2024-08-25",
+          "station": "Anantanahalli",
+          "name": "Water level",
+          "value": 4.15,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 340,
+        "stations": 70,
+        "last": {
+          "date": "2020-05-30",
+          "station": "Arakere",
+          "name": "pH",
+          "value": 7.828,
+          "unit": "pH"
+        }
+      }
+    },
+    "Mandya": {
+      "levels": {
+        "rows": 4457,
+        "stations": 89,
+        "last": {
+          "date": "2024-01-05",
+          "station": "Agalahalli_1",
+          "name": "Water level",
+          "value": 8.8,
+          "unit": "m"
+        }
+      },
+      "quality": {
+        "rows": 477,
+        "stations": 71,
+        "last": {
+          "date": "2023-05-17",
+          "station": "Mandya koppalu",
+          "name": "pH",
+          "value": 8.08,
+          "unit": "pH"
+        }
+      }
+    },
+    "Yadgir": {
+      "levels": {
+        "rows": 6,
+        "stations": 6,
+        "last": {
+          "date": "2024-01-05",
+          "station": "Amapur_4",
+          "name": "Water level",
+          "value": 3.34,
           "unit": "m"
         }
       }

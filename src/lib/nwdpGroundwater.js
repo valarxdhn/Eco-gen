@@ -15,8 +15,15 @@ export const groundwaterDatasets = {
   },
 };
 
-export function groundwaterSourceLink(kind) {
-  const { packageId, id } = groundwaterDatasets[kind];
+// Separate the read scope from the ingestion keys used by existing import jobs.
+export const levelResources = [
+  groundwaterDatasets.level,
+  { ...groundwaterDatasets.level, id:"7b76b032-99a5-4725-8a5b-125346e7aebf",
+    title:"CGWB Karnataka quarterly groundwater level (2021–2025 resource)" },
+];
+
+export function groundwaterSourceLink(kind, resource=groundwaterDatasets[kind]) {
+  const { packageId, id } = resource;
   return `${BASE}/dataset/${packageId}/resource/${id}`;
 }
 
