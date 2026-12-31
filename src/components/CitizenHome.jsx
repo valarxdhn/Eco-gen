@@ -2,6 +2,7 @@
 
 import { ArrowUpRight, Bell, FlaskConical, LocateFixed, MapPinned, MapPin, MessageSquareText, Search, TriangleAlert } from "lucide-react";
 import additionalPlaces from "@/data/householdPlaces.json";
+import {isReleased,remember,unavailable,retainGroundwater} from "@/lib/citizenAvailability";
 import { AreaAlerts } from "./AreaAlerts";
 import { reservoirSites } from "@/data/reservoirSites";
 import { inKarnataka } from "@/lib/karnatakaScope";
@@ -31,17 +32,18 @@ const layers = [
   ["rain", "Rainfall", "ಮಳೆ"],
   ["reservoir", "Reservoirs", "ಜಲಾಶಯಗಳು"],
   ["infra", "Rivers and water infrastructure", "ನದಿಗಳು ಮತ್ತು ನೀರಿನ ಮೂಲಸೌಕರ್ಯ"],
-];
+].filter(([key])=>isReleased(key));
 
 function useFeed(path, samples = false) {
   const [result, setResult] = useState({});
+  const [cache]=useState(()=>new Map());
   const [attempt, retry] = useState(0);
   useEffect(() => {
     if (!path) return;
     const controller = new AbortController();
     async function load() {
       async function get(url) {
-        const res = await fetch(url, { signal: controller.signal, cache: url.startsWith("/api/groundwater") ? (attempt ? "reload" : "default") : "no-store" });
+        const res = await fetch(url, { signal: AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]), cache: url.startsWith("/api/groundwater") ? (attempt ? "reload" : "default") : "no-store" });
         if (!res.ok) throw new Error();
         return res.json();
       }
@@ -58,7 +60,11 @@ function useFeed(path, samples = false) {
         ];
         if (data.samples.length < total) throw new Error();
       }
-      if (!controller.signal.aborted) setResult({ path, data, checked: Date.now() });
+      if (!controller.signal.aborted) {
+        const partial=path.startsWith("/api/groundwater") ? retainGroundwater(cache.get(path)?.data,data) : {data,stale:[]};
+        const record=remember(cache,path,partial.data);
+        setResult({...record,error:partial.stale.length>0});
+      }
     }
     const interval = 5 * 60 * 1000;
     let running = false;
@@ -70,9 +76,7 @@ function useFeed(path, samples = false) {
       try {
         await load();
       } catch {
-        if (!controller.signal.aborted) setResult(previous => ({
-          ...(previous.path === path ? previous : {}), path, error: true
-        }));
+        if (!controller.signal.aborted) setResult(unavailable(cache,path));
       } finally {
         running = false;
       }
@@ -89,7 +93,7 @@ function useFeed(path, samples = false) {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", checkVisible);
     };
-  }, [path, attempt, samples]);
+  }, [path, attempt, samples,cache]);
   return {
     ...(result.path === path ? result : {}),
     retry: () => retry((n) => n + 1),
@@ -128,6 +132,9 @@ function FeedState({ feed, kn }) {
       <p role="alert">
         {feed.data ? (kn ? "ನವೀಕರಣ ಲಭ್ಯವಾಗಲಿಲ್ಲ. ಹಿಂದೆ ಪಡೆದ ದಾಖಲೆಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ." : "Update unavailable. Showing the last records retrieved.")
           : (kn ? "ಮಾಹಿತಿಯನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ." : "Could not load this source.")}{" "}
+        {feed.data && feed.checked && <time dateTime={new Date(feed.checked).toISOString()}>
+          {kn?"ಹಿಂದಿನ ಪರಿಶೀಲನೆ":"Last check"} · {new Date(feed.checked).toLocaleString(kn?"kn-IN":"en-IN")}{" "}
+        </time>}
         <button onClick={feed.retry}>
           {kn ? "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ" : "Try again"}
         </button>
@@ -172,7 +179,7 @@ export function CitizenHome({ districts }) {
       layer === "quality" ? "/api/groundwater?dataset=quality" :
       layer === "levels" ? "/api/groundwater?dataset=level" : null,
   );
-  const osm = useFeed(["reservoir","infra"].includes(layer) ? "/api/osm/infrastructure" + suffix : null);
+  const osm = useFeed(isReleased("infra") && ["reservoir","infra"].includes(layer) ? "/api/osm/infrastructure" + suffix : null);
   const localImports = process.env.NODE_ENV === "development" && district;
   const flagged = useFeed(localImports ? "/api/water-quality/samples"+suffix+"&report=local-wq2" : null);
   const alerts = useFeed("/api/alerts?limit=3");
@@ -680,13 +687,13 @@ export function CitizenHome({ districts }) {
               )}
             </p>
           )}
-        <h3>{t("Rainfall", "ಮಳೆ")}</h3>
+        {isReleased("rain") && <><h3>{t("Rainfall", "ಮಳೆ")}</h3>
         <p>
           {t(
             "Verified local rainfall observations are unavailable.",
             "ಸ್ಥಳೀಯ ಮಳೆಯ ದೃಢೀಕೃತ ಅಳತೆಗಳು ಲಭ್ಯವಿಲ್ಲ.",
           )}
-        </p>
+        </p></>}
         <button
           className="no-print"
           disabled={
@@ -710,6 +717,7 @@ export function CitizenHome({ districts }) {
           <select
             value={layer}
             onChange={(e) => {
+              if(!isReleased(e.target.value)) return;
               L(e.target.value);
               P(null);
             }}
@@ -739,8 +747,11 @@ export function CitizenHome({ districts }) {
             "ಪ್ರತಿ ಬಿಂದುವೂ ದಾಖಲಾದ ಸ್ಥಳ. ವಿವರಗಳಿಗಾಗಿ ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ.",
           )}
         </p>
-        {layer === "rain" ? <p role="status">{t("No verified rainfall station observations are connected.", "ದೃಢೀಕರಿಸಿದ ಮಳೆ ಕೇಂದ್ರಗಳ ಅಳತೆಗಳು ಲಭ್ಯವಿಲ್ಲ.")}</p> : <>
-          <FeedState feed={layer === "infra" || layer === "reservoir" ? osm : ground} kn={kn} />
+        {isReleased("rain") && layer === "rain" ? <p role="status">{t("No verified rainfall station observations are connected.", "ದೃಢೀಕರಿಸಿದ ಮಳೆ ಕೇಂದ್ರಗಳ ಅಳತೆಗಳು ಲಭ್ಯವಿಲ್ಲ.")}</p> : <>
+          {(layer==="infra" || layer==="reservoir")
+            ? isReleased("infra") && <FeedState feed={osm} kn={kn} />
+            : <FeedState feed={ground} kn={kn} />}
+          {layer==="reservoir" && !isReleased("infra") && !pins.length && <p role="status">{t("No registered dam locations for this selection.","ಈ ಆಯ್ಕೆಗೆ ನೋಂದಾಯಿತ ಅಣೆಕಟ್ಟುಗಳ ಮಾಹಿತಿ ಇಲ್ಲ.")}</p>}
           {layer === "infra" && osm.data?.infrastructure?.length === 0 && <p>{t("No published river features are available for this selection. Registered dams are included where available.", "ಈ ಆಯ್ಕೆಗೆ ಪ್ರಕಟಿತ ನದಿ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ. ಲಭ್ಯವಿರುವ ಅಣೆಕಟ್ಟುಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ.")}</p>}
           {["levels","quality"].includes(layer) && ground.data?.[layer] === null && <p role="alert">{t("This observation source is unavailable.", "ಈ ಮೂಲ ಲಭ್ಯವಿಲ್ಲ.")}</p>}
           {!pins.length && (["levels","quality"].includes(layer) ? Array.isArray(ground.data?.[layer]) : osm.data) && <p>{t("No sites with verified coordinates for this selection.", "ಈ ಆಯ್ಕೆಗೆ ದೃಢೀಕರಿಸಿದ ನಿರ್ದೇಶಾಂಕಗಳ ಸ್ಥಳಗಳಿಲ್ಲ.")}</p>}
@@ -785,9 +796,9 @@ export function CitizenHome({ districts }) {
         <div>
           {[
             t("What does TDS mean?", "TDS ಎಂದರೇನು?"),
-            t("Latest fluoride reading?", "ಇತ್ತೀಚಿನ ಫ್ಲೋರೈಡ್ ಅಳತೆ?"),
-            t("How has groundwater changed?", "ಅಂತರ್ಜಲ ಹೇಗೆ ಬದಲಾಗಿದೆ?"),
-            t("Explain this report", "ಈ ವರದಿ ವಿವರಿಸಿ"),
+            ...(recent?[t("Latest fluoride reading?", "ಇತ್ತೀಚಿನ ಫ್ಲೋರೈಡ್ ಅಳತೆ?")]:[]),
+            ...(stations[0]?.levels?.length?[t("Show groundwater observations", "ಅಂತರ್ಜಲದ ಅಳತೆಗಳನ್ನು ತೋರಿಸಿ")]:[]),
+            ...(local.length?[t("Explain this report", "ಈ ವರದಿ ವಿವರಿಸಿ")]:[]),
           ].map((prompt) => (
             <button
               key={prompt}
@@ -813,8 +824,8 @@ export function CitizenHome({ districts }) {
               maxLength={240}
               onChange={(e) => Q(e.target.value)}
               placeholder={t(
-                "What is the latest fluoride reading?",
-                "ಇತ್ತೀಚಿನ ಫ್ಲೋರೈಡ್ ಅಳತೆ ಎಷ್ಟು?",
+                "What does TDS mean?",
+                "TDS ಎಂದರೇನು?",
               )}
             />
           </label>

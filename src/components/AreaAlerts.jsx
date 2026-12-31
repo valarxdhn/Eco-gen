@@ -56,8 +56,12 @@ function Watch({query,area,onArea}) {
         if (controller.signal.aborted) return;
         const {previous:next,fresh}=liveFlags(previous,result);
         previous=next;
-        setData({...result,checked:new Date()});
-        setError(false);
+        // Preserve a successful live check when the API can only return its archive.
+        // Watch remounts on every scope change, so these results cannot cross locations.
+        const offline=result.snapshotOnly && result.liveCount===null;
+        const checked=new Date();
+        setData(last=>offline && last && !last.snapshotOnly ? last : {...result,checked});
+        setError(offline);
         if (enabled.current && fresh.length) {
           try {
             new Notification("EcoGene", {body:kn?"ಹೊಸ ನೀರಿನ ಪರೀಕ್ಷೆಯ ಎಚ್ಚರಿಕೆ. ವಿವರಗಳಿಗೆ EcoGene ತೆರೆಯಿರಿ.":"New water quality flag. Open EcoGene for the test details."});
@@ -101,8 +105,8 @@ function Watch({query,area,onArea}) {
     } catch { setNotice("unavailable"); }
   }
 
-  const recent = data?.alerts.filter(r=>r.recent && !r.archived && !data.snapshotOnly) || [];
-  const older = data?.alerts.filter(r=>!r.recent || r.archived || data.snapshotOnly) || [];
+  const recent = data?.alerts.filter(r=>!error && r.recent && !r.archived && !data.snapshotOnly) || [];
+  const older = data?.alerts.filter(r=>error || !r.recent || r.archived || data.snapshotOnly) || [];
   const Icon = recent.length ? TriangleAlert : Bell;
   function item(row) {
     return <div key={row.id} className="border-t border-black/15 py-3 text-sm break-words">{row.archived && <strong>{t("Archived sample","ಹಿಂದಿನ ಮಾದರಿ")} · </strong>}
@@ -126,7 +130,7 @@ function Watch({query,area,onArea}) {
         ? t("Concern found in a recent tap sample","ಇತ್ತೀಚಿನ ನಳ್ಳಿ ಮಾದರಿಯಲ್ಲಿ ಸಮಸ್ಯೆ ಕಂಡುಬಂದಿದೆ")
         : t("Not enough evidence about your current supply","ನಿಮ್ಮ ಈಗಿನ ನೀರಿನ ಬಗ್ಗೆ ಸಾಕಷ್ಟು ಮಾಹಿತಿ ಇಲ್ಲ")}</p>}
       {data?.snapshotOnly && <p>{t("Historical snapshot only. No matching live evidence.","ಹಿಂದಿನ ದಾಖಲೆಗಳು ಮಾತ್ರ. ಹೊಸ ಫಲಿತಾಂಶಗಳು ಲಭ್ಯವಿಲ್ಲ.")}</p>}
-      {data && (!data.covered ? t("No household tap tests found here for this reporting year. Water quality is unknown.","ಲಭ್ಯವಿರುವ ದಾಖಲೆಗಳಲ್ಲಿ ಹೊಂದುವ ಮನೆಯ ನಳ್ಳಿ ಪರೀಕ್ಷೆಗಳಿಲ್ಲ.") :
+      {data && !error && !data.snapshotOnly && (!data.covered ? t("No household tap tests found here for this reporting year. Water quality is unknown.","ಲಭ್ಯವಿರುವ ದಾಖಲೆಗಳಲ್ಲಿ ಹೊಂದುವ ಮನೆಯ ನಳ್ಳಿ ಪರೀಕ್ಷೆಗಳಿಲ್ಲ.") :
         recent.length ? <strong>{recent.length} {t(recent.length === 1 ? "flagged tap sample collected in the last 30 days" : "flagged tap samples collected in the last 30 days","ಕಳೆದ 30 ದಿನಗಳಲ್ಲಿ ಸಂಗ್ರಹಿಸಿದ ಕಲುಷಿತವೆಂದು ಗುರುತಿಸಿದ ನಳ್ಳಿ ಮಾದರಿಗಳು")}</strong> :
         t("No recent flags in available records. Recent tests may be missing.","ಕಳೆದ 30 ದಿನಗಳಲ್ಲಿ ಸಂಗ್ರಹಿಸಿದ ಮಾದರಿಗಳಿಗೆ ಎಚ್ಚರಿಕೆ ಕಂಡುಬಂದಿಲ್ಲ. ಇತ್ತೀಚಿನ ಪರೀಕ್ಷೆಗಳು ಲಭ್ಯವಿಲ್ಲದಿರಬಹುದು."))}
     </div>
@@ -137,7 +141,7 @@ function Watch({query,area,onArea}) {
     </p>}
     {recent.slice(0,2).map(item)}
     {recent.length>2 && <details><summary className="cursor-pointer py-2">{t("More recent flags","ಇನ್ನಷ್ಟು ಎಚ್ಚರಿಕೆಗಳು")} ({recent.length-2})</summary>{recent.slice(2).map(item)}</details>}
-    {older.length>0 && <details><summary className="cursor-pointer py-2 font-semibold">{t("Archived, older or undated flags","ಹಳೆಯ ಎಚ್ಚರಿಕೆಗಳು ಅಥವಾ ಸಂಗ್ರಹದ ದಿನಾಂಕ ಲಭ್ಯವಿಲ್ಲ")} ({older.length})</summary>{older.map(item)}</details>}
+    {older.length>0 && <details><summary className="cursor-pointer py-2 font-semibold">{t("Previous, archived or undated flags","ಹಳೆಯ ಎಚ್ಚರಿಕೆಗಳು ಅಥವಾ ಸಂಗ್ರಹದ ದಿನಾಂಕ ಲಭ್ಯವಿಲ್ಲ")} ({older.length})</summary>{older.map(item)}</details>}
     {data && !recent.length && <>
       {data.wider?.length>0 && <div className="my-3 rounded-lg bg-slate-50 p-3 text-sm">
         <h3 className="font-semibold">{t("Wider area coverage","ವಿಸ್ತೃತ ಪ್ರದೇಶದ ಪರೀಕ್ಷೆಗಳು")}</h3>

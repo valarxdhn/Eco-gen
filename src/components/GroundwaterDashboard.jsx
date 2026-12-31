@@ -1,4 +1,5 @@
 "use client";
+import {isReleased} from "@/lib/citizenAvailability";
 
 import { useState } from "react";
 import {
@@ -187,10 +188,10 @@ export function GroundwaterDashboard({ data, state, type, stationId, onStationCh
         {type !== "levels" && data.quality === null && <p role="alert" className="text-sm text-red-800">Chemistry observations could not be loaded.</p>}
         <GroundwaterCharts data={data} type={type} stationId={stationId} onStationChange={onStationChange} />
       </>}
-      <div className="mt-4 border-t border-[#D5E0E8] pt-3">
+      {isReleased("resourceAssessment") && <div className="mt-4 border-t border-[#D5E0E8] pt-3">
         <h3 className="font-semibold">Groundwater resource availability</h3>
         <p className="text-sm">No resource assessment data has been imported.</p>
-      </div>
+      </div>}
     </section>
   );
 }

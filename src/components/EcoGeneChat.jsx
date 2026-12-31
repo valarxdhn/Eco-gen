@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import {isReleased} from "@/lib/citizenAvailability";
 import { ArrowUp, Droplets, Map, Waves, CloudRain } from "lucide-react";
 import remarkGfm from "remark-gfm";
 import { useLanguage } from "@/context/LanguageContext";
@@ -142,8 +143,8 @@ export default function EcoGeneChat({ district = "", block="", village="" }) {
           <h3>{t("Understand Your Environment Better.", "ನಿಮ್ಮ ಪರಿಸರವನ್ನು ಇನ್ನಷ್ಟು ಚೆನ್ನಾಗಿ ತಿಳಿಯಿರಿ.")}</h3>
           <div className={styles.prompts}>
             {[
-              [Waves, t("What is the latest groundwater reading in Kodagu?", "ಕೊಡಗಿನ ಇತ್ತೀಚಿನ ಅಂತರ್ಜಲ ಅಳತೆ ಏನು?")],
-              [CloudRain, t("How does rainfall affect groundwater?", "ಮಳೆಯು ಅಂತರ್ಜಲದ ಮೇಲೆ ಹೇಗೆ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ?")],
+              [Waves, t("What is the latest groundwater reading in Kodagu?", "ಕೊಡಗು ಜಿಲ್ಲೆಯ ಇತ್ತೀಚಿನ ಅಂತರ್ಜಲ ಅಳತೆ ಏನು?")],
+              ...(isReleased("rain")?[[CloudRain, t("How does rainfall affect groundwater?", "ಮಳೆಯು ಅಂತರ್ಜಲದ ಮೇಲೆ ಹೇಗೆ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ?")]]:[]),
               [Droplets, t("Show Mysuru tap samples","Mysuru ನಳ್ಳಿ ಮಾದರಿಗಳನ್ನು ತೋರಿಸಿ")],
               [Map, t("Find laboratories in Mysuru","Mysuru ಪ್ರಯೋಗಾಲಯ ಹುಡುಕಿ")],
             ].map(([Icon, question]) => (
