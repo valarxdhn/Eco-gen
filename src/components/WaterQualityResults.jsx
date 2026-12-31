@@ -1,4 +1,5 @@
 "use client";
+import {sampleEvidence} from "@/lib/sampleEvidence";
 import {useLanguage} from "@/context/LanguageContext";
 import {remember,unavailable} from "@/lib/citizenAvailability";
 
@@ -141,15 +142,15 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
     </div>
     <div className="mt-4 flex flex-wrap gap-4 items-center">
       <strong>{location || "Karnataka"}</strong>
-      <button className="eco-page-action" onClick={() => choose({ district: "" })}>Reset location</button>
+      <button className="eco-page-action" onClick={() => choose({ district: "" })}>{kn ? "ಸ್ಥಳ ತೆರವುಗೊಳಿಸಿ" : "Reset location"}</button>
     </div>
     </section>
     <AreaAlerts onArea={choose} district={district} block={block} village={village} />
     <section className={`${panel} my-4`}>
       <div className="flex flex-wrap gap-4">
-        <Link className="eco-page-action" href="/reports">Report a water problem</Link>
-        <Link className="eco-page-action" href={district ? "/ai?district=" + encodeURIComponent(district) : "/ai"}>Ask EcoGene AI</Link>
-        {!district && <Link className="eco-page-action" href="/laboratories">Laboratory overview</Link>}
+        <Link className="eco-page-action" href="/reports">{kn ? "ನೀರಿನ ಸಮಸ್ಯೆ ತಿಳಿಸಿ" : "Report a water problem"}</Link>
+        <Link className="eco-page-action" href={district ? "/ai?" + new URLSearchParams({district,block,village}) : "/ai"}>{kn ? "EcoGene AI ಗೆ ಕೇಳಿ" : "Ask EcoGene AI"}</Link>
+        <Link className="eco-page-action" href={district ? "/laboratories?district=" + encodeURIComponent(district) : "/laboratories"}>{kn ? "ಕಡಿಮೆ ವೆಚ್ಚದ ಪರೀಕ್ಷೆ ಹುಡುಕಿ" : "Find affordable testing"}</Link>
       </div>
       {summary && labs[summary.id] && <details className="mt-4">
         <summary className="cursor-pointer font-semibold">Find a testing lab in {district} district ({labs[summary.id].facilities.length})</summary>
@@ -161,7 +162,7 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
       </details>}
       <NearbyChemistry key={location} />
     </section>
-    {sourceOnly && <p className="eco-status">WQMIS place name. Community uploads require a matching directory entry.</p>}
+    {uploads && sourceOnly && <p className="eco-status">WQMIS place name. Community uploads require a matching directory entry.</p>}
     {uploads && !sourceOnly && <CitizenLabs key={location} demo={demo} district={district} block={block} village={village} />}
     {summary ? <section className={panel}>
       <h2 className="eco-card-title">{summary.name} testing coverage</h2>
@@ -193,6 +194,7 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
             {samples.map(sample => (
             <details key={sample.id} open={samples.length === 1} className="mt-3 border-t pt-2">
               <summary className="cursor-pointer break-words"><strong>Sample ID: {sample.sample_id || "Unavailable"}</strong> · {sample.sample_source === "ftk" ? "Field test kit screening" : "Laboratory result"}</summary>
+              <p><strong>{sampleEvidence(sample, lang)}</strong></p>
               <div className="eco-reading-head">
               {sample.laboratory_name && <p className="text-sm text-[#50665c]">{sample.laboratory_name}</p>}
               <p className="flex items-start gap-2 text-sm text-[#50665c]">
@@ -202,7 +204,10 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
             </div>
             <dl className="mt-1 text-sm">
               {sample.water_quality_parameters.map(result => <div className="eco-value-row" key={result.id}>
-                <dt>{result.parameter_name}</dt><dd>{result.measured_value}{result.unit ? ` ${result.unit}` : " · Unit unavailable"}</dd>
+                <dt>{result.parameter_name}</dt><dd>{result.measured_value}{result.unit ? ` ${result.unit}` : " · Unit unavailable"}
+                  {result.acceptable_limit != null && <small className="block">{kn ? "ಸ್ವೀಕಾರಾರ್ಹ ಮಿತಿ" : "Acceptable limit"} {result.acceptable_limit} {result.unit}</small>}
+                  {result.permissible_limit != null && <small className="block">{kn ? "ಅನುಮತಿಸಲಾದ ಮಿತಿ" : "Permissible limit"} {result.permissible_limit} {result.unit}</small>}
+                </dd>
               </div>)}
             </dl>
 

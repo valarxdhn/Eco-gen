@@ -201,6 +201,9 @@ export async function POST(request) {
         if(cleanup.error) console.error("Report image cleanup requires review");
       } catch { console.error("Report image cleanup requires review"); }
     }
+    if (err?.code === "23505") {
+      return NextResponse.json({ error: "Duplicate submission. Check the original receipt before retrying." }, { status: 409 });
+    }
     console.error("Report submission failed");
     const classified = classifyDatabaseError(err);
     return NextResponse.json({ error: classified.message }, { status: classified.status });

@@ -1,5 +1,6 @@
 "use client";
 
+import { submission, enqueue } from "@/lib/submission";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { FileText } from "lucide-react";
@@ -37,8 +38,9 @@ function writeOfflineQueue(items) {
   try {
     localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(items));
   } catch {
-    // Ignore storage errors
+    return false;
   }
+  return true;
 }
 
 export function ReportsClient({ blocks }) {
@@ -57,6 +59,7 @@ export function ReportsClient({ blocks }) {
   const [description, setDescription] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const imageInput = useRef(null);
+  const pending = useRef(null);
   const [website, setWebsite] = useState("");
 
   const [district, setDistrict] = useState("");
@@ -91,7 +94,7 @@ export function ReportsClient({ blocks }) {
   const loadReports = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/reports");
+      const res = await fetch("/api/reports", {signal:AbortSignal.timeout(12000)});
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || "Failed to load community reports.");
       setReports(json.reports || []);
@@ -124,13 +127,15 @@ export function ReportsClient({ blocks }) {
         remaining.push(item);
       }
     }
-    writeOfflineQueue(remaining);
+    if (!writeOfflineQueue(remaining)) {
+      setError(kn ? "ಉಳಿಸಿದ ವರದಿಗಳ ಪಟ್ಟಿ ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ." : "Could not update the saved queue. Check receipt IDs before retrying.");
+    }
     setOfflineQueue(remaining);
     if (receipts.length) {
       setSuccessMsg(`ID · ${receipts.join(", ")}`);
       loadReports();
     }
-  }, [loadReports]);
+  }, [loadReports, kn]);
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -167,7 +172,7 @@ export function ReportsClient({ blocks }) {
     setReceipt(null);
 
     const jsonPayload = {
-      submission_id: crypto.randomUUID(),
+
       title,
       area: area.trim(), district, block,
       concern_date: concernDate,
@@ -177,11 +182,25 @@ export function ReportsClient({ blocks }) {
       website,
     };
 
+    pending.current = submission(pending.current, jsonPayload, imageFile);
+    jsonPayload.submission_id = pending.current.id;
+    function saveLocally() {
+      if (!window.confirm(kn ? "ಈ ಸಾಧನದಲ್ಲಿ ವರದಿ ಉಳಿಸಿ ಸಂಪರ್ಕ ಬಂದಾಗ EcoGene ಗೆ ಕಳುಹಿಸಬೇಕೇ? ಹಂಚಿಕೊಂಡ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಬೇಡಿ." :
+        "Save the report on this device and submit it to EcoGene when online? Avoid saving on a shared device.")) return false;
+      const queue = enqueue(readOfflineQueue(), jsonPayload, writeOfflineQueue);
+      if (!queue) {
+        setError(kn ? "ವರದಿ ಉಳಿಸಲಾಗಿಲ್ಲ. ಸಂಪರ್ಕ ಬಂದಾಗ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ." : "Report not saved. Reconnect and retry.");
+        return false;
+      }
+      setOfflineQueue(queue);
+      setSuccessMsg(t.reports.savedOffline);
+      return true;
+    }
+
     if (typeof navigator !== "undefined" && !navigator.onLine) {
       if (imageFile) { setError(lang === "kn" ? "ಫೋಟೋ ಕಳುಹಿಸಲು ಇಂಟರ್ನೆಟ್ ಅಗತ್ಯ." : "Reconnect to submit your photograph."); setSubmitting(false); return; }
-      const nextQueue = [...readOfflineQueue(), jsonPayload];
-      writeOfflineQueue(nextQueue);
-      setOfflineQueue(nextQueue);
+      if (!saveLocally()) { setSubmitting(false); return; }
+      pending.current = null;
       setDraft(null);
       setTitle("");
       setArea("");
@@ -213,7 +232,7 @@ export function ReportsClient({ blocks }) {
         formData.append("image", imageFile);
       }
 
-      const res = await fetch("/api/reports", { method: "POST", body: formData });
+      const res = await fetch("/api/reports", { method: "POST", signal:AbortSignal.timeout(25000), body: formData });
       const json = await res.json();
       if (!res.ok) {
         throw new Error(json.error || "Failed to submit report.");
@@ -225,18 +244,17 @@ export function ReportsClient({ blocks }) {
       setDescription("");
       setImageFile(null);
       if (imageInput.current) imageInput.current.value = "";
+      pending.current = null;
       setReceipt(current ? { ...current, delivery: json.delivery, id: json.report.id } : null);
       setSuccessMsg(t.reports.successOnline + " · ID " + json.report.id);
       await loadReports();
     } catch (err) {
       // Network failure fallback -> queue offline
-      if (send && err instanceof TypeError) {
+      if (err.name === "TimeoutError" || (send && err instanceof TypeError)) {
         setError("Submission and email status unknown. Check before resubmitting.");
       } else if (err instanceof TypeError && !imageFile) {
-        const nextQueue = [...readOfflineQueue(), jsonPayload];
-        writeOfflineQueue(nextQueue);
-        setOfflineQueue(nextQueue);
-        setSuccessMsg(t.reports.savedOffline);
+        setError(kn ? "ವರದಿ ತಲುಪಿದೆಯೇ ಎಂಬುದು ಖಚಿತವಾಗಿಲ್ಲ." : "Submission status unknown.");
+        if (saveLocally()) setError(null);
       } else {
         setError(err.message);
       }
