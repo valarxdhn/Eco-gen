@@ -26,6 +26,8 @@ const MapView = dynamic(
   { ssr: false },
 );
 const EMPTY = [];
+import { sampleEvidence } from "@/lib/sampleEvidence";
+
 const layers = [
   ["quality", "Water quality", "ನೀರಿನ ಗುಣಮಟ್ಟ"],
   ["levels", "Groundwater", "ಅಂತರ್ಜಲ"],
@@ -606,6 +608,7 @@ export function CitizenHome({ districts }) {
                   {local.slice(0, 5).map((s) => (
                     <article key={s.id}>
                       <h3>{samplePlace(s)}</h3>
+                      <p><strong>{sampleEvidence(s, kn ? "kn" : "en")}</strong></p>
                       <p>
                         <a href={s.source_url}>WQMIS</a> ·{" "}
                         {t("Tested", "ಪರೀಕ್ಷಿಸಿದ ದಿನಾಂಕ")} {s.sample_tested_date} ·{" "}

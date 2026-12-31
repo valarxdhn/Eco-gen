@@ -1,3 +1,4 @@
+import { writeAudit } from "./auditWrite.js";
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import {
@@ -73,9 +74,7 @@ export async function recordAuditLog({ actor, actor_role, action, target_type, t
   if (isSupabaseConfigured()) {
     const admin = createAdminSupabaseClient();
     if (admin) {
-      const { error } = await admin.from("audit_logs").insert(entry);
-      if (error) throw new Error("Audit write failed");
-      return entry;
+      return writeAudit(admin, entry);
     }
   }
   if (!isDemoDataMode()) throw new Error("Audit storage unavailable");

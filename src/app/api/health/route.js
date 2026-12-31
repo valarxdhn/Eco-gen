@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   createAdminSupabaseClient,
+  publicReadClient,
   isSupabaseAdminConfigured,
   isSupabaseConfigured,
   getSupabaseConfigurationStatus,
@@ -21,11 +22,17 @@ export async function GET() {
 
   if (serviceRoleConfigured) {
     try {
-      const admin = createAdminSupabaseClient();
-      const { data, error } = await measureSupabaseRequest(
-        "published_wqmis_normalized_records", "health_probe",
-        admin.from("published_wqmis_normalized_records").select("id").limit(1).abortSignal(AbortSignal.timeout(6500))
+      const signal = AbortSignal.timeout(6500);
+      const probe = (client, table) => measureSupabaseRequest(
+        table, "health_probe", client.from(table).select("id").limit(1).abortSignal(signal)
       );
+      // The public view grants SELECT to the public reader, not the service role.
+      const [base, published] = await Promise.all([
+        probe(createAdminSupabaseClient(), "wqmis_normalized_records"),
+        probe(publicReadClient(), "published_wqmis_normalized_records"),
+      ]);
+      const error = base.error || published.error;
+      const data = published.data;
       if (error) {
         errorCode = classifyDatabaseError(error).errorCode;
         supabaseStatus = errorCode;

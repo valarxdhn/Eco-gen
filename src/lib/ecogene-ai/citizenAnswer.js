@@ -1,3 +1,4 @@
+import { sampleEvidence } from "../sampleEvidence.js";
 import { groqProvider } from "./providers/groq.js";
 
 export function quota(max,period=60000){
@@ -36,7 +37,7 @@ export function answer(area,data,lang,layout="summary",samples=null){
         records.push({district:area.district,date:row.sample_tested_date,source,reference:row.source_url,
           location:row.locations?.village,parameter:p.parameter_name,value:p.measured_value,unit:p.unit});
       }
-      if(values.length)lines.push([source,row.locations?.village,row.sample_tested_date,...values].filter(Boolean).join(" · "));
+      if(values.length)lines.push([source,row.locations?.village,row.sample_tested_date,sampleEvidence(row,lang),...values].filter(Boolean).join(" · "));
     }
   }else lines.push(samples?t("No matching published measurements.","ಹೊಂದುವ ಪ್ರಕಟಿತ ಅಳತೆಗಳಿಲ್ಲ."):t("Published measurements unavailable.","ಪ್ರಕಟಿತ ಅಳತೆಗಳು ಲಭ್ಯವಿಲ್ಲ."));
   lines.push(t("Household tap alerts · JJM WQMIS L2","ಮನೆಯ ನಳ್ಳಿ ಎಚ್ಚರಿಕೆಗಳು · JJM WQMIS L2"));

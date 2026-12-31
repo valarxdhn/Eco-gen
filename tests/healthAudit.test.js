@@ -9,3 +9,25 @@ it("reports only the intended HTTPS project origin as a match", () => {
     assert.equal(matchesProjectHost(value), false);
   }
 });
+
+import { writeAudit } from "../src/lib/auditWrite.js";
+import { sampleEvidence } from "../src/lib/sampleEvidence.js";
+
+it("does not report audit success when a database insert returns an error", async () => {
+  const client = result => ({ from: () => ({ insert: async () => result }) });
+  await assert.rejects(writeAudit(client({error:{message:"private"}}), {}), /^Error: Audit write failed$/);
+  const entry = { action: "test" };
+  assert.equal(await writeAudit(client({error:null}), entry), entry);
+});
+
+it("keeps an adverse finding alongside conflicts in both languages", () => {
+  const ok = {parameter_name:"TDS",unit:"mg/L",measured_value:1,result_status:"within_acceptable"};
+  const flagged = {...ok,measured_value:2100,result_status:"exceeds_limit"};
+  const evaluate = (values,lang) => sampleEvidence({water_quality_parameters:values},lang);
+  for (const values of [[ok,flagged],[flagged,ok]]) {
+    assert.match(evaluate(values,"en"),/Concern found.*TDS.*Conflicting.*Not enough/);
+    assert.match(evaluate(values,"kn"),/ಗಮನಿಸಬೇಕಾದ.*TDS.*ವ್ಯತ್ಯಾಸ/);
+  }
+  assert.match(evaluate([ok],"en"),/Not enough/);
+  assert.match(evaluate([],"en"),/Not enough/);
+});

@@ -41,7 +41,7 @@ export function AppShell({ children }) {
 
   return (
     <div className="eco-workspace min-h-screen">
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:p-3">Skip to main content</a>
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:p-3">{kn?"ಮುಖ್ಯ ವಿಷಯಕ್ಕೆ ಹೋಗಿ":"Skip to main content"}</a>
       <header className="eco-sidebar no-print">
         <div className="eco-sidebar-inner">
           <Link href="/" onClick={() => setOpen(false)} className="eco-brand">
