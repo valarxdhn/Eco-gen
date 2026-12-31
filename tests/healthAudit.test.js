@@ -31,3 +31,21 @@ it("keeps an adverse finding alongside conflicts in both languages", () => {
   assert.match(evaluate([ok],"en"),/Not enough/);
   assert.match(evaluate([],"en"),/Not enough/);
 });
+
+import { probeRead } from "../src/lib/healthProbe.js";
+
+it("health retries temporary failures only once and respects its deadline", async () => {
+  const signal = new AbortController().signal;
+  const ok = {status:200,data:[],error:null};
+  for (const status of [0,502,503,504]) {
+    let calls = 0;
+    assert.equal(await probeRead(() => ++calls === 1 ? {status,error:{}} : ok, signal), ok);
+    assert.equal(calls,2);
+  }
+  for (const status of [200,400,401,403,404,429,503]) {
+    let calls = 0;
+    await probeRead(() => { calls++; return status === 200 ? ok : {status,error:{}}; },signal);
+    assert.equal(calls,status === 503 ? 2 : 1);
+  }
+  await assert.rejects(probeRead(()=>assert.fail(),AbortSignal.abort()),{name:"AbortError"});
+});

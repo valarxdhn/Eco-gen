@@ -1,3 +1,4 @@
+import { probeRead } from "@/lib/healthProbe";
 import { NextResponse } from "next/server";
 import {
   createAdminSupabaseClient,
@@ -23,15 +24,16 @@ export async function GET() {
   if (serviceRoleConfigured) {
     try {
       const signal = AbortSignal.timeout(6500);
-      const probe = (client, table) => measureSupabaseRequest(
+      const probe = (client, table) => probeRead(() => measureSupabaseRequest(
         table, "health_probe", client.from(table).select("id").limit(1).abortSignal(signal)
-      );
+      ), signal);
       // The public view grants SELECT to the public reader, not the service role.
       const [base, published] = await Promise.all([
         probe(createAdminSupabaseClient(), "wqmis_normalized_records"),
         probe(publicReadClient(), "published_wqmis_normalized_records"),
       ]);
       const error = base.error || published.error;
+      if (error) console.warn("health_probe_failed", { base: base.status, published: published.status });
       const data = published.data;
       if (error) {
         errorCode = classifyDatabaseError(error).errorCode;
