@@ -1,5 +1,6 @@
 "use client";
 
+import {Label} from "@/context/LanguageContext";
 import { useCallback, useEffect, useState } from "react";
 import { Cpu, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,14 @@ export function DevicesClient() {
     setLoading(true);
     setError(null);
     try {
+      const auth=await fetch("/api/auth/session");
+      if (!auth.ok) throw Error("Unable to verify staff access.");
+      const session=await auth.json();
+      if (!session.authenticated || !["admin","staff","moderator"].includes(session.role)) {
+        setError("Staff sign-in is required to see device records.");
+        setDevices([]); setReadings([]);
+        return;
+      }
       const [dRes, rRes] = await Promise.all([
         fetch("/api/devices?scope=staff"),
         fetch("/api/readings?source=live&scope=staff&limit=50"),
@@ -25,6 +34,7 @@ export function DevicesClient() {
       setDevices(dJson.devices || []);
       setReadings(rJson.readings || []);
     } catch (err) {
+      setDevices([]); setReadings([]);
       setError(err.message);
     } finally {
       setLoading(false);
@@ -43,12 +53,9 @@ export function DevicesClient() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#101C2C]">
-            IoT Device Management
+            <Label>Monitoring devices for staff</Label>
           </h1>
-          <p className="mt-1 text-sm text-[#3D566B]">
-            Registered monitoring nodes, automatic heartbeat connectivity status,
-            calibration offsets, and firmware metadata.
-          </p>
+
         </div>
 
         <Button
@@ -59,17 +66,18 @@ export function DevicesClient() {
           className="border-[#52718A] bg-white text-[#101C2C]"
         >
           <RefreshCw className="h-4 w-4 mr-1.5" aria-hidden="true" />
-          Refresh
+          <Label>Refresh</Label>
         </Button>
       </div>
 
       {error && (
-        <div role="alert" className="rounded-lg border border-red-700 bg-red-50 p-3 text-sm text-red-900">
-          {error}
+        <div role={error.startsWith("Staff sign-in")?"status":"alert"}
+          className={error.startsWith("Staff sign-in")?"eco-surface p-4":"rounded-lg border border-red-700 bg-red-50 p-3 text-sm text-red-900"}>
+          <Label>{error}</Label>
         </div>
       )}
 
-      {devices.length === 0 && !loading ? (
+      {devices.length === 0 && !loading && !error ? (
         <div className="rounded-lg border border-[#D5E0E8] bg-white p-8 text-center space-y-2">
           <div className="text-base font-semibold text-[#101C2C]">
             Awaiting Physical ESP32 Hardware

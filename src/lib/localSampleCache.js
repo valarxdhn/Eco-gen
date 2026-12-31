@@ -16,20 +16,21 @@ async function version(file) {
   }
 }
 
-async function load(hasDetails) {
-  const base = JSON.parse(await readFile(baseFile,"utf8"));
+async function load(file,hasDetails) {
+  const base = JSON.parse(await readFile(file,"utf8"));
   const details = hasDetails ? JSON.parse(await readFile(detailFile,"utf8")) : null;
   const data = details ? mergeLocalSamples(base,details) : base;
   return { data, households:details?.alertCoverage ? details.samples : null, places:snapshotPlaces(data) };
 }
 
-export async function readDemoSamples() {
+export async function readDemoSamples(publicReplay=false) {
   if (process.env.NODE_ENV !== "development") return null;
-  const [base,detail] = await Promise.all([version(baseFile),version(detailFile)]);
+  const file=publicReplay?".data/imports/public-replay.json":baseFile;
+  const [base,detail] = await Promise.all([version(file),publicReplay?"":version(detailFile)]);
   if (!base) return null;
-  const revision = base+"/"+detail;
+  const revision = file+"/"+base+"/"+detail;
   if (cache?.revision !== revision) {
-    const pending = load(Boolean(detail)).catch(error=>{
+    const pending = load(file,Boolean(detail)).catch(error=>{
       if (cache?.pending === pending) cache = undefined;
       throw error;
     });

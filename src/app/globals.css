@@ -428,3 +428,29 @@
   .water-actions button[type=submit] { flex:1; justify-content:center; }
   .water-banner .eco-hero-description { font-size:.9rem; }
 }
+
+.eco-workspace :focus-visible { outline: 3px solid #177454; outline-offset: 3px; }
+.eco-district-table a { display: inline-flex; min-height: 36px; align-items: center; }
+html:lang(kn) .eco-workspace :is(h1,h2,h3,button,.eco-page-action) { line-height: 1.6; overflow-wrap: anywhere; }
+
+[role="option"][aria-selected="true"] { outline: 3px solid #155f49; outline-offset: -3px; background:#e1f4ea; color:#153e31; }
+.sample-reading dt, .cit-reading strong {word-break:normal;overflow-wrap:break-word;hyphens:auto}
+.sample-reading dd {min-width:0;overflow-wrap:break-word}
+@media (max-width: 640px), (pointer: coarse) {
+  main :is(button:not(.leaflet-control button),input:not([type="checkbox"],[type="radio"]),select,summary,.eco-page-action) {min-height:44px}
+  main :is(button, .eco-page-action) {min-width:min(44px,100%);white-space:normal;max-width:100%}
+  main summary {padding-block:10px}
+  .eco-value-row.sample-reading {display:block}
+  .eco-value-row.sample-reading dd {text-align:left;margin:4px 0 0}
+  .water-start [role="option"] {width:100%;text-align:left}
+}
+/* Narrow cards and enlarged Kannada text must not force the page wider. */
+.eco-workspace :is(article,details,section,summary,p,dd,dt,small,strong,a) {min-width:0;overflow-wrap:anywhere}
+.eco-workspace .sample-reading dt {overflow-wrap:break-word}
+@media(max-width: 480px) {
+  main :is(article,section,details,summary,p,dd,dt,small,strong,a,label) {min-width:0;overflow-wrap:anywhere}
+  main :is(input,select,button) {min-width:0;max-width:100%;overflow-wrap:anywhere}
+  main .sample-reading dt {overflow-wrap:break-word}
+  main .eco-page-action {min-height:44px;white-space:normal}
+  main a.underline {display:inline-flex;align-items:center;min-height:44px}
+}

@@ -1,12 +1,14 @@
 "use client";
 
+import {Label,LocalDay,useLanguage} from "@/context/LanguageContext";
 import { useEffect, useRef, useState } from "react";
 import { stationsFor } from "@/lib/citizenWater";
 import { inKarnataka } from "@/lib/karnatakaScope";
-import { displayDay } from "./ReleaseLayout";
+
 
 export function NearbyChemistry() {
   const [radius, setRadius] = useState(5);
+  const kn=useLanguage().lang==="kn";
   const [result, setResult] = useState({});
   const active = useRef(null);
   useEffect(() => () => active.current?.abort(), []);
@@ -52,24 +54,24 @@ export function NearbyChemistry() {
 
   const nearby = result.stations?.filter(site => site.km <= radius);
   return <div className="mt-4 border-t pt-4">
-    <h3 className="font-semibold">Nearby groundwater chemistry</h3>
-    <p className="text-sm">Distances use this device’s location, independently of the village filter. Coordinates stay in your browser. Station readings cannot establish household water quality.</p>
+    <h3 className="font-semibold"><Label>Nearby groundwater chemistry</Label></h3>
+    <p className="text-sm"><Label>Distances use this device’s location, independently of the village filter. Coordinates stay in your browser. Station readings cannot establish household water quality.</Label></p>
     <div className="mt-3 flex flex-wrap gap-3 items-center">
       <button className="eco-page-action" disabled={result.loading} onClick={locate}>
-        {result.loading ? "Finding stations…" : "Use my location"}
+        <Label>{result.loading ? "Finding stations…" : "Use my location"}</Label>
       </button>
-      <label>Radius <select aria-label="Search radius" className="eco-select" value={radius} onChange={e => setRadius(Number(e.target.value))}>
+      <label><Label>Radius</Label> <select  className="eco-select" value={radius} onChange={e => setRadius(Number(e.target.value))}>
         {[5, 10, 25].map(km => <option key={km} value={km}>{km} km</option>)}
       </select></label>
     </div>
-    {result.error && <p role="alert">{result.error}</p>}
+    {result.error && <p role="alert"><Label>{result.error}</Label></p>}
     {nearby && <div className="mt-3">
-      <p role="status">{nearby.length ? nearby.length + " stations" : "No matching stations in the available records"} within {radius} km · GPS accuracy ±{Math.round(result.accuracy)} m</p>
+      <p role="status">{kn?(nearby.length?"ಕೇಂದ್ರಗಳು · "+nearby.length:"ಹೊಂದುವ ಕೇಂದ್ರಗಳಿಲ್ಲ"):nearby.length ? nearby.length + " stations" : "No matching stations in the available records"} · {radius} km · {kn?"GPS ನಿಖರತೆ":"GPS accuracy"} ±{Math.round(result.accuracy)} m</p>
       {result.limited && <p>Coverage is limited to the latest 1,000 chemistry observations.</p>}
       {nearby.map(site => <details key={site.id} className="mt-2">
         <summary className="cursor-pointer">{site.station_name} · {site.district} · {site.km.toFixed(1)} km</summary>
         {site.quality.map(row => <div key={row.id} className="my-2 text-sm">
-          <strong>CGWB / NWDP · Sample collected {displayDay(row.day)}</strong>
+          <strong>CGWB / NWDP · <LocalDay value={row.day}/></strong>
           <p>{row.parameters?.filter(p => p.measured_value != null).map(p =>
             [p.parameter_name, p.measured_value, p.unit].filter(v => v != null).join(" ")).join(" · ") || "Measurements unavailable"}</p>
         </div>)}

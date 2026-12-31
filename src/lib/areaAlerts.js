@@ -22,7 +22,7 @@ export function flagReadings(text) {
 export function areaFindings(samples, area, today) {
   const cutoff = new Date(Date.parse(today)-29*86400000).toISOString().slice(0,10);
   const found = new Map();
-  const ids = new Set();
+  const ids = new Set(), recentIds = new Set();
   let latest = null;
   for (const s of samples) {
     const p = s.locations;
@@ -32,7 +32,9 @@ export function areaFindings(samples, area, today) {
         (area.block && placeKey(area.block)!==placeKey(p.block)) ||
         (area.village && placeKey(area.village)!==placeKey(p.village))) continue;
     ids.add(s.sample_id);
-    if (!latest || tested > latest) latest = tested;
+    if ((!s.sample_collection_date || s.sample_collection_date <= tested) && (!latest || tested > latest)) latest = tested;
+    if (!s.archived && s.sample_collection_date >= cutoff && s.sample_collection_date <= tested)
+      recentIds.add(s.sample_id);
     if (!s.flagged) continue;
     const collected = s.sample_collection_date;
     const prior=found.get(s.sample_id);
@@ -49,7 +51,7 @@ export function areaFindings(samples, area, today) {
   }
   const alerts = [...found.values()].sort((a,b)=>Number(b.recent)-Number(a.recent) ||
     b.tested.localeCompare(a.tested) || a.id.localeCompare(b.id));
-  return {covered:ids.size>0,coverage:{count:ids.size,latest},alerts,year:ACTIVE_WATER_SCOPE.financialYearLabel};
+  return {recentCount:recentIds.size, windowStart:cutoff, windowEnd:today, covered:ids.size>0,coverage:{count:ids.size,latest},alerts,year:ACTIVE_WATER_SCOPE.financialYearLabel};
 }
 
 

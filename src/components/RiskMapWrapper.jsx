@@ -1,5 +1,8 @@
 "use client";
 
+import {Label} from "@/context/LanguageContext";
+import {useLanguage} from "@/context/LanguageContext";
+import {canonicalDistrict} from "@/lib/karnatakaScope";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, RefreshCw } from "lucide-react";
@@ -14,7 +17,7 @@ const RiskMapInner = dynamic(
     ssr: false,
     loading: () => (
       <div className="flex h-[460px] items-center justify-center rounded-lg border border-[#D5E0E8] bg-white text-sm text-[#3D566B]">
-        Loading motionless spatial map...
+        <Label>Loading map…</Label>
       </div>
     ),
   }
@@ -47,6 +50,7 @@ export function RiskMapWrapper() {
   const [osmInfra, setOsmInfra] = useState([]);
   const [wqmisCorr, setWqmisCorr] = useState({ matchedPairs: [], unmatchedWqmis: [] });
 
+  const kn=useLanguage().lang==="kn";
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [districtFilter, setDistrictFilter] = useState("");
   const [selectedPin, setSelectedPin] = useState(null);
@@ -97,10 +101,11 @@ export function RiskMapWrapper() {
         try {
           const cached = cache.current.get(url);
           if (cached && Date.now()-cached.time < 60000) {apply(cached.data); return;}
-          const response = await fetch(url,{signal:controller.signal});
+          const response = await fetch(url,{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(14000)])});
           if (!response.ok) throw Error();
           const data = await response.json();
           if (controller.signal.aborted) return;
+          if (name==="groundwater" && !Array.isArray(data.levels)) throw Error("Groundwater unavailable");
           if (["groundwater","infrastructure","measurements"].includes(name)) {
             if (cache.current.size >= 16) cache.current.delete(cache.current.keys().next().value);
             cache.current.set(url,{time:Date.now(),data});
@@ -172,6 +177,7 @@ export function RiskMapWrapper() {
     if (categoryFilter === "all" || categoryFilter === "community") {
       const byArea = new Map();
       for (const r of reports) {
+        if (districtFilter && !String(r.district || r.area || "").toLowerCase().includes(districtFilter.trim().toLowerCase())) continue;
         const areaKey = (r.area || "General Area").trim();
         if (!byArea.has(areaKey)) byArea.set(areaKey, []);
         byArea.get(areaKey).push(r);
@@ -231,12 +237,11 @@ export function RiskMapWrapper() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#101C2C]">
-            Water Infrastructure &amp; Community Risk Map
-          </h1>
+          <h2 className="text-2xl font-bold tracking-tight text-[#101C2C]">
+            {kn?"ನೀರಿನ ಸೌಲಭ್ಯಗಳು ಮತ್ತು ಸ್ಥಳೀಯ ವರದಿಗಳು":"Water infrastructure and community reports"}
+          </h2>
           <p className="mt-1 text-sm text-[#3D566B]">
-            Combines OpenStreetMap water infrastructure (Overpass API), Official
-            Government stations, ESP32 nodes, and generalized community reports.
+            {kn?"ಸರ್ಕಾರಿ ಅಳತೆ ಕೇಂದ್ರಗಳು, OpenStreetMap ಸೌಲಭ್ಯಗಳು ಹಾಗೂ ಸ್ಥಳೀಯ ವರದಿಗಳು. ಸಂವೇದಕಗಳು ಸದ್ಯ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತಿಲ್ಲ.":"Explore government stations, OpenStreetMap facilities and area-level reports. Live sensors are not deployed."}
           </p>
         </div>
         <Button
@@ -247,16 +252,16 @@ export function RiskMapWrapper() {
           className="border-[#52718A] bg-white text-[#101C2C]"
         >
           <RefreshCw className="h-4 w-4 mr-1.5" aria-hidden="true" />
-          Refresh Map
+          {kn?"ನಕ್ಷೆ ನವೀಕರಿಸಿ":"Refresh Map"}
         </Button>
       </div>
 
       <DisclaimerBanner compact />
-      <p className="text-sm">Only records with published coordinates appear on the map.</p>
+      <p className="text-sm"><Label>Only records with published coordinates appear on the map.</Label></p>
 
       {loading && (
         <div role="status" className="rounded-lg border border-[#D5E0E8] bg-white px-4 py-2.5 text-xs text-[#3D566B]">
-          Loading OpenStreetMap water infrastructure and monitoring layers...
+          <Label>Loading map…</Label>
         </div>
       )}
 
@@ -265,46 +270,55 @@ export function RiskMapWrapper() {
           role="alert"
           className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-700 bg-red-50 px-4 py-2.5 text-xs text-red-900"
         >
-          <span>{error}</span>
+          <span>{kn?"ಕೆಲವು ನಕ್ಷೆ ಪದರಗಳನ್ನು ಪಡೆಯಲಾಗಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. ":""}{error}</span>
           <Button
             type="button"
             variant="outline"
             onClick={loadMapData}
             className="border-red-700 bg-white text-red-900 text-xs"
           >
-            Retry
+            {kn?"ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ":"Retry"}
           </Button>
         </div>
       )}
 
-      {!loading && !error && osmInfra.length === 0 && (
-        <div className="rounded-lg border border-[#D5E0E8] bg-white px-4 py-2.5 text-xs text-[#3D566B]">
-          No OpenStreetMap water infrastructure records stored yet. Use Administration → OpenStreetMap Overpass Discovery to fetch and import real features.
-        </div>
+      {!loading && !error && !pins.length && (
+        <p role="status" className="rounded-lg border bg-white p-3">
+          {categoryFilter==="esp32" ? (kn?"ಸದ್ಯ ಸಂವೇದಕಗಳ ನೇರ ಮಾಹಿತಿ ಇಲ್ಲ.":"No live sensor feed is available.") :
+            (categoryFilter==="groundwater"?stations:categoryFilter==="community"?reports.filter(r=>!districtFilter || String(r.district||r.area||"").toLowerCase().includes(districtFilter.toLowerCase())):
+             categoryFilter==="gov"?govRecords.filter(r=>!districtFilter || r.district?.toLowerCase().includes(districtFilter.toLowerCase())):
+             categoryFilter==="all"?[...stations,...osmInfra]:osmInfra).length ?
+             (kn?"ದಾಖಲೆಗಳಿವೆ, ಆದರೆ ನಕ್ಷೆಯಲ್ಲಿ ತೋರಿಸಲು ಸೂಕ್ತ ನಿರ್ದೇಶಾಂಕಗಳಿಲ್ಲ.":"Records were found but none has usable coordinates for this layer.") :
+             districtFilter ? (kn?"ಈ ಆಯ್ಕೆಗೆ ನಕ್ಷೆಯಲ್ಲಿ ತೋರಿಸಬಹುದಾದ ದಾಖಲೆಗಳಿಲ್ಲ. ಜಿಲ್ಲೆ ಬದಲಿಸಿ.":"No mapped observations for this selection. Change or clear the district.") :
+             (kn?"ಈ ಪದರಕ್ಕೆ ದಾಖಲೆಗಳು ಲಭ್ಯವಿಲ್ಲ.":"No records returned for this layer.")}
+        </p>
       )}
-
+      {!loading && !error && categoryFilter==="all" && !districtFilter && !osmInfra.length &&
+        <p>{kn?"OpenStreetMap ಮೂಲಸೌಕರ್ಯ ದಾಖಲೆಗಳು ಸದ್ಯ ಲಭ್ಯವಿಲ್ಲ.":"No stored OpenStreetMap infrastructure records. Other layers are independent."}</p>}
+      {districtFilter && !canonicalDistrict(districtFilter.trim()) && <p>{kn?"ಜಿಲ್ಲೆಯ ಪೂರ್ಣ ಹೆಸರು ನಮೂದಿಸಿ.":"Enter a full Karnataka district name for station filters."}</p>}
+      {districtFilter && <button className="eco-page-action" onClick={()=>setDistrictFilter("")}>{kn?"ಜಿಲ್ಲೆ ಆಯ್ಕೆ ತೆರವುಗೊಳಿಸಿ":"Clear district"}</button>}
       {/* Map Filters */}
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[#D5E0E8] bg-white p-3 text-xs">
         <select
-          aria-label="Filter map layer or infrastructure category"
+          aria-label={kn?"ನಕ್ಷೆಯ ಪದರ ಆಯ್ಕೆಮಾಡಿ":"Filter map layer or infrastructure category"}
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
           className="rounded border border-[#C6D5E0] bg-white px-2.5 py-1.5"
         >
-          <option value="all">All Layers ({pins.length} pins)</option>
-          <option value="groundwater">CGWB groundwater levels</option>
-          <option value="esp32">ESP32 IoT Nodes</option>
-          <option value="gov">Official Gov Stations</option>
-          <option value="community">Community Concern Areas</option>
+          <option value="all">{kn?"ಎಲ್ಲ ಪದರಗಳು":"All layers"} {!loading && !error && pins.length>0 && "("+pins.length+")"}</option>
+          <option value="groundwater">{kn?"CGWB ಅಂತರ್ಜಲ ಮಟ್ಟ":"CGWB groundwater levels"}</option>
+          <option value="esp32">ESP32 · {kn?"ನೇರ ಮಾಹಿತಿ ಇಲ್ಲ":"No live feed"}</option>
+          <option value="gov"><Label>Official Gov Stations</Label></option>
+          <option value="community"><Label>Community Concern Areas</Label></option>
           {OSM_INFRA_CATEGORIES.map((c) => (
             <option key={c.id} value={c.id}>
-              OSM: {c.label}
+              <Label>{"OSM: "+c.label}</Label>
             </option>
           ))}
         </select>
 
         <input
-          placeholder="Filter by District (e.g. Dakshina Kannada)"
+          aria-label={kn?"ಜಿಲ್ಲೆ":"District filter"} placeholder={kn?"ಜಿಲ್ಲೆಯ ಹೆಸರು":"Filter by district"}
           value={districtFilter}
           onChange={(e) => setDistrictFilter(e.target.value)}
           className="rounded border border-[#C6D5E0] bg-white px-2.5 py-1.5 min-w-[220px]"
@@ -327,7 +341,7 @@ export function RiskMapWrapper() {
         <aside className="rounded-lg border border-[#D5E0E8] bg-white p-5 shadow-xs space-y-4">
           <h2 className="text-base font-bold text-[#101C2C] flex items-center gap-2">
             <MapPin className="h-4 w-4 text-[#0E7C76]" aria-hidden="true" />
-            <span>Feature Details</span>
+            <span><Label>Feature Details</Label></span>
           </h2>
 
           {selectedPin ? (
@@ -353,39 +367,37 @@ export function RiskMapWrapper() {
             </div>
           ) : (
             <div className="rounded-md border border-dashed border-[#52718A]/40 bg-[#F5F7FA] p-4 text-xs text-[#3D566B]">
-              Click any marker or cluster on the map to inspect OSM tags, coordinates,
-              and telemetry metadata.
+              <Label>Click any marker or cluster on the map to inspect OSM tags, coordinates, and telemetry metadata.</Label>
             </div>
           )}
 
-          <div className="border-t border-[#D5E0E8] pt-3 space-y-1.5 text-xs">
-            <div className="font-semibold text-[#101C2C]">Layer Counts</div>
-            <div>OSM Water Infrastructure: <strong>{osmInfra.length}</strong></div>
-            <div>ESP32 Nodes: <strong>{devices.length}</strong></div>
-            <div>Official Gov Stations: <strong>{govRecords.length}</strong></div>
-            <div>Community Reports: <strong>{reports.length}</strong></div>
-          </div>
+          {categoryFilter==="all" && !loading && !error && <div className="border-t border-[#D5E0E8] pt-3 space-y-1.5 text-xs">
+            <div className="font-semibold text-[#101C2C]"><Label>Layer Counts</Label></div>
+            <div><Label>OSM Water Infrastructure:</Label> <strong>{osmInfra.length}</strong></div>
+            <div><Label>ESP32 Nodes:</Label> <strong>{devices.length}</strong></div>
+            <div><Label>Official Gov Stations:</Label> <strong>{govRecords.length}</strong></div>
+            <div><Label>Community Reports:</Label> <strong>{reports.length}</strong></div>
+          </div>}
         </aside>
       </div>
 
       {/* OSM × JJM-WQMIS Village Matching Panel */}
       <section className="rounded-lg border border-[#D5E0E8] bg-white p-5 shadow-xs space-y-2 text-xs">
         <h2 className="text-sm font-bold text-[#101C2C]">
-          OpenStreetMap × JJM-WQMIS Village Association
+          <Label>OpenStreetMap × JJM-WQMIS Village Association</Label>
         </h2>
         <p className="text-[#3D566B]">
-          Matched by verified village code or village + district name only. A nearby
-          OSM well is never assumed to be the exact source of a lab sample.
+          <Label>Matched by verified village code or village + district name only. A nearby OSM well is never assumed to be the exact source of a lab sample.</Label>
         </p>
-        <div className="grid gap-3 sm:grid-cols-2 pt-1">
+        {categoryFilter==="all" && !error && !loading && <div className="grid gap-3 sm:grid-cols-2 pt-1">
           <div className="rounded border border-[#D5E0E8] bg-[#F5F7FA] p-3">
-            <strong>Matched WQMIS Records:</strong> {wqmisCorr.matchedPairs?.length || 0}
+            <strong><Label>Matched WQMIS Records:</Label></strong> {wqmisCorr.matchedPairs?.length || 0}
           </div>
           <div className="rounded border border-[#D5E0E8] bg-[#F5F7FA] p-3">
-            <strong>Unmatched WQMIS Records (shown separately):</strong>{" "}
+            <strong><Label>Unmatched WQMIS Records (shown separately):</Label></strong>{" "}
             {wqmisCorr.unmatchedWqmis?.length || 0}
           </div>
-        </div>
+        </div>}
       </section>
     </div>
   );
