@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {Label} from "@/context/LanguageContext";
+import { submission, enqueue } from "@/lib/submission";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import Link from "next/link";
 import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -37,11 +39,12 @@ function writeOfflineQueue(items) {
   try {
     localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(items));
   } catch {
-    // Ignore storage errors
+    return false;
   }
+  return true;
 }
 
-export function ReportsClient({ blocks }) {
+export function ReportsClient({ blocks, initialDistrict="" }) {
   const { lang, t } = useLanguage();
   const [reports, setReports] = useState([]);
   const [offlineQueue, setOfflineQueue] = useState([]);
@@ -57,9 +60,10 @@ export function ReportsClient({ blocks }) {
   const [description, setDescription] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const imageInput = useRef(null);
+  const pending = useRef(null);
   const [website, setWebsite] = useState("");
 
-  const [district, setDistrict] = useState("");
+  const [district, setDistrict] = useState(initialDistrict);
   const [block, setBlock] = useState("");
   const [service, setService] = useState("");
   const [draft, setDraft] = useState(null);
@@ -84,14 +88,14 @@ export function ReportsClient({ blocks }) {
       if (!response.ok) throw new Error(result.error);
       setDraft({ ...result, snapshot });
     } catch (err) {
-      setError(err.message || "Could not generate a draft. Please retry.");
+      setError(kn ? "ಪತ್ರದ ಕರಡು ಸಿದ್ಧವಾಗಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. " + (err.message || "") : err.message || "Could not generate a draft. Please retry.");
     } finally { setDrafting(false); }
   }
 
   const loadReports = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/reports");
+      const res = await fetch("/api/reports", {signal:AbortSignal.timeout(12000)});
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || "Failed to load community reports.");
       setReports(json.reports || []);
@@ -102,63 +106,77 @@ export function ReportsClient({ blocks }) {
     }
   }, []);
 
+  const syncing=useRef(false);
   const syncOfflineReports = useCallback(async () => {
+    if(syncing.current) return;
+    syncing.current=true;
+    try {
     const queued = readOfflineQueue();
     if (queued.length === 0) return;
 
-    const remaining = [];
-    const receipts = [];
-    for (const item of queued) {
-      try {
-        const res = await fetch("/api/reports", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(item),
-        });
-        if (res.ok) {
-          receipts.push((await res.json()).report.id);
-        } else {
-          remaining.push(item);
+      const delivered=new Set();
+      const receipts=[];
+      for (const item of queued) {
+        if (delivered.has(item.submission_id)) continue;
+        try {
+          const res = await fetch("/api/reports", {
+            method:"POST",headers:{"Content-Type":"application/json"},
+            body:JSON.stringify(item),signal:AbortSignal.timeout(25000),
+          });
+          if (res.status===409) {
+            setError((kn?"ಈ ವರದಿ ಈಗಾಗಲೇ ತಲುಪಿರಬಹುದು. ರಸೀದಿ ಪರಿಶೀಲಿಸಿ":"Possible duplicate. Check the original receipt before retrying")+" · "+item.submission_id);
+            continue;
+          }
+          if (!res.ok) throw Error();
+          const receipt=(await res.json()).report?.id;
+          if (!receipt) throw Error();
+          delivered.add(item.submission_id);
+          receipts.push(receipt);
+        } catch {
+          setError(kn?"ಉಳಿಸಿದ ವರದಿ ಕಳುಹಿಸಲಾಗಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.":"Saved report not confirmed. Check your connection and retry.");
         }
-      } catch {
-        remaining.push(item);
       }
-    }
-    writeOfflineQueue(remaining);
-    setOfflineQueue(remaining);
-    if (receipts.length) {
-      setSuccessMsg(`ID · ${receipts.join(", ")}`);
-      loadReports();
-    }
-  }, [loadReports]);
+      if (receipts.length) setSuccessMsg((kn?"ಪರಿಶೀಲನೆಗೆ ಸಲ್ಲಿಸಲಾಗಿದೆ":"Sent for review")+" · ID "+receipts.join(", "));
+      // Include any new items queued while a request was in flight.
+      const remaining=readOfflineQueue().filter(item=>!delivered.has(item.submission_id));
+      if (delivered.size && !writeOfflineQueue(remaining)) {
+        setError(kn ? "ಉಳಿಸಿದ ವರದಿಗಳ ಪಟ್ಟಿ ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ." : "Could not update the saved queue. Check receipt IDs before retrying.");
+        return;
+      }
+      setOfflineQueue(remaining);
+      if (delivered.size) loadReports();
+    } finally { syncing.current=false; }
+  }, [loadReports, kn]);
 
+  // Locale changes update retry messages, but must never trigger delivery.
+  const syncOnConnection = useEffectEvent(() => syncOfflineReports());
   useEffect(() => {
     const id = setTimeout(() => {
       setOfflineQueue(readOfflineQueue());
       loadReports();
       if (typeof navigator !== "undefined" && navigator.onLine) {
-        syncOfflineReports();
+        syncOnConnection();
       }
     }, 0);
 
     const onOnline = () => {
-      syncOfflineReports();
+      syncOnConnection();
     };
     window.addEventListener("online", onOnline);
     return () => {
       clearTimeout(id);
       window.removeEventListener("online", onOnline);
     };
-  }, [loadReports, syncOfflineReports]);
+  }, [loadReports]);
 
   async function handleSubmit(e) {
     e.preventDefault();
     const send = e.nativeEvent.submitter?.value === "send";
     if (send && !current?.token) return;
-    if (send && !window.confirm("Submit this report and email the reviewed letter to " + current?.department.email + "?")) return;
+    if (send && !window.confirm(kn ? "ವರದಿ ಸಲ್ಲಿಸಿ ಪರಿಶೀಲಿಸಿದ ಪತ್ರವನ್ನು "+current?.department.email+" ಗೆ ಕಳುಹಿಸಬೇಕೇ?" : "Submit this report and email the reviewed letter to " + current?.department.email + "?")) return;
     if (submitting) return;
     if (send && !navigator.onLine) {
-      setError("Reconnect to send the reviewed report.");
+      setError(kn?"ವರದಿ ಕಳುಹಿಸಲು ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಬೇಕು.":"Reconnect to send the reviewed report.");
       return;
     }
     setSubmitting(true);
@@ -167,7 +185,7 @@ export function ReportsClient({ blocks }) {
     setReceipt(null);
 
     const jsonPayload = {
-      submission_id: crypto.randomUUID(),
+
       title,
       area: area.trim(), district, block,
       concern_date: concernDate,
@@ -177,11 +195,25 @@ export function ReportsClient({ blocks }) {
       website,
     };
 
+    pending.current = submission(pending.current, jsonPayload, imageFile);
+    jsonPayload.submission_id = pending.current.id;
+    function saveLocally() {
+      if (!window.confirm(kn ? "ಈ ಸಾಧನದಲ್ಲಿ ವರದಿ ಉಳಿಸಿ ಸಂಪರ್ಕ ಬಂದಾಗ EcoGene ಗೆ ಕಳುಹಿಸಬೇಕೇ? ಹಂಚಿಕೊಂಡ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಬೇಡಿ." :
+        "Save the report on this device and submit it to EcoGene when online? Avoid saving on a shared device.")) return false;
+      const queue = enqueue(readOfflineQueue(), jsonPayload, writeOfflineQueue);
+      if (!queue) {
+        setError(kn ? "ವರದಿ ಉಳಿಸಲಾಗಿಲ್ಲ. ಸಂಪರ್ಕ ಬಂದಾಗ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ." : "Report not saved. Reconnect and retry.");
+        return false;
+      }
+      setOfflineQueue(queue);
+      setSuccessMsg(t.reports.savedOffline);
+      return true;
+    }
+
     if (typeof navigator !== "undefined" && !navigator.onLine) {
       if (imageFile) { setError(lang === "kn" ? "ಫೋಟೋ ಕಳುಹಿಸಲು ಇಂಟರ್ನೆಟ್ ಅಗತ್ಯ." : "Reconnect to submit your photograph."); setSubmitting(false); return; }
-      const nextQueue = [...readOfflineQueue(), jsonPayload];
-      writeOfflineQueue(nextQueue);
-      setOfflineQueue(nextQueue);
+      if (!saveLocally()) { setSubmitting(false); return; }
+      pending.current = null;
       setDraft(null);
       setTitle("");
       setArea("");
@@ -213,10 +245,14 @@ export function ReportsClient({ blocks }) {
         formData.append("image", imageFile);
       }
 
-      const res = await fetch("/api/reports", { method: "POST", body: formData });
+      const res = await fetch("/api/reports", { method: "POST", signal:AbortSignal.timeout(25000), body: formData });
       const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.error || "Failed to submit report.");
+      if (res.status===409) {
+        setError((kn?"ಈ ವರದಿ ಈಗಾಗಲೇ ತಲುಪಿರಬಹುದು. ರಸೀದಿ ಪರಿಶೀಲಿಸಿ":"Possible duplicate. Check the original receipt before retrying")+" · "+jsonPayload.submission_id);
+        return;
+      }
+      if (!res.ok || !json.report?.id) {
+        throw new Error(json.error || "Failed to confirm report. Check your receipt before retrying.");
       }
 
       setDraft(null);
@@ -225,20 +261,19 @@ export function ReportsClient({ blocks }) {
       setDescription("");
       setImageFile(null);
       if (imageInput.current) imageInput.current.value = "";
+      pending.current = null;
       setReceipt(current ? { ...current, delivery: json.delivery, id: json.report.id } : null);
       setSuccessMsg(t.reports.successOnline + " · ID " + json.report.id);
       await loadReports();
     } catch (err) {
       // Network failure fallback -> queue offline
-      if (send && err instanceof TypeError) {
-        setError("Submission and email status unknown. Check before resubmitting.");
+      if (err.name === "TimeoutError" || ((send || imageFile) && err instanceof TypeError)) {
+        setError((kn?"ಸಲ್ಲಿಕೆಯ ಸ್ಥಿತಿ ತಿಳಿದಿಲ್ಲ. ಮತ್ತೆ ಕಳುಹಿಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ.":"Submission status unknown. Check before resubmitting.")+" · ID "+jsonPayload.submission_id);
       } else if (err instanceof TypeError && !imageFile) {
-        const nextQueue = [...readOfflineQueue(), jsonPayload];
-        writeOfflineQueue(nextQueue);
-        setOfflineQueue(nextQueue);
-        setSuccessMsg(t.reports.savedOffline);
+        setError(kn ? "ವರದಿ ತಲುಪಿದೆಯೇ ಎಂಬುದು ಖಚಿತವಾಗಿಲ್ಲ." : "Submission status unknown.");
+        if (saveLocally()) setError(null);
       } else {
-        setError(err.message);
+        setError(kn ? "ವರದಿ ಸಲ್ಲಿಕೆಯನ್ನು ಖಚಿತಪಡಿಸಲಾಗಲಿಲ್ಲ. " + err.message : err.message);
       }
     } finally {
       setSubmitting(false);
@@ -260,7 +295,7 @@ export function ReportsClient({ blocks }) {
           className="eco-page-action"
         >
           <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-          Export Situation Brief (PDF)
+          <Label>Export Situation Brief (PDF)</Label>
         </Link>
       </div>
 
@@ -303,12 +338,12 @@ export function ReportsClient({ blocks }) {
 
           {receipt && <section className="mb-4 rounded-lg border p-4 text-sm break-words" role="status">
             <strong>EcoGene · {receipt.id}</strong>
-            <p>{receipt.delivery === "accepted" ? "Email accepted for delivery. Government registration is unconfirmed." :
+            <p>{kn ? (receipt.delivery==="accepted"?"ಇಮೇಲ್ ಕಳುಹಿಸಲು ಸ್ವೀಕರಿಸಲಾಗಿದೆ. ಸರ್ಕಾರಿ ನೋಂದಣಿ ಖಚಿತವಾಗಿಲ್ಲ.":receipt.delivery==="unknown"?"ಇಮೇಲ್ ತಲುಪಿದೆಯೇ ತಿಳಿದಿಲ್ಲ. ಮತ್ತೆ ಕಳುಹಿಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ.":"EcoGene ವರದಿ ಉಳಿಸಿದೆ. ಇಲಾಖೆಗೆ ಕಳುಹಿಸಲು ಇಮೇಲ್ ಆ್ಯಪ್ ತೆರೆದು ಕಳುಹಿಸಿ.") : receipt.delivery === "accepted" ? "Email accepted for delivery. Government registration is unconfirmed." :
               receipt.delivery === "unknown" ? "Delivery status unknown. Check before sending again." :
               "EcoGene saved your report. To email the department, open your email app and press Send."}</p>
             {receipt.delivery !== "accepted" && <details open={receipt.delivery !== "unknown"}>
-              <summary>Department email · {receipt.department.email}</summary>
-              <a className="eco-page-action" href={`mailto:${receipt.department.email}?subject=${encodeURIComponent(receipt.subject)}&body=${encodeURIComponent(receipt.body)}`}>Open email app</a>
+              <summary>{kn?"ಇಲಾಖೆಯ ಇಮೇಲ್":"Department email"} · {receipt.department.email}</summary>
+              <a className="eco-page-action" href={`mailto:${receipt.department.email}?subject=${encodeURIComponent(receipt.subject)}&body=${encodeURIComponent(receipt.body)}`}>{kn?"ಇಮೇಲ್ ಆ್ಯಪ್ ತೆರೆಯಿರಿ":"Open email app"}</a>
               <p className="whitespace-pre-wrap">{receipt.body}</p>
             </details>}
           </section>}
@@ -443,28 +478,28 @@ export function ReportsClient({ blocks }) {
             <section className="space-y-3 rounded-lg border border-[#cadbd5] p-4 text-sm">
               <label>{kn ? "ವಿಭಾಗಕ್ಕೆ ಇಮೇಲ್" : "Email a department"}
                 <select className="eco-select w-full" value={service} onChange={e => setService(e.target.value)}>
-                  <option value="">EcoGene only</option>
-                  <option value="rural">Rural drinking water or supply</option>
-                  <option value="pollution">Environmental pollution</option>
-                  {district === "Bengaluru Urban" && <option value="bwssb">BWSSB service area</option>}
+                  <option value=""><Label>EcoGene only</Label></option>
+                  <option value="rural"><Label>Rural drinking water or supply</Label></option>
+                  <option value="pollution"><Label>Environmental pollution</Label></option>
+                  {district === "Bengaluru Urban" && <option value="bwssb">{kn?"BWSSB ಸೇವಾ ವ್ಯಾಪ್ತಿ":"BWSSB service area"}</option>}
                 </select>
               </label>
               {service ? <>
-                <p>Your description is copied into a standard draft. Saving a report does not notify a department. Leave out personal details. The photo stays with EcoGene.</p>
+                <p>{kn?"ನಿಮ್ಮ ವಿವರಣೆಯನ್ನು ಕರಡಿಗೆ ಬಳಸಲಾಗುತ್ತದೆ. ವರದಿ ಉಳಿಸಿದಾಗ ಇಲಾಖೆಗೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮಾಹಿತಿ ಹೋಗುವುದಿಲ್ಲ. ವೈಯಕ್ತಿಕ ವಿವರಗಳನ್ನು ಸೇರಿಸಬೇಡಿ. ಫೋಟೋ EcoGene ಬಳಿಯೇ ಇರುತ್ತದೆ.":"Your description is copied into a standard draft. Saving a report does not notify a department. Leave out personal details. The photo stays with EcoGene."}</p>
                 <Button type="button" className="h-auto w-full whitespace-normal py-3" disabled={drafting || submitting} onClick={prepareEmail}>
-                  {drafting ? "Preparing…" : current ? "Refresh draft" : "Prepare email draft"}
+                  {kn ? (drafting?"ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ…":current?"ಕರಡು ನವೀಕರಿಸಿ":"ಇಮೇಲ್ ಕರಡು ಸಿದ್ಧಪಡಿಸಿ") : drafting ? "Preparing…" : current ? "Refresh draft" : "Prepare email draft"}
                 </Button>
                 {current && <div className="space-y-2 break-words">
                   <strong>{current.department.name}</strong>
-                  <p>{current.department.email} · <a className="underline" href={current.department.source} target="_blank" rel="noreferrer">Published contact</a></p>
-                  {!current.ai && <p role="status">This draft uses your original description.</p>}
+                  <p>{current.department.email} · <a className="underline" href={current.department.source} target="_blank" rel="noreferrer"><Label>Published contact</Label></a></p>
+                  {!current.ai && <p role="status"><Label>This draft uses your original description.</Label></p>}
                   <p className="font-semibold">{current.subject}</p>
                   <p className="whitespace-pre-wrap">{current.body}</p>
-                  <p>Check the recipient and facts. Edit the fields above to revise the draft.</p>
-                  {current.token ? <Button type="submit" className="h-auto w-full whitespace-normal py-3" value="send" disabled={submitting}>Submit and email department</Button> :
-                    <p>Submit below, then send the prepared letter from your email app.</p>}
+                  <p><Label>Check the recipient and facts. Edit the fields above to revise the draft.</Label></p>
+                  {current.token ? <Button type="submit" className="h-auto w-full whitespace-normal py-3" value="send" disabled={submitting}>{kn?"ಸಲ್ಲಿಸಿ ಮತ್ತು ಇಲಾಖೆಗೆ ಇಮೇಲ್ ಕಳುಹಿಸಿ":"Submit and email department"}</Button> :
+                    <p>{kn?"ಕೆಳಗೆ ವರದಿ ಸಲ್ಲಿಸಿ. ನಂತರ ನಿಮ್ಮ ಇಮೇಲ್ ಆ್ಯಪ್ ಮೂಲಕ ಪತ್ರ ಕಳುಹಿಸಿ.":"Submit below, then send the prepared letter from your email app."}</p>}
                 </div>}
-              </> : <p>For other local services, use <a className="underline" href="https://ipgrs.karnataka.gov.in/" target="_blank" rel="noreferrer">Karnataka Janaspandana</a>.</p>}
+              </> : <p>{kn?"ಇತರ ಸ್ಥಳೀಯ ಸೇವೆಗಳಿಗೆ":"For other local services, use"} <a className="underline" href="https://ipgrs.karnataka.gov.in/" target="_blank" rel="noreferrer">{kn?"ಕರ್ನಾಟಕ ಜನಸ್ಪಂದನ":"Karnataka Janaspandana"}</a>{kn?" ಬಳಸಿ.":"."}</p>}
             </section>
             <Button
               type="submit"

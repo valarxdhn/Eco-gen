@@ -1,3 +1,4 @@
+import { samplePanel } from "./sampleQuality.js";
 import crypto from "node:crypto";
 import { requireAdminSupabaseClient } from "./supabase.js";
 import { BIS_LIMITS } from "./wqmisNormalizer.js";
@@ -165,6 +166,7 @@ export async function fetchLocations({ state, district, village, page = 1, limit
 }
 
 export async function fetchWaterQualitySamples({
+  sample,
   sampleSource,
   contaminationStatus,
   district,
@@ -185,10 +187,11 @@ export async function fetchWaterQualitySamples({
   let query = admin
     .from("water_quality_samples")
     .select(publicOnly
-      ? "id,sample_id,source,source_record_id,sample_source,laboratory_name,sample_collection_date,sample_tested_date,locations!inner(station_name,state,district,block,gram_panchayat,village),water_quality_parameters!inner(id,parameter_name,unit,measured_value,acceptable_limit,permissible_limit,result_status)"
+      ? "id,sample_id,source,source_record_id,sample_source,laboratory_name,sample_collection_date,sample_tested_date,locations!inner(station_name,state,district,block,gram_panchayat,village),water_quality_parameters!inner(id,parameter_name,unit,measured_value,acceptable_limit,permissible_limit,result_status),panel:water_quality_parameters(parameter_name,measured_value,unit)"
       : "*, locations(*), water_quality_parameters(*)", { count: "exact" })
     .order(publicOnly ? "sample_tested_date" : "sample_collection_date", { ascending: false, nullsFirst: false })
     .order("id");
+  if (sample) query = query.eq("sample_id", sample);
   if (sampleSource) query = query.eq("sample_source", sampleSource);
   if (publicOnly) {
     query = scopeKarnatakaQuery(query, { district, relation: "locations" })
@@ -204,11 +207,11 @@ export async function fetchWaterQualitySamples({
   if (to) query = query.lte("sample_tested_date", to.slice(0, 10));
   if (contaminationStatus) query = query.eq("contamination_status", contaminationStatus);
 
-  if(signal) query=query.abortSignal(signal);
+  if (signal || publicOnly) query = query.abortSignal(signal || AbortSignal.timeout(9000));
   const { data, count, error } = await query.range(start, start + safeLimit - 1);
   if (error) throw error;
   const samples = publicOnly ? (data || []).map(({ source_record_id, ...row }) => ({
-    ...row,
+    ...samplePanel(row),
     source_url: "https://ejalshakti.gov.in/WQMIS/Report/" + (
       source_record_id?.startsWith("l2:") ? "Labtesting_source_deleivery" :
       source_record_id?.startsWith("wq2:") ? "Report_remedial" :

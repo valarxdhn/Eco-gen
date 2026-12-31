@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import {isReleased} from "@/lib/citizenAvailability";
+import { classifyConversation } from "@/lib/ecogene-ai/question";
 import { ArrowUp, Droplets, Map, Waves, CloudRain } from "lucide-react";
 import remarkGfm from "remark-gfm";
 import { useLanguage } from "@/context/LanguageContext";
@@ -32,26 +32,29 @@ export default function EcoGeneChat({ district = "", block="", village="" }) {
     const controller = new AbortController();
     pending.current = controller;
     const question = { role: "user", content: draft.trim() };
-    setBusy(true);
+    const history = messages.slice(-6).map(({role,content})=>({role,content:content.slice(0,2000)}));
+    const payload = {district,block,village,lang:kn?"kn":"en",messages:[...history,question]};
+    // Drop complete oldest pairs if multibyte history exceeds the API byte limit.
+    while (payload.messages.length > 1 && new TextEncoder().encode(JSON.stringify(payload)).length > 24000)
+      payload.messages.splice(0,2);
+    const plan = classifyConversation(payload);
+    setBusy(plan.lookup && plan.area?.district ? "records" : "answer");
     setError("");
     try {
-      const history = messages
-        .slice(-6)
-        .map(({ role, content }) => ({
-          role,
-          content: content.slice(0, 2000),
-        }));
       const response = await fetch("/api/ecogene-ai", {
         method: "POST",
-        signal: controller.signal,
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(25000)]),
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          district,block,village,lang:kn?"kn":"en",
-          messages: [...history, question],
-        }),
+        body: JSON.stringify(payload),
       });
+      if (!response.ok) {
+        setError(response.status===429 ? t("Too many questions. Try again in a minute.","ಹಲವು ಪ್ರಶ್ನೆಗಳು ಬಂದಿವೆ. ಒಂದು ನಿಮಿಷದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.") :
+          response.status===400 || response.status===413 ? t("Check the location or shorten your question and try again.","ಸ್ಥಳ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಪ್ರಶ್ನೆ ಚಿಕ್ಕದಾಗಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.") :
+          t("The service is unavailable. Please retry.","ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."));
+        return;
+      }
       const data = await response.json();
-      if (!response.ok) throw Error(data.error || "Please retry.");
+      if (!data.reply?.trim()) throw Error();
       setMessages((old) => [
         ...old.slice(-18),
         question,
@@ -60,26 +63,31 @@ export default function EcoGeneChat({ district = "", block="", village="" }) {
           content: data.reply,
           records: data.records,
           notes: data.notes,
+          kind: data.kind,
+          lang: data.lang,
         },
       ]);
       setDraft("");
-    } catch (e) {
-      if (!controller.signal.aborted) setError(e.message || "Unable to connect.");
+    } catch {
+      if (!controller.signal.aborted) setError(t("Could not get an answer. Check your connection and retry.","ಉತ್ತರ ಪಡೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."));
     } finally {
       pending.current = null;
-      if (!controller.signal.aborted) setBusy(false);
+      if (!controller.signal.aborted) {
+        setBusy(false);
+        requestAnimationFrame(()=>composer.current?.focus({preventScroll:true}));
+      }
     }
   }
   return (
     <div className={styles.chat}>
       <header className={styles.header}>
         <Image src="/images/ecogene-ai-mark.svg" alt="" width={42} height={42} />
-        <div><strong>EcoGene AI</strong><p>{t("Water and environmental information for Karnataka", "ಕರ್ನಾಟಕದ ನೀರು ಮತ್ತು ಪರಿಸರ ಮಾಹಿತಿ")}</p></div>
+        <div><h1>EcoGene AI</h1><p>{t("Water and environmental information for Karnataka", "ಕರ್ನಾಟಕದ ನೀರು ಮತ್ತು ಪರಿಸರ ಮಾಹಿತಿ")}</p></div>
       </header>
       <p className={styles.privacy}>
         {t(
-          "Ask about tap samples, groundwater levels or labs. Leave out personal details. Optional Groq receives only language and question category.",
-          "ನಳ್ಳಿ ಮಾದರಿ, ಅಂತರ್ಜಲ ಮಟ್ಟ ಅಥವಾ ಪ್ರಯೋಗಾಲಯಗಳ ಬಗ್ಗೆ ಕೇಳಿ. ವೈಯಕ್ತಿಕ ವಿವರ ಬೇಡ. Groq ಬಳಸಿದರೆ ಭಾಷೆ ಮತ್ತು ಪ್ರಶ್ನೆಯ ವರ್ಗ ಮಾತ್ರ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.",
+          "Ask about pollution, water tests or local records. Only local lookups need a place. Leave out personal details. Optional Groq receives only language and question category.",
+          "ಮಾಲಿನ್ಯ, ನೀರಿನ ಪರೀಕ್ಷೆ ಅಥವಾ ಸ್ಥಳೀಯ ದಾಖಲೆಗಳ ಬಗ್ಗೆ ಕೇಳಿ. ಸ್ಥಳೀಯ ಮಾಹಿತಿಗೆ ಮಾತ್ರ ಸ್ಥಳ ಬೇಕು. ವೈಯಕ್ತಿಕ ವಿವರ ಬೇಡ. Groq ಬಳಸಿದರೆ ಭಾಷೆ ಮತ್ತು ಪ್ರಶ್ನೆಯ ವರ್ಗ ಮಾತ್ರ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.",
         )}
       </p>
       <div className={styles.actions}>
@@ -90,6 +98,7 @@ export default function EcoGeneChat({ district = "", block="", village="" }) {
               setMessages([]);
               setDraft("");
               setError("");
+              composer.current?.focus();
             }}
           >
             {t("Clear conversation", "ಸಂಭಾಷಣೆ ಅಳಿಸಿ")}
@@ -98,10 +107,16 @@ export default function EcoGeneChat({ district = "", block="", village="" }) {
       </div>
       <div role="log" aria-live="polite">
         {messages.map((m, i) => (
-          <article key={i} data-speaker={m.role} className={styles.message}>
+          <article lang={m.lang === "kn" ? "kn-IN" : m.lang} key={i} data-speaker={m.role} className={styles.message}>
             <strong>
               {m.role === "user" ? t("You", "ನೀವು") : "EcoGene AI"}
             </strong>
+            {m.kind && <small className={styles.kind}>{
+              m.kind==="education"?t("General explanation","ಸಾಮಾನ್ಯ ವಿವರಣೆ"):
+              m.kind==="observations"?t("Published records","ಪ್ರಕಟಿತ ದಾಖಲೆಗಳು"):
+              m.kind==="directory"?t("Laboratory directory","ಪ್ರಯೋಗಾಲಯಗಳ ಪಟ್ಟಿ"):
+              m.kind==="unavailable"?t("Answer unavailable","ಉತ್ತರ ಲಭ್ಯವಿಲ್ಲ"):t("Guidance","ಮಾರ್ಗದರ್ಶನ")
+            }</small>}
             <Markdown skipHtml remarkPlugins={[remarkGfm]} components={markdownComponents}>
               {m.content}
             </Markdown>
@@ -127,6 +142,7 @@ export default function EcoGeneChat({ district = "", block="", village="" }) {
                       ]
                         .filter((v) => v != null)
                         .join(" · ")}
+                      {/^https:\/\//i.test(r.reference || "") && <> · <a href={r.reference} target="_blank" rel="noopener noreferrer">{t("Source","ಮೂಲ")}</a></>}
                     </li>
                   ))}
                 </ul>
@@ -143,8 +159,9 @@ export default function EcoGeneChat({ district = "", block="", village="" }) {
           <h3>{t("Understand Your Environment Better.", "ನಿಮ್ಮ ಪರಿಸರವನ್ನು ಇನ್ನಷ್ಟು ಚೆನ್ನಾಗಿ ತಿಳಿಯಿರಿ.")}</h3>
           <div className={styles.prompts}>
             {[
+              [Droplets, t("What is pollution?", "ಮಾಲಿನ್ಯ ಎಂದರೇನು?")],
               [Waves, t("What is the latest groundwater reading in Kodagu?", "ಕೊಡಗು ಜಿಲ್ಲೆಯ ಇತ್ತೀಚಿನ ಅಂತರ್ಜಲ ಅಳತೆ ಏನು?")],
-              ...(isReleased("rain")?[[CloudRain, t("How does rainfall affect groundwater?", "ಮಳೆಯು ಅಂತರ್ಜಲದ ಮೇಲೆ ಹೇಗೆ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ?")]]:[]),
+              [CloudRain, t("How does rainfall affect groundwater?", "ಮಳೆಯು ಅಂತರ್ಜಲದ ಮೇಲೆ ಹೇಗೆ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ?")],
               [Droplets, t("Show Mysuru tap samples","Mysuru ನಳ್ಳಿ ಮಾದರಿಗಳನ್ನು ತೋರಿಸಿ")],
               [Map, t("Find laboratories in Mysuru","Mysuru ಪ್ರಯೋಗಾಲಯ ಹುಡುಕಿ")],
             ].map(([Icon, question]) => (
@@ -158,17 +175,23 @@ export default function EcoGeneChat({ district = "", block="", village="" }) {
       <form className={styles.composer} onSubmit={send}>
         <label>
           {t("Your question", "ನಿಮ್ಮ ಪ್ರಶ್ನೆ")}
-          <textarea ref={composer} rows={2} required maxLength={2000} value={draft} disabled={busy}
-            onChange={(e) => setDraft(e.target.value)} />
+          <textarea placeholder={t("Ask a question or follow up…","ಪ್ರಶ್ನೆ ಕೇಳಿ ಅಥವಾ ಮಾತು ಮುಂದುವರಿಸಿ…")}
+            onKeyDown={event=>{
+              if(event.key==="Enter" && !event.shiftKey && !event.nativeEvent.isComposing && window.matchMedia("(pointer: fine)").matches){
+                event.preventDefault();
+                event.currentTarget.form.requestSubmit();
+              }
+            }} ref={composer} rows={2} required maxLength={2000} value={draft} disabled={busy}
+            onChange={(e) => {setDraft(e.target.value);setError("")}} />
         </label>
         <button type="submit" disabled={busy || !draft.trim()}>
           <ArrowUp size={18} aria-hidden="true" />
-          {t("Send question", "ಪ್ರಶ್ನೆ ಕಳುಹಿಸಿ")}
+          {error?t("Retry","ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"):t("Send question", "ಪ್ರಶ್ನೆ ಕಳುಹಿಸಿ")}
         </button>
       </form>
       {busy && (
         <p role="status">
-          {t("Preparing your answer…", "ಉತ್ತರ ಸಿದ್ಧವಾಗುತ್ತಿದೆ…")}
+          {busy==="records"?t("Checking published records…","ಪ್ರಕಟಿತ ದಾಖಲೆಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…"):t("Preparing your answer…", "ಉತ್ತರ ಸಿದ್ಧವಾಗುತ್ತಿದೆ…")}
         </p>
       )}
       {error && <p className="eco-feedback" role="alert">{error}</p>}

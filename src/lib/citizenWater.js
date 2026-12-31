@@ -1,3 +1,4 @@
+import { reversed } from "./sampleQuality.js";
 export function point(place) {
   const values = [place?.latitude, place?.longitude];
   if (values.some((v) => v == null || String(v).trim() === "")) return null;
@@ -50,7 +51,7 @@ export function stationsFor(ground, origin) {
 }
 
 export function latestParameter(samples, name) {
-  return [...samples]
+  return samples.filter(s=>!reversed(s))
     .sort((a, b) =>
       String(b.sample_tested_date).localeCompare(String(a.sample_tested_date)),
     )

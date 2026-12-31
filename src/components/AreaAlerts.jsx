@@ -1,5 +1,6 @@
 "use client";
 
+import {LocalDay} from "@/context/LanguageContext";
 import { useEffect, useRef, useState } from "react";
 import { liveFlags } from "@/lib/liveFlags";
 import Link from "next/link";
@@ -109,9 +110,9 @@ function Watch({query,area,onArea}) {
   const older = data?.alerts.filter(r=>error || !r.recent || r.archived || data.snapshotOnly) || [];
   const Icon = recent.length ? TriangleAlert : Bell;
   function item(row) {
-    return <div key={row.id} className="border-t border-black/15 py-3 text-sm break-words">{row.archived && <strong>{t("Archived sample","ಹಿಂದಿನ ಮಾದರಿ")} · </strong>}
+    return <div key={row.id} className="border-t border-black/15 py-3 text-sm break-words">{row.collected > row.tested && <strong>{t("Date conflict. Confirm with the laboratory.","ದಿನಾಂಕಗಳಲ್ಲಿ ವ್ಯತ್ಯಾಸವಿದೆ. ಪ್ರಯೋಗಾಲಯದಲ್ಲಿ ಖಚಿತಪಡಿಸಿ.")} </strong>}{row.archived && <strong>{t("Archived sample","ಹಿಂದಿನ ಮಾದರಿ")} · </strong>}
       <strong>{[row.village,row.block,row.district].filter(Boolean).join(" · ")}</strong>
-      <p>{t("Tested","ಪರೀಕ್ಷೆ")} {row.tested} {row.collected && " · "+t("Collected","ಸಂಗ್ರಹ")+ " "+row.collected}</p>
+      <p>{t("Tested","ಪರೀಕ್ಷೆ")} <LocalDay value={row.tested}/> {row.collected && <> · {t("Collected","ಸಂಗ್ರಹ")} <LocalDay value={row.collected}/></>}</p>
       {row.readings.map((r,i)=><div key={i}>{r.name} <strong>{r.value} {r.unit}</strong></div>)}
       {!row.readings.length && <p>{t("Parameter details unavailable.","ಮಾಪನದ ವಿವರಗಳು ಲಭ್ಯವಿಲ್ಲ.")}</p>}
       <p>{row.lab} · {t("Sample","ಮಾದರಿ")} {row.id}</p>
@@ -126,18 +127,26 @@ function Watch({query,area,onArea}) {
     <div role="status" aria-live="polite" className="my-2">
       {checking && !data && t("Checking laboratory results…","ಪರೀಕ್ಷಾ ಫಲಿತಾಂಶಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…")}
       {error && <p className="font-semibold text-red-800">{t("Could not refresh alerts. Any results shown are from the last check.","ಎಚ್ಚರಿಕೆಗಳನ್ನು ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ. ಹಿಂದಿನ ಫಲಿತಾಂಶಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ.")}</p>}
+      {data && !error && <div className="font-semibold">
+        {data.coverage.latest && <p>{t("Latest reported test","ಇತ್ತೀಚಿನ ಪರೀಕ್ಷೆ")} · <LocalDay value={data.coverage.latest}/></p>}
+        {Number.isInteger(data.recentCount) && <>
+          <p>{t("Published tap samples collected in the past 30 days, excluding archive","ಹಿಂದಿನ ಸಂಗ್ರಹ ಹೊರತುಪಡಿಸಿ ಕಳೆದ 30 ದಿನಗಳ ನಳ್ಳಿ ಮಾದರಿಗಳು")} · {data.recentCount}
+          {" / "}{data.coverage.count} {t("samples including archive","ಹಿಂದಿನ ದಾಖಲೆಗಳೂ ಸೇರಿದಂತೆ")}</p>
+          {data.recentCount===0 && <strong>{t("No recent samples in the available non-archive records","ಲಭ್ಯ ಹೊಸ ದಾಖಲೆಗಳಲ್ಲಿ ಇತ್ತೀಚಿನ ಮಾದರಿಗಳಿಲ್ಲ")}</strong>}
+        </>}
+      </div>}
       {data && <p className="font-bold">{!error && !data.snapshotOnly && recent.some(row=>!row.archived)
         ? t("Concern found in a recent tap sample","ಇತ್ತೀಚಿನ ನಳ್ಳಿ ಮಾದರಿಯಲ್ಲಿ ಸಮಸ್ಯೆ ಕಂಡುಬಂದಿದೆ")
         : t("Not enough evidence about your current supply","ನಿಮ್ಮ ಈಗಿನ ನೀರಿನ ಬಗ್ಗೆ ಸಾಕಷ್ಟು ಮಾಹಿತಿ ಇಲ್ಲ")}</p>}
-      {data?.snapshotOnly && <p>{t("Historical snapshot only. No matching live evidence.","ಹಿಂದಿನ ದಾಖಲೆಗಳು ಮಾತ್ರ. ಹೊಸ ಫಲಿತಾಂಶಗಳು ಲಭ್ಯವಿಲ್ಲ.")}</p>}
-      {data && !error && !data.snapshotOnly && (!data.covered ? t("No household tap tests found here for this reporting year. Water quality is unknown.","ಲಭ್ಯವಿರುವ ದಾಖಲೆಗಳಲ್ಲಿ ಹೊಂದುವ ಮನೆಯ ನಳ್ಳಿ ಪರೀಕ್ಷೆಗಳಿಲ್ಲ.") :
+      {data?.snapshotOnly && !error && <p>{t("Historical snapshot only. No matching observation in the current feed.","ಹಿಂದಿನ ದಾಖಲೆಗಳು ಮಾತ್ರ. ಹೊಸ ಫಲಿತಾಂಶಗಳು ಲಭ್ಯವಿಲ್ಲ.")}</p>}
+      {data && !error && !data.snapshotOnly && data.recentCount!==0 && (!data.covered ? t("No household tap tests found here for this reporting year. Water quality is unknown.","ಲಭ್ಯವಿರುವ ದಾಖಲೆಗಳಲ್ಲಿ ಹೊಂದುವ ಮನೆಯ ನಳ್ಳಿ ಪರೀಕ್ಷೆಗಳಿಲ್ಲ.") :
         recent.length ? <strong>{recent.length} {t(recent.length === 1 ? "flagged tap sample collected in the last 30 days" : "flagged tap samples collected in the last 30 days","ಕಳೆದ 30 ದಿನಗಳಲ್ಲಿ ಸಂಗ್ರಹಿಸಿದ ಕಲುಷಿತವೆಂದು ಗುರುತಿಸಿದ ನಳ್ಳಿ ಮಾದರಿಗಳು")}</strong> :
         t("No recent flags in available records. Recent tests may be missing.","ಕಳೆದ 30 ದಿನಗಳಲ್ಲಿ ಸಂಗ್ರಹಿಸಿದ ಮಾದರಿಗಳಿಗೆ ಎಚ್ಚರಿಕೆ ಕಂಡುಬಂದಿಲ್ಲ. ಇತ್ತೀಚಿನ ಪರೀಕ್ಷೆಗಳು ಲಭ್ಯವಿಲ್ಲದಿರಬಹುದು."))}
     </div>
     {data?.coverage?.count>0 && <p className="text-sm">
       {t("Tap samples including archive","ಹಿಂದಿನ ದಾಖಲೆ ಸೇರಿ ನಳ್ಳಿ ಮಾದರಿಗಳು")} · <strong>{data.coverage.count}</strong>
       {data.liveCount!=null && <> · {t("Matching L2 database samples","ದತ್ತಸಂಚಯದಲ್ಲಿ ಹೊಂದುವ ಮಾದರಿಗಳು")} {data.liveCount}</>}
-      {" · "}{t("Latest test","ಇತ್ತೀಚಿನ ಪರೀಕ್ಷೆ")} {data.coverage.latest}
+
     </p>}
     {recent.slice(0,2).map(item)}
     {recent.length>2 && <details><summary className="cursor-pointer py-2">{t("More recent flags","ಇನ್ನಷ್ಟು ಎಚ್ಚರಿಕೆಗಳು")} ({recent.length-2})</summary>{recent.slice(2).map(item)}</details>}

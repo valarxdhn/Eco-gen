@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import {Label,useLanguage} from "@/context/LanguageContext";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
@@ -9,6 +10,7 @@ import { formatLocalDateTime } from "@/lib/format";
 import { PUBLIC_ALERT_TYPES } from "@/lib/publicDataPolicy";
 
 export function AlertsClient() {
+  const kn=useLanguage().lang==="kn";
   const [alerts, setAlerts] = useState([]);
   const [correlations, setCorrelations] = useState([]);
   const [filterStatus, setFilterStatus] = useState("all");
@@ -17,31 +19,48 @@ export function AlertsClient() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const loadAlerts = useCallback(async () => {
+  const anonymous=useRef(false);
+  const pending=useRef(null);
+  const active=useRef(null);
+  const loadAlerts = useCallback(async (refresh=false) => {
+    active.current?.abort();
+    const request=active.current=new AbortController();
+    const {signal}=request;
+    setAlerts([]);setCorrelations([]);setCanManage(false);setIsStaff(false);
     setLoading(true);
     setError(null);
     try {
-      const profile = await fetch("/api/auth/session").then((response) => response.ok ? response.json() : null).catch(() => null);
-      const staff = Boolean(profile?.authenticated);
+      let profile=null;
+      if(refresh || !anonymous.current){
+        pending.current ??= fetch("/api/auth/session",{cache:"no-store"})
+          .then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>{pending.current=null});
+        profile=await pending.current;
+        if(signal.aborted) return;
+        anonymous.current=profile?.authenticated===false;
+      }
+      const staff=Boolean(profile?.authenticated) && ["staff","admin","moderator"].includes(profile.role);
       setIsStaff(staff);
       setCanManage(profile?.role === "admin");
       const params = new URLSearchParams();
       if (filterStatus !== "all") params.set("status", filterStatus);
       if (staff) params.set("scope", "staff");
-      const aRes = await fetch(`/api/alerts?${params}`);
+      const aRes = await fetch(`/api/alerts?${params}`,{signal});
       const aJson = await aRes.json().catch(() => ({}));
+      if(signal.aborted) return;
       if (!aRes.ok) throw new Error(aJson.error || "Failed to load alerts.");
       setAlerts(aJson.alerts || []);
       setCorrelations([]);
       if (staff) {
-        const correlations = await fetch("/api/correlations")
+        const correlations = await fetch("/api/correlations",{signal})
           .then((response) => response.ok ? response.json() : null).catch(() => null);
-        if (correlations) setCorrelations(correlations.correlations || []);
+        if (!signal.aborted && correlations) setCorrelations(correlations.correlations || []);
       }
     } catch (err) {
+      if(signal.aborted) return;
+      setIsStaff(false);setCanManage(false);
       setError(err.message || "Error loading alerts.");
     } finally {
-      setLoading(false);
+      if(!signal.aborted) setLoading(false);
     }
   }, [filterStatus]);
 
@@ -49,7 +68,7 @@ export function AlertsClient() {
     const id = setTimeout(() => {
       loadAlerts();
     }, 0);
-    return () => clearTimeout(id);
+    return () => {clearTimeout(id);active.current?.abort()};
   }, [loadAlerts]);
 
   async function handleStatusChange(id, status, publicly_approved) {
@@ -72,23 +91,22 @@ export function AlertsClient() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="eco-page-title">
-            Anomaly Detection &amp; Alerts
+            <Label>Public water-quality alerts</Label>
           </h1>
           <p className="mt-1 text-sm text-[#3D566B]">
-            Rule-based threshold crossings, sudden delta spikes, and separated
-            hardware/sensor faults with cooldown debouncing.
+            {kn?"ಸಕ್ರಿಯ ಎಂದರೆ ಪ್ರಕರಣ ಇನ್ನೂ ತೆರೆದಿದೆ. ಈಗಲೂ ಅಪಾಯವಿದೆ ಎಂದು ಇದರರ್ಥವಲ್ಲ. ದಾಖಲೆಯ ದಿನಾಂಕ ಪರಿಶೀಲಿಸಿ.":"Active means a case is still open. Check the observation date before assuming a current risk."}
           </p>
         </div>
 
         <Button
           type="button"
           variant="outline"
-          onClick={loadAlerts}
+          onClick={()=>loadAlerts(true)}
           disabled={loading}
           className="eco-page-action"
         >
           <RefreshCw className="h-4 w-4 mr-1.5" aria-hidden="true" />
-          Refresh
+          <Label>Refresh</Label>
         </Button>
       </div>
 
@@ -107,27 +125,27 @@ export function AlertsClient() {
                   : "bg-white text-[#101C2C] hover:bg-[#F5F7FA]"
               }`}
             >
-              {st}
+              <Label>{st}</Label>
             </button>
           ))}
         </div>
 
         {!isStaff && (
           <p className="text-xs text-[#3D566B]">
-            Only approved alerts appear here.
+            {kn?"ಅನುಮೋದಿತ ಎಚ್ಚರಿಕೆಗಳು ಮಾತ್ರ. ಪರಿಶೀಲಿಸದ ದೂರುಗಳನ್ನು ಇಲ್ಲಿ ತೋರಿಸುವುದಿಲ್ಲ.":"Only approved alerts appear here. Unverified reports are separate."}
           </p>
         )}
       </div>
 
       {error && (
         <div role="alert" className="rounded-lg border border-red-700 bg-red-50 p-3 text-sm text-red-900">
-          {error}
+          {kn?"ಎಚ್ಚರಿಕೆಗಳ ಸೇವೆಯಲ್ಲಿ ದೋಷ ಉಂಟಾಗಿದೆ. ಮತ್ತೊಮ್ಮೆ ನವೀಕರಿಸಿ.":error}
         </div>
       )}
 
-      {alerts.length === 0 ? (
+      {alerts.length === 0 && !error ? (
         <div className="eco-surface p-8 text-center text-sm text-[#50665c]">
-          {loading ? "Loading alerts..." : "No alerts match the selected status."}
+          {kn ? (loading?"ಎಚ್ಚರಿಕೆಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ…":"ಆಯ್ದ ಸ್ಥಿತಿಗೆ ಹೊಂದುವ ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ.") : loading ? "Loading alerts..." : "No alerts match the selected status."}
         </div>
       ) : (
         <ul className="space-y-3">
@@ -154,7 +172,8 @@ export function AlertsClient() {
                 </div>
 
                 <span className="text-xs text-[#3D566B]">
-                  {formatLocalDateTime(alert.recorded_at)}
+                  {alert.status==="resolved" && (kn?"ಹಿಂದಿನ ಎಚ್ಚರಿಕೆ · ":"Archived · ")}
+                  {kn && Number.isFinite(Date.parse(alert.recorded_at)) ? new Date(alert.recorded_at).toLocaleString("kn-IN") : formatLocalDateTime(alert.recorded_at)}
                 </span>
               </div>
 
@@ -165,8 +184,8 @@ export function AlertsClient() {
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#D5E0E8] pt-2.5 text-xs">
                 <div className="text-[#3D566B]">
                   Status:{" "}
-                  <strong className="uppercase text-[#101C2C]">{alert.status}</strong>
-                  {alert.reading_value && (
+                  <strong className="uppercase text-[#101C2C]"><Label>{alert.status}</Label></strong>
+                  {alert.reading_value != null && (
                     <span className="ml-3">
                       Value: <strong className="text-[#101C2C]">{alert.reading_value}</strong>
                     </span>

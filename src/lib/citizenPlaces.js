@@ -1,10 +1,13 @@
 import { canonicalDistrict } from "./karnatakaScope.js";
+import {nativeDistricts} from "./ecogene-ai/district.js";
+const kannadaNames = new Map(Object.entries(nativeDistricts).map(([name,d])=>[d.toLowerCase(),name]));
 
 export const placeKey = value => (value || "").trim().toLowerCase();
 
 export function placeDirectory(directory, districts, sampleDistrict, samples, additional=[]) {
   const places = new Map();
   function add(district, block = "", village = "", native = "") {
+    native ||= kannadaNames.get((village || block || district).toLowerCase()) || "";
     const label = [village, block, district].filter(Boolean).join(" · ");
     const id = placeKey(label);
     if (!places.has(id)) places.set(id, { id, label, district, block, village, native });
@@ -44,10 +47,11 @@ export function findPlaces(places, input, district) {
   const exact = [], prefix = [], other = [];
   for (const place of places) {
     if (district && place.district !== district) continue;
+    const native = placeKey(place.native);
     const name = placeKey(place.village || place.block || place.district);
-    if (name === term || place.native === term) exact.push(place);
-    else if (name.startsWith(term) || place.native.startsWith(term)) prefix.push(place);
-    else if (place.id.includes(term) || place.native.includes(term)) other.push(place);
+    if (name === term || native === term) exact.push(place);
+    else if (name.startsWith(term) || native.startsWith(term)) prefix.push(place);
+    else if (place.id.includes(term) || native.includes(term)) other.push(place);
   }
   return [...exact, ...prefix, ...other].slice(0, 10);
 }

@@ -5,8 +5,10 @@ import { answer,style } from "@/lib/ecogene-ai/citizenAnswer";
 import { z } from "zod";
 import {fetchWaterQualitySamples} from "@/lib/supabaseDataLayer";
 import { publicReadClient, isDemoDataMode } from "@/lib/supabase";
-import { evidence, districtIn } from "@/lib/ecogene-ai/evidence";
-import { canonicalDistrict } from "@/lib/karnatakaScope";
+import { evidence } from "@/lib/ecogene-ai/evidence";
+import { classifyConversation, parameterOf } from "@/lib/ecogene-ai/question";
+import { explain } from "@/lib/ecogene-ai/education";
+import { groundwaterRecords, validSample } from "@/lib/ecogene-ai/observations";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -70,47 +72,67 @@ export async function POST(req) {
     body.messages.some((m, i) => m.role !== (i % 2 ? "assistant" : "user"))
   )
     return fail("Invalid conversation order.", 400);
-  const mentioned = districtIn(last.content);
-  if (
-    mentioned.length > 1 ||
-    (body.district && !canonicalDistrict(body.district))
-  )
-    return fail("Choose one Karnataka district.", 400);
-  const q=last.content;
-  const lang=body.lang==="kn"||/[\u0c80-\u0cff]/.test(q)?"kn":"en";
-  const t=(en,kn)=>lang==="kn"?kn:en;
-  const send=(reply,records=[])=>Response.json({reply,records,notes:[]},{headers:{"Cache-Control":"private, no-store"}});
-  const district=mentioned[0] || canonicalDistrict(body.district) || districtIn(body.messages.at(-3)?.content || "")[0];
-  if(!district)return send(t("Select a district on the homepage or include its name.","ಮುಖಪುಟದಲ್ಲಿ ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಜಿಲ್ಲೆಯ ಹೆಸರು ಬರೆಯಿರಿ."));
-  const same=district===canonicalDistrict(body.district);
+  const intent = classifyConversation(body);
+  const { lang, lookup, parameter } = intent;
+  const t = (en,kn) => lang === "kn" ? kn : en;
+  const send = (reply, records = [], kind = "information") =>
+    Response.json({ reply, records, notes: [], kind, category:intent.category, lang },
+      {headers:{"Cache-Control":"private, no-store"}});
+  if (!lookup) return send(explain(intent), [], ["unknown","noRain"].includes(intent.topic)?"unavailable":"education");
+
+  const {district, block, village} = intent.area;
+  if (intent.ambiguous) return send(t("Which one of those districts should I check first?","ಮೊದಲು ಯಾವ ಜಿಲ್ಲೆಯ ಮಾಹಿತಿ ನೋಡಲಿ?"));
+  if (!district && lookup === "LABORATORY_INFORMATION")
+    return send(t("A water testing laboratory can test your sample. Open Laboratories to browse the directory. Confirm fees, which tests they offer and the sample container before travel. Tell me your Karnataka district for listings.",
+      "ನೀರು ಪರೀಕ್ಷಾ ಪ್ರಯೋಗಾಲಯದಲ್ಲಿ ನಿಮ್ಮ ಮಾದರಿಯನ್ನು ಪರೀಕ್ಷಿಸಬಹುದು. ಪ್ರಯೋಗಾಲಯಗಳ ಪಟ್ಟಿಯಲ್ಲಿ ನೋಡಿ. ಹೋಗುವ ಮೊದಲು ಶುಲ್ಕ, ಪರೀಕ್ಷೆಗಳು ಮತ್ತು ಮಾದರಿಗೆ ಬೇಕಾದ ಪಾತ್ರೆಯ ವಿವರ ಕೇಳಿ. ಪಟ್ಟಿಗಾಗಿ ನಿಮ್ಮ ಜಿಲ್ಲೆಯ ಹೆಸರು ತಿಳಿಸಿ."));
+  if (!district) return send(t("Which Karnataka district should I check for these records? You can type its name here.",
+    "ಈ ದಾಖಲೆಗಳಿಗಾಗಿ ಕರ್ನಾಟಕದ ಯಾವ ಜಿಲ್ಲೆಯನ್ನು ಪರಿಶೀಲಿಸಲಿ? ಇಲ್ಲಿಯೇ ಜಿಲ್ಲೆಯ ಹೆಸರು ಬರೆಯಬಹುದು."));
   let area;
-  try{
-    area=alertArea(new URLSearchParams({district,block:same?body.block||"":"",village:same?body.village||"":""}));
-  }catch{return fail("Invalid area",400);}
-  if(/lab(?:orator|s?\b)|ಪ್ರಯೋಗಾಲಯ|where.*test/i.test(q)&&!/result|reading|sample|ಫಲಿತಾಂಶ/i.test(q)){
-    const facts=await evidence("find labs",district,publicReadClient,req.signal);
-    const rows=facts.records.filter(r=>r.facilityType&&r.address);
-    return send([district,...rows.map(r=>r.location+"  \n"+r.address),rows.length?t("WQMIS directory. Confirm fees and sample acceptance with the lab.","WQMIS ಪಟ್ಟಿ. ಶುಲ್ಕ ಮತ್ತು ಮಾದರಿ ಸ್ವೀಕಾರದ ಬಗ್ಗೆ ಪ್ರಯೋಗಾಲಯವನ್ನು ಸಂಪರ್ಕಿಸಿ."):t("No matching directory entries.","ಹೊಂದುವ ಪ್ರಯೋಗಾಲಯಗಳ ಮಾಹಿತಿ ಇಲ್ಲ.")].join("\n\n"),facts.records);
+  try {
+    area = alertArea(new URLSearchParams({district,block:block || "",village:village || ""}));
+  } catch { return fail(t("Check the district, taluk and village.","ಜಿಲ್ಲೆ, ತಾಲ್ಲೂಕು ಮತ್ತು ಗ್ರಾಮದ ಹೆಸರು ಪರಿಶೀಲಿಸಿ."),400); }
+  const scope = [area.village,area.block,district].filter(Boolean).join(" · ");
+  if (lookup === "LABORATORY_INFORMATION") {
+    const facts = await evidence("find labs",district,publicReadClient,req.signal);
+    const rows = facts.records.filter(r=>r.facilityType && r.address);
+    return send([district,...rows.map(r=>r.location+"  \n"+r.address),rows.length?
+      t("WQMIS district directory. Confirm fees and sample acceptance with the lab.","WQMIS ಜಿಲ್ಲಾ ಪಟ್ಟಿ. ಶುಲ್ಕ ಮತ್ತು ಮಾದರಿ ಸ್ವೀಕಾರದ ಬಗ್ಗೆ ಪ್ರಯೋಗಾಲಯವನ್ನು ಸಂಪರ್ಕಿಸಿ."):
+      t("No matching directory entries.","ಹೊಂದುವ ಪ್ರಯೋಗಾಲಯಗಳ ಮಾಹಿತಿ ಇಲ್ಲ.")].join("\n\n"),facts.records,rows.length?"directory":"unavailable");
   }
-  if(/rainfall|ಮಳೆ/i.test(q))return send(t("No verified rainfall feed is connected.","ದೃಢೀಕೃತ ಮಳೆ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ."));
-  if(/ground\s?water|ಅಂತರ್ಜಲ/i.test(q)){
-    const url=new URL(req.url);
-    url.search=new URLSearchParams({...area,dataset:"level"}).toString();
-    const result=await groundwaterResponse(new Request(url,{signal:req.signal}));
-    const facts=result.ok?await result.json():{};
-    const rows=(facts.levels||[]).filter(r=>r.station?.district && canonicalDistrict(r.station.district)===district &&
-      r.observed_at && r.unit && Number.isFinite(r.measured_value)).slice(0,3).map(r=>({
-      location:r.station.station_name,district,date:r.observed_at.slice(0,10),value:r.measured_value,
-      unit:r.unit,source:"CGWB / NWDP",reference:facts.sources?.level?.link
-    }));
-    return rows.length?send([district,t("Historical groundwater levels. These do not measure drinking water quality.","ಹಿಂದಿನ ಅಂತರ್ಜಲ ಮಟ್ಟಗಳು. ಇವು ಕುಡಿಯುವ ನೀರಿನ ಗುಣಮಟ್ಟದ ಅಳತೆಯಲ್ಲ."),...rows.map(r=>[r.location,r.date,r.value,r.unit,r.source].join(" · "))].join("\n\n"),rows):send(t("No verified groundwater level available.","ದೃಢೀಕೃತ ಅಂತರ್ಜಲ ಮಟ್ಟ ಲಭ್ಯವಿಲ್ಲ."));
+  const failed = () => send(scope+" · "+t("The data service could not be reached. Try again. Coverage is unknown.",
+    "ಮಾಹಿತಿ ಪಡೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. ದಾಖಲೆಗಳ ಲಭ್ಯತೆ ತಿಳಿದಿಲ್ಲ."),[],"unavailable");
+  if (lookup === "GROUNDWATER_DATA") {
+    const url = new URL(req.url);
+    url.search = new URLSearchParams({...area,dataset:parameter?"quality":"level"}).toString();
+    const result = await groundwaterResponse(new Request(url,{signal:req.signal}));
+    const facts = result.ok ? await result.json() : {};
+    if (!Array.isArray(parameter ? facts.quality : facts.levels)) return failed();
+    const rows = groundwaterRecords(facts,area,parameter);
+    if (!rows.length) return send(scope+" · "+t("No matching dated groundwater observations with units were found in the available CGWB / NWDP records.",
+      "ಲಭ್ಯ CGWB / NWDP ದಾಖಲೆಗಳಲ್ಲಿ ದಿನಾಂಕ ಮತ್ತು ಘಟಕವಿರುವ ಹೊಂದುವ ಅಂತರ್ಜಲ ಅಳತೆಗಳಿಲ್ಲ."),[],"unavailable");
+    return send([scope,parameter?t("Historical groundwater chemistry","ಹಿಂದಿನ ಅಂತರ್ಜಲದ ರಾಸಾಯನಿಕ ಅಳತೆಗಳು"):t("Historical groundwater levels","ಹಿಂದಿನ ಅಂತರ್ಜಲ ಮಟ್ಟಗಳು"),
+      ...rows.map(r=>[r.location,r.date,r.parameter,r.value,r.unit,r.source].filter(v=>v!=null).join(" · ")),
+      t("These station records cannot establish household drinking safety.","ಈ ಕೇಂದ್ರಗಳ ದಾಖಲೆಗಳಿಂದ ಮನೆಯ ನೀರಿನ ಸುರಕ್ಷತೆ ನಿರ್ಧರಿಸಲಾಗದು.")].join("\n\n"),rows,"observations");
   }
-  if(!/water|quality|test|tap|flag|alert|safe|sample|drink|ನೀರ|ನಳ್ಳಿ|ಪರೀಕ್ಷ|ಎಚ್ಚರಿಕೆ|ಮಾದರಿ|ಸುರಕ್ಷಿತ/i.test(q))
-    return send(t("Ask about tap samples, groundwater levels or labs.","ನಳ್ಳಿ ಮಾದರಿ, ಅಂತರ್ಜಲ ಮಟ್ಟ ಅಥವಾ ಪ್ರಯೋಗಾಲಯಗಳ ಬಗ್ಗೆ ಕೇಳಿ."));
-  const [data,samples,layout]=await Promise.all([publicArea(area,req.signal).catch(()=>null),
-    isDemoDataMode()?null:fetchWaterQualitySamples({...area,publicOnly:true,limit:5,
-      signal:AbortSignal.any([req.signal,AbortSignal.timeout(6500)])}).catch(()=>null),
-    style(lang,/what should|where|ಹೇಗೆ|ಏನು ಮಾಡ/i.test(q)?"action":"facts",req.signal)]);
-  const result=answer(area,data,lang,layout,samples);
-  return send(result.reply,result.records);
+  const samplesRequest = isDemoDataMode()?null:fetchWaterQualitySamples({...area, publicOnly:true, limit:parameter?25:5,
+    signal:AbortSignal.any([req.signal,AbortSignal.timeout(6500)])}).catch(()=>null);
+  if (parameter) {
+    const samples = await samplesRequest;
+    if (!samples) return failed();
+    const rows = samples.samples.filter(validSample).flatMap(row =>
+      row.water_quality_parameters.filter(p=>parameterOf(p.parameter_name)===parameter &&
+        p.unit?.trim() && Number.isFinite(p.measured_value)).map(p=>({
+          district, location:row.locations?.village, date:row.sample_tested_date, source:"JJM WQMIS",
+          reference:row.source_url, parameter:p.parameter_name, value:p.measured_value, unit:p.unit
+        }))).slice(0,5);
+    return send([scope, t("JJM WQMIS samples checked","ಪರಿಶೀಲಿಸಿದ JJM WQMIS ಮಾದರಿಗಳು")+" · "+samples.samples.length,
+      ...(rows.length?rows.map(r=>[r.location,r.date,r.parameter,r.value,r.unit].filter(v=>v!=null).join(" · ")):
+        [parameter+" · "+t("No usable dated measurement with a unit in these samples.","ಈ ಮಾದರಿಗಳಲ್ಲಿ ದಿನಾಂಕ ಮತ್ತು ಘಟಕವಿರುವ ಅಳತೆ ಸಿಗಲಿಲ್ಲ.")]),
+      t("These records cannot confirm conditions at your tap.","ಈ ದಾಖಲೆಗಳಿಂದ ನಿಮ್ಮ ನಳ್ಳಿಯ ನೀರಿನ ಗುಣಮಟ್ಟ ಖಚಿತಪಡಿಸಲಾಗದು.")].join("\n\n"),rows,rows.length?"observations":"unavailable");
+  }
+  const [data,samples,layout] = await Promise.all([publicArea(area,req.signal).catch(()=>null),
+    samplesRequest,style(lang,/what should|where|ಹೇಗೆ|ಏನು ಮಾಡ/i.test(last.content)?"action":"facts",req.signal)]);
+  if (!data && !samples) return failed();
+  const result = answer(area,data,lang,layout,samples);
+  return send(result.reply,result.records,result.records.length?"observations":"unavailable");
 }

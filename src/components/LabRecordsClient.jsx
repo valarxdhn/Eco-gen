@@ -1,5 +1,6 @@
 "use client";
 
+import {Label,LocalDay,useLanguage} from "@/context/LanguageContext";
 import { useCallback, useEffect, useState } from "react";
 import { FlaskConical, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,9 +8,11 @@ import { LabVerifiedBadge } from "@/components/StatusBadges";
 import { formatLocalDateTime } from "@/lib/format";
 
 export function LabRecordsClient() {
+  const kn=useLanguage().lang==="kn";
   const [records, setRecords] = useState([]);
   const [govRecords, setGovRecords] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [govFailed,setGovFailed]=useState(false);
   const [error, setError] = useState(null);
   const [staffOnly, setStaffOnly] = useState(false);
 
@@ -36,6 +39,7 @@ export function LabRecordsClient() {
         setStaffOnly(json.access === "staff_only");
       })(),
     ]);
+    setGovFailed(results[0].status==="rejected");
     setError(results.flatMap((result, index) => result.status === "rejected"
       ? [`${index === 0 ? "Official records" : "Laboratory records"}: ${result.reason.message}`]
       : []).join(" "));
@@ -54,11 +58,10 @@ export function LabRecordsClient() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#101C2C]">
-            Laboratory Records
+            <Label>Laboratory Records</Label>
           </h1>
           <p className="mt-1 text-sm text-[#3D566B]">
-            Certified external laboratory results—stored separately from automated
-            ESP32 sensor telemetry and requiring explicit administrative verification.
+            <Label>Certified external laboratory results—stored separately from automated ESP32 sensor telemetry and requiring explicit administrative verification.</Label>
           </p>
         </div>
 
@@ -71,22 +74,18 @@ export function LabRecordsClient() {
             className="border-[#52718A] bg-white text-[#101C2C]"
           >
             <RefreshCw className="h-4 w-4 mr-1.5" aria-hidden="true" />
-            Refresh
+            <Label>Refresh</Label>
           </Button>
         </div>
       </div>
 
       <div className="rounded-lg border border-[#16B8B0] bg-[#DDF4F5]/70 px-4 py-3 text-xs text-[#101C2C]">
-        <strong>Sensor Readings vs. Laboratory Testing:</strong> Automated field
-        sensors provide continuous turbidity &amp; TDS screening, whereas laboratory
-        records represent formal grab-sample analyses. New laboratory entries remain{" "}
-        <strong>Pending Verification</strong> until explicitly verified by an
-        authorized administrator.
+        <strong><Label>Sensor Readings vs. Laboratory Testing:</Label></strong> <Label>Laboratory tests describe a collected sample. No live sensors are deployed. New results require administrator verification.</Label>
       </div>
 
       {error && (
         <div role="alert" className="rounded-lg border border-red-700 bg-red-50 p-3 text-sm text-red-900">
-          {error}
+          {error.split(/(: |\. )/).map((part,i)=><Label key={i}>{part}</Label>)}
         </div>
       )}
 
@@ -95,19 +94,19 @@ export function LabRecordsClient() {
           <table className="w-full text-left text-xs">
             <thead className="bg-[#F5F7FA] text-[#3D566B] uppercase">
               <tr>
-                <th className="px-4 py-3 font-semibold">Parameter Tested</th>
-                <th className="px-4 py-3 font-semibold">Result</th>
-                <th className="px-4 py-3 font-semibold">Testing Date</th>
-                <th className="px-4 py-3 font-semibold">Laboratory &amp; Reference</th>
-                <th className="px-4 py-3 font-semibold">Verification Status</th>
+                <th className="px-4 py-3 font-semibold"><Label>Parameter Tested</Label></th>
+                <th className="px-4 py-3 font-semibold"><Label>Result</Label></th>
+                <th className="px-4 py-3 font-semibold"><Label>Testing Date</Label></th>
+                <th className="px-4 py-3 font-semibold"><Label>Laboratory &amp; Reference</Label></th>
+                <th className="px-4 py-3 font-semibold"><Label>Verification Status</Label></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#D5E0E8]">
               {records.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-6 text-center text-[#3D566B]">
-                    {staffOnly ? "Private laboratory records are unavailable."
-                      : loading ? "Loading laboratory records..." : error ? "Laboratory results are unavailable." : "No laboratory records yet."}
+                    <Label>{staffOnly ? "Private laboratory records are unavailable."
+                      : loading ? "Loading laboratory records..." : error ? "Laboratory results are unavailable." : "No laboratory records yet."}</Label>
                   </td>
                 </tr>
               ) : (
@@ -116,13 +115,13 @@ export function LabRecordsClient() {
                     <td className="px-4 py-3 font-semibold text-[#101C2C]">
                       <div className="flex items-center gap-1.5">
                         <FlaskConical className="h-3.5 w-3.5 text-[#0E7C76]" aria-hidden="true" />
-                        <span>{rec.parameter}</span>
+                        <span><Label>{rec.parameter}</Label></span>
                       </div>
                     </td>
                     <td className="px-4 py-3 font-bold text-[#101C2C]">
                       {rec.result_value} {rec.unit}
                     </td>
-                    <td className="px-4 py-3 text-[#101C2C]">{rec.tested_at}</td>
+                    <td className="px-4 py-3 text-[#101C2C]"><LocalDay value={rec.tested_at}/></td>
                     <td className="px-4 py-3 text-[#101C2C]">
                       <div className="font-medium">{rec.lab_name}</div>
                       {rec.reference_info && (
@@ -138,7 +137,7 @@ export function LabRecordsClient() {
                       <LabVerifiedBadge verified={rec.verified} />
                       {rec.verified && rec.verified_by && (
                         <div className="mt-1 text-[11px] text-[#3D566B]">
-                          By {rec.verified_by} ({formatLocalDateTime(rec.verified_at)})
+                          By {rec.verified_by} ({formatLocalDateTime(rec.verified_at,kn?"kn-IN":undefined)})
                         </div>
                       )}
                     </td>
@@ -154,21 +153,20 @@ export function LabRecordsClient() {
       <section className="rounded-lg border border-[#D5E0E8] bg-white shadow-xs overflow-hidden">
         <div className="border-b border-[#D5E0E8] bg-[#F5F7FA] px-4 py-3">
           <h2 className="text-sm font-bold text-[#101C2C]">
-            Official Government Water Quality Records (data.gov.in / CPCB / NWIC / JJM)
+            <Label>Official Government Water Quality Records (data.gov.in / CPCB / NWIC / JJM)</Label>
           </h2>
           <p className="text-xs text-[#3D566B]">
-            Imported official agency measurements with station, state/district, and
-            sample-date attribution.
+            <Label>Imported official agency measurements with station, state/district, and sample-date attribution.</Label>
           </p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#F5F7FA] text-[#3D566B] uppercase">
               <tr>
-                <th className="px-4 py-2.5 font-semibold">Agency</th>
-                <th className="px-4 py-2.5 font-semibold">Station / Village</th>
-                <th className="px-4 py-2.5 font-semibold">Sample Date</th>
-                <th className="px-4 py-2.5 font-semibold">Turbidity (NTU)</th>
+                <th className="px-4 py-2.5 font-semibold"><Label>Agency</Label></th>
+                <th className="px-4 py-2.5 font-semibold"><Label>Station / Village</Label></th>
+                <th className="px-4 py-2.5 font-semibold"><Label>Sample Date</Label></th>
+                <th className="px-4 py-2.5 font-semibold"><Label>Turbidity (NTU)</Label></th>
                 <th className="px-4 py-2.5 font-semibold">TDS (ppm)</th>
               </tr>
             </thead>
@@ -176,7 +174,7 @@ export function LabRecordsClient() {
               {govRecords.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-6 text-center text-[#3D566B]">
-                    No official government datasets synced or imported yet.
+                    <Label>{loading?"Loading…":govFailed?"Unavailable":"No official government datasets synced or imported yet."}</Label>
                   </td>
                 </tr>
               ) : (
@@ -195,7 +193,7 @@ export function LabRecordsClient() {
                       )}
                     </td>
                     <td className="px-4 py-2.5 text-[#101C2C]">
-                      {formatLocalDateTime(g.sample_date)}
+                      {formatLocalDateTime(g.sample_date,kn?"kn-IN":undefined)}
                     </td>
                     <td className="px-4 py-2.5 font-semibold">{g.turbidity_ntu ?? "—"}</td>
                     <td className="px-4 py-2.5 font-semibold">{g.tds_ppm ?? "—"}</td>

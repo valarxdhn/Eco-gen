@@ -42,6 +42,14 @@ export function isDemoDataMode() {
   return getAppDataMode() === "demo";
 }
 
+export function matchesProjectHost(url) {
+  try {
+    return new URL(url).origin === "https://ytbzwvtcptjdswrgumyz.supabase.co";
+  } catch {
+    return false;
+  }
+}
+
 export function getSupabaseConfigurationStatus() {
   const url = getSupabaseUrl();
   const publicKey = getSupabasePublicKey();
@@ -49,6 +57,7 @@ export function getSupabaseConfigurationStatus() {
 
   return {
     urlConfigured: Boolean(url),
+    expectedHost: matchesProjectHost(url),
     publicKeyConfigured: Boolean(publicKey),
     serviceRoleConfigured: isServerSupabaseKey(serviceRoleKey, url, publicKey),
     supabaseConfigured: Boolean(url && publicKey),

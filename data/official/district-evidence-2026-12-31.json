@@ -1,0 +1,509 @@
+{
+  "captured": "2026-12-31",
+  "fy": "2026-2027",
+  "samples": [
+    {
+      "district": "ballari",
+      "method": "laboratory",
+      "samples": 1,
+      "villages": 1,
+      "earliest": "2026-10-06",
+      "latest": "2026-10-06",
+      "conflicts": 0,
+      "incomplete": 8,
+      "example": {
+        "district": "ballari",
+        "sample_id": "U723081S39678510",
+        "tested": "2026-10-06",
+        "collected": "2026-10-05",
+        "block": "Ballari",
+        "village": "Belagallu",
+        "missing": 8,
+        "measured": 2,
+        "reading": [
+          "E. coli",
+          175,
+          "CFU/100 ml",
+          "unknown"
+        ]
+      }
+    },
+    {
+      "district": "bidar",
+      "method": "laboratory",
+      "samples": 1,
+      "villages": 1,
+      "earliest": "2026-10-09",
+      "latest": "2026-10-09",
+      "conflicts": 0,
+      "incomplete": 7,
+      "example": {
+        "district": "bidar",
+        "sample_id": "U721720S39765605",
+        "tested": "2026-10-09",
+        "collected": "2026-10-08",
+        "block": "Aurad",
+        "village": "Lingdhalli (j)",
+        "missing": 7,
+        "measured": 1,
+        "reading": [
+          "Fluoride",
+          1.67,
+          "mg/L",
+          "exceeds_limit"
+        ]
+      }
+    },
+    {
+      "district": "chikkaballapura",
+      "method": "laboratory",
+      "samples": 2,
+      "villages": 2,
+      "earliest": "2026-11-12",
+      "latest": "2026-11-13",
+      "conflicts": 0,
+      "incomplete": 14,
+      "example": {
+        "district": "chikkaballapura",
+        "sample_id": "U2711143S40807912",
+        "tested": "2026-11-13",
+        "collected": "2026-11-11",
+        "block": "CHINTAMANI",
+        "village": "HOSAHALLY",
+        "missing": 7,
+        "measured": 1,
+        "reading": [
+          "Fluoride",
+          1.59,
+          "mg/L",
+          "exceeds_limit"
+        ]
+      }
+    },
+    {
+      "district": "chikkamagaluru",
+      "method": "laboratory",
+      "samples": 1,
+      "villages": 1,
+      "earliest": "2026-10-27",
+      "latest": "2026-10-27",
+      "conflicts": 0,
+      "incomplete": 7,
+      "example": {
+        "district": "chikkamagaluru",
+        "sample_id": "U2008650S40304210",
+        "tested": "2026-10-27",
+        "collected": "2026-10-23",
+        "block": "AJJAMPURA",
+        "village": "KANABAGATTE",
+        "missing": 7,
+        "measured": 4,
+        "reading": [
+          "TDS",
+          2138,
+          "mg/L",
+          "exceeds_limit"
+        ]
+      }
+    },
+    {
+      "district": "gadag",
+      "method": "laboratory",
+      "samples": 1,
+      "villages": 1,
+      "earliest": "2026-08-06",
+      "latest": "2026-08-06",
+      "conflicts": 0,
+      "incomplete": 7,
+      "example": {
+        "district": "gadag",
+        "sample_id": "U1972114S38413582",
+        "tested": "2026-08-06",
+        "collected": "2026-08-04",
+        "block": "GAJENDRAGAD",
+        "village": "HIREKOPPA",
+        "missing": 7,
+        "measured": 1,
+        "reading": [
+          "Nitrate",
+          45.38,
+          "mg/L",
+          "exceeds_limit"
+        ]
+      }
+    },
+    {
+      "district": "kalaburagi",
+      "method": "laboratory",
+      "samples": 5,
+      "villages": 3,
+      "earliest": "2026-04-07",
+      "latest": "2026-11-27",
+      "conflicts": 0,
+      "incomplete": 38,
+      "example": {
+        "district": "kalaburagi",
+        "sample_id": "U721401S40549696",
+        "tested": "2026-11-27",
+        "collected": "2026-11-16",
+        "block": "Sedam",
+        "village": "Tolmamdi",
+        "missing": 7,
+        "measured": 1,
+        "reading": [
+          "Turbidity",
+          8.4,
+          "NTU",
+          "exceeds_limit"
+        ]
+      }
+    },
+    {
+      "district": "koppal",
+      "method": "laboratory",
+      "samples": 4,
+      "villages": 4,
+      "earliest": "2026-04-02",
+      "latest": "2026-05-18",
+      "conflicts": 0,
+      "incomplete": 28,
+      "example": {
+        "district": "koppal",
+        "sample_id": "U729086S36485401",
+        "tested": "2026-05-18",
+        "collected": "2026-05-11",
+        "block": "Koppal",
+        "village": "Arisinakeri",
+        "missing": 7,
+        "measured": 1,
+        "reading": [
+          "Nitrate",
+          50.142,
+          "mg/L",
+          "exceeds_limit"
+        ]
+      }
+    },
+    {
+      "district": "mandya",
+      "method": "laboratory",
+      "samples": 1,
+      "villages": 1,
+      "earliest": "2026-11-04",
+      "latest": "2026-11-04",
+      "conflicts": 0,
+      "incomplete": 7,
+      "example": {
+        "district": "mandya",
+        "sample_id": "U716622S40369866",
+        "tested": "2026-11-04",
+        "collected": "2026-11-03",
+        "block": "Pandavapura",
+        "village": "Anuvalu",
+        "missing": 7,
+        "measured": 1,
+        "reading": [
+          "Nitrate",
+          49.4,
+          "mg/L",
+          "exceeds_limit"
+        ]
+      }
+    },
+    {
+      "district": "mysuru",
+      "method": "laboratory",
+      "samples": 12,
+      "villages": 12,
+      "earliest": "2026-04-10",
+      "latest": "2026-10-17",
+      "conflicts": 0,
+      "incomplete": 95,
+      "example": {
+        "district": "mysuru",
+        "sample_id": "U696709S39947167",
+        "tested": "2026-10-17",
+        "collected": "2026-10-16",
+        "block": "HUNSUR",
+        "village": "DODDABEECHANHALLI",
+        "missing": 8,
+        "measured": 1,
+        "reading": [
+          "Total Hardness (As CaCO3)",
+          700.63,
+          "mg/l",
+          "unknown"
+        ]
+      }
+    },
+    {
+      "district": "vijayapura",
+      "method": "laboratory",
+      "samples": 15,
+      "villages": 13,
+      "earliest": "2026-04-10",
+      "latest": "2026-08-06",
+      "conflicts": 0,
+      "incomplete": 110,
+      "example": {
+        "district": "vijayapura",
+        "sample_id": "U2411730S38613200",
+        "tested": "2026-08-06",
+        "collected": "2026-08-05",
+        "block": "CHADACHAN",
+        "village": "MARAGUR",
+        "missing": 8,
+        "measured": 3,
+        "reading": [
+          "Calcium (as Ca)",
+          230,
+          "mg/l",
+          "unknown"
+        ]
+      }
+    },
+    {
+      "district": "yadgir",
+      "method": "laboratory",
+      "samples": 1992,
+      "villages": 253,
+      "earliest": "2026-04-01",
+      "latest": "2026-12-07",
+      "conflicts": 13,
+      "incomplete": 7820,
+      "example": {
+        "district": "yadgir",
+        "sample_id": "U696180S40972562",
+        "tested": "2026-12-07",
+        "collected": "2026-12-04",
+        "block": "Yadgir",
+        "village": "Paglapur",
+        "missing": 1,
+        "measured": 15,
+        "reading": [
+          "Chloride",
+          362,
+          "mg/L",
+          "within_permissible"
+        ]
+      }
+    }
+  ],
+  "groundwater": {
+    "Shivamogga": {
+      "quality": {
+        "rows": 16,
+        "stations": 1,
+        "last": {
+          "date": "2022-05-30",
+          "station": "Agumbe",
+          "name": "pH",
+          "value": 6.41,
+          "unit": "pH"
+        }
+      }
+    },
+    "Hassan": {
+      "quality": {
+        "rows": 13,
+        "stations": 3,
+        "last": {
+          "date": "2022-05-28",
+          "station": "Achangi",
+          "name": "pH",
+          "value": 7.78,
+          "unit": "pH"
+        }
+      },
+      "levels": {
+        "rows": 19,
+        "stations": 1,
+        "last": {
+          "date": "2019-08-11",
+          "station": "Achangi",
+          "name": "Water level",
+          "value": 6.15,
+          "unit": "m"
+        }
+      }
+    },
+    "Chikkamagaluru": {
+      "quality": {
+        "rows": 9,
+        "stations": 2,
+        "last": {
+          "date": "2022-05-27",
+          "station": "Agalegundi",
+          "name": "pH",
+          "value": 6.91,
+          "unit": "pH"
+        }
+      }
+    },
+    "Dharwad": {
+      "quality": {
+        "rows": 7,
+        "stations": 1,
+        "last": {
+          "date": "2022-05-26",
+          "station": "Adaragunj",
+          "name": "pH",
+          "value": 7.25,
+          "unit": "pH"
+        }
+      }
+    },
+    "Kodagu": {
+      "quality": {
+        "rows": 6,
+        "stations": 1,
+        "last": {
+          "date": "2022-05-16",
+          "station": "Abhyath Mangale",
+          "name": "pH",
+          "value": 8.37,
+          "unit": "pH"
+        }
+      },
+      "levels": {
+        "rows": 30,
+        "stations": 1,
+        "last": {
+          "date": "2020-11-30",
+          "station": "Abhyath Mangale",
+          "name": "Water level",
+          "value": 2.06,
+          "unit": "m"
+        }
+      }
+    },
+    "Dakshin Kannada": {
+      "quality": {
+        "rows": 23,
+        "stations": 3,
+        "last": {
+          "date": "2021-05-30",
+          "station": "Adyar",
+          "name": "pH",
+          "value": 8,
+          "unit": "pH"
+        }
+      }
+    },
+    "Bijapur": {
+      "quality": {
+        "rows": 7,
+        "stations": 1,
+        "last": {
+          "date": "2020-05-30",
+          "station": "Agasabala Cross",
+          "name": "pH",
+          "value": 8.17,
+          "unit": "pH"
+        }
+      }
+    },
+    "Kalaburagi": {
+      "quality": {
+        "rows": 8,
+        "stations": 1,
+        "last": {
+          "date": "2018-05-25",
+          "station": "Afzalpur1",
+          "name": "pH",
+          "value": 7.842,
+          "unit": "pH"
+        }
+      }
+    },
+    "Belgaum": {
+      "quality": {
+        "rows": 14,
+        "stations": 3,
+        "last": {
+          "date": "2018-05-25",
+          "station": "Achamatti",
+          "name": "pH",
+          "value": 8.92,
+          "unit": "pH"
+        }
+      },
+      "levels": {
+        "rows": 57,
+        "stations": 1,
+        "last": {
+          "date": "2018-05-25",
+          "station": "Achamatti",
+          "name": "Water level",
+          "value": 14.35,
+          "unit": "m"
+        }
+      }
+    },
+    "Chamarajanagara": {
+      "quality": {
+        "rows": 11,
+        "stations": 1,
+        "last": {
+          "date": "2018-05-25",
+          "station": "Agara",
+          "name": "pH",
+          "value": 8.75,
+          "unit": "pH"
+        }
+      }
+    },
+    "Chitradurga": {
+      "quality": {
+        "rows": 4,
+        "stations": 2,
+        "last": {
+          "date": "2014-05-25",
+          "station": "Aimangala1",
+          "name": "pH",
+          "value": 8.4,
+          "unit": "pH"
+        }
+      }
+    },
+    "Gadag": {
+      "quality": {
+        "rows": 2,
+        "stations": 1,
+        "last": {
+          "date": "2003-05-25",
+          "station": "Advisomapur",
+          "name": "Electrical conductivity",
+          "value": 1400,
+          "unit": "µS/cm"
+        }
+      }
+    },
+    "Koppal": {
+      "levels": {
+        "rows": 1,
+        "stations": 1,
+        "last": {
+          "date": "2012-01-05",
+          "station": "Abbigere",
+          "name": "Water level",
+          "value": 2.23,
+          "unit": "m"
+        }
+      }
+    },
+    "Bangalore Rural": {
+      "levels": {
+        "rows": 13,
+        "stations": 1,
+        "last": {
+          "date": "2008-01-05",
+          "station": "Achalu",
+          "name": "Water level",
+          "value": 1.63,
+          "unit": "m"
+        }
+      }
+    }
+  }
+}

@@ -11,7 +11,7 @@ const districts = [
   ["Bagalkote", "Bagalkot"], ["Ballari", "Bellary"], ["Belagavi", "Belgaum"],
   ["Bengaluru Rural", "Bangalore Rural"], ["Bengaluru Urban", "Bangalore Urban"],
   ["Bidar"], ["Chamarajanagara", "Chamarajanagar"], ["Chikkaballapura", "Chikkaballapur"],
-  ["Chikkamagaluru", "Chikmagalur"], ["Chitradurga"], ["Dakshina Kannada"],
+  ["Chikkamagaluru", "Chikmagalur"], ["Chitradurga"], ["Dakshina Kannada", "Dakshin Kannada"],
   ["Davangere", "Davanagere"], ["Dharwad"], ["Gadag"], ["Hassan"], ["Haveri"],
   ["Kalaburagi", "Gulbarga"], ["Kodagu"], ["Kolar"], ["Koppal"], ["Mandya"],
   ["Mysuru", "Mysore"], ["Raichur"], ["Ramanagara", "Ramanagar", "Bengaluru South", "Bangalore South"],

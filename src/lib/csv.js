@@ -1,3 +1,4 @@
+import {reversed} from "./sampleQuality.js";
 function escapeCsvCell(value) {
   const raw = value == null ? "" : String(value);
   const str = typeof value === "string" && /^[\s]*[=+@-]/.test(raw) ? "'" + raw : raw;
@@ -103,4 +104,19 @@ export function parseCsvRecords(text, limit) {
     return Object.fromEntries(headers.map((header, column) => [header, row[column] ?? ""]));
   });
   return { headers, rows };
+}
+
+export function sampleCsv(samples,filters='',retrieved='',version='') {
+  const rows=[["sample_id","source","method","district","block","village","collection_date","reported_test_date","date_conflict","parameter","value","unit","status","filters","retrieved_utc","cohort_sha256","dataset","source_status","reference_assessment"]];
+  for (const sample of samples) {
+    const place=sample.locations || sample.location || {};
+    const fields=[sample.sample_id,sample.source_url,sample.sample_source,place.district,place.block,place.village,
+      sample.sample_collection_date,sample.sample_tested_date,reversed(sample)?"yes":"no"];
+    for (const p of sample.water_quality_parameters) {
+      const complete=Number.isFinite(p.measured_value) && p.unit?.trim() && p.parameter_name?.trim();
+      rows.push([...fields,p.parameter_name,complete?p.measured_value:"",p.unit,complete?"measured":"unavailable",filters,retrieved,version,sample.source,p.result_status,"not independently assessed"]);
+    }
+    for (const p of sample.unavailable_parameters || []) rows.push([...fields,p.name,"","","missing "+p.reason,filters,retrieved,version,sample.source,"","unavailable"]);
+  }
+  return rows.map(row=>row.map(escapeCsvCell).join(",")).join("\r\n");
 }

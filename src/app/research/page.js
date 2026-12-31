@@ -1,3 +1,6 @@
+import {PublicExport} from "@/components/PublicExport";
+import {Label,LocalDay} from "@/context/LanguageContext";
+import coverage from "../../../data/official/jjm-coverage-2026-12-31.json";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -10,7 +13,7 @@ import {
   House,
 } from "lucide-react";
 import { DistrictCoverage } from "@/components/DistrictCoverage";
-import { displayCount, displayDay } from "@/components/ReleaseLayout";
+import { displayCount } from "@/components/ReleaseLayout";
 import { ACTIVE_WATER_SCOPE } from "@/lib/karnatakaScope";
 import {
   captureDay,
@@ -50,26 +53,25 @@ export default function Overview() {
       <header className="eco-hero water-banner">
         <div className="eco-hero-copy">
           <p className="eco-hero-period">
-            <CalendarDays aria-hidden="true" size={15} /> Financial year{" "}
+            <CalendarDays aria-hidden="true" size={15} /> <Label>Financial year</Label>{" "}
             {ACTIVE_WATER_SCOPE.financialYearLabel}
           </p>
-          <h1>Data &amp; Research</h1>
+          <h1><Label>Data &amp; Research</Label></h1>
           <p className="eco-hero-description">
-            Explore district coverage and official water testing records from
-            the Jal Jeevan Mission.
+            <Label>Explore district coverage and official water testing records from the Jal Jeevan Mission.</Label>
           </p>
           <div className="eco-hero-actions">
             <a
               href="#district-coverage"
               className="eco-action eco-action-primary"
             >
-              Explore districts <ArrowDown aria-hidden="true" size={16} />
+              <Label>Explore districts</Label> <ArrowDown aria-hidden="true" size={16} />
             </a>
             <Link
               href="/water-quality"
               className="eco-action eco-action-secondary"
             >
-              View measurements <ArrowRight aria-hidden="true" size={16} />
+              <Label>View measurements</Label> <ArrowRight aria-hidden="true" size={16} />
             </Link>
           </div>
         </div>
@@ -79,11 +81,11 @@ export default function Overview() {
         aria-labelledby="statewide-totals"
       >
         <div className="eco-section-heading">
-          <h2 id="statewide-totals">Statewide testing</h2>
+          <h2 id="statewide-totals"><Label>Statewide testing</Label></h2>
           {districtReports && (
             <p>
-              <CalendarDays aria-hidden="true" size={15} /> Snapshot captured{" "}
-              {displayDay(captureDay)}
+              <CalendarDays aria-hidden="true" size={15} /> <Label>Snapshot captured</Label>{" "}
+              <LocalDay value={captureDay}/>
             </p>
           )}
         </div>
@@ -103,26 +105,26 @@ export default function Overview() {
                       {report} <ArrowUpRight aria-hidden="true" size={13} />
                     </a>
                   </div>
-                  <h3>{label}</h3>
+                  <h3><Label>{label}</Label></h3>
                   <p className="eco-metric-number">
                     {displayCount(districtReports[report].totals[field])}
                   </p>
                   <p className="eco-metric-caption">
                     {baseline &&
                       districtReports[report].totals[baseline] != null &&
-                      `Of ${displayCount(districtReports[report].totals[baseline])} `}
-                    {context}
+                      `${displayCount(districtReports[report].totals[baseline])} `}
+                    <Label>{context}</Label>
                   </p>
                 </article>
               ),
             )}
           </div>
         ) : (
-          <p role="status">WQMIS snapshot unavailable.</p>
+          <p role="status"><Label>WQMIS snapshot unavailable.</Label></p>
         )}
       </section>
       <section className="eco-overview-section">
-        <div className="eco-section-heading"><h2>Research tools</h2></div>
+        <div className="eco-section-heading"><h2><Label>Research tools</Label></h2></div>
       <nav
         aria-label="Research tools"
         className="research-tools"
@@ -135,15 +137,20 @@ export default function Overview() {
           ["/wqmis", "WQMIS records"],
           ["/sources", "Data sources"],
           ["/brief", "Situation brief and exports"],
-          ["/api/readings?source=gov&format=csv", "Download public CSV"],
           ["/laboratories", "Laboratories"],
         ].map(([href, label]) => (
           <Link className="eco-page-action" key={href} href={href}>
-            {label} <ArrowUpRight size={16} aria-hidden="true" />
+            <Label>{label}</Label> <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         ))}
       </nav>
+      <PublicExport />
       </section>
+      <details className="eco-surface p-4 my-4">
+        <summary className="font-semibold cursor-pointer">JJM WQMIS · {coverage.districts.reduce((sum,d)=>sum+d.samples,0)} <Label>samples</Label> · {coverage.districts.length} <Label>districts</Label> · <LocalDay value={coverage.captured}/></summary>
+        <p><Label>All stored JJM sample dates at capture. Yadgir accounts for most samples. This uneven distribution cannot describe statewide water quality. The financial-year testing totals below use a different dataset.</Label></p>
+        {coverage.districts.map(d=><div className="eco-value-row" key={d.district}>{d.district} · {d.samples}{d.conflicts>0 && <> · {d.conflicts} <Label>date conflicts</Label></>}</div>)}
+      </details>
       <div className="eco-overview-section eco-coverage-layout">
         <DistrictCoverage districts={districtTable} />
         <section
@@ -153,13 +160,12 @@ export default function Overview() {
           <span className="eco-metric-icon">
             <Beaker aria-hidden="true" size={20} />
           </span>
-          <h2 id="coverage-note-title">How to read this data</h2>
+          <h2 id="coverage-note-title"><Label>How to read this data</Label></h2>
           <p>
-            WQMIS counts describe reported testing activity. Individual results
-            and field screening are available separately.
+            <Label>WQMIS counts describe reported testing activity. Individual results and field screening are available separately.</Label>
           </p>
           <Link href="/sources">
-            Sources and coverage <ArrowRight aria-hidden="true" size={15} />
+            <Label>Sources and coverage</Label> <ArrowRight aria-hidden="true" size={15} />
           </Link>
         </section>
       </div>

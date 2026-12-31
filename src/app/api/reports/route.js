@@ -201,6 +201,9 @@ export async function POST(request) {
         if(cleanup.error) console.error("Report image cleanup requires review");
       } catch { console.error("Report image cleanup requires review"); }
     }
+    if (err?.code === "23505") {
+      return NextResponse.json({ error: "Duplicate submission. Check the original receipt before retrying." }, { status: 409 });
+    }
     console.error("Report submission failed");
     const classified = classifyDatabaseError(err);
     return NextResponse.json({ error: classified.message }, { status: classified.status });
@@ -234,14 +237,22 @@ export async function PATCH(request) {
     return NextResponse.json({ error: "Report not found" }, { status: 404 });
   }
 
-  await recordAuditLog({
-    actor: session.email,
-    actor_role: session.role,
-    action: "report_moderated",
-    target_type: "community_report",
-    target_id: parsed.data.id,
-    details: { status: parsed.data.status, publicly_approved: parsed.data.publicly_approved },
-  });
+  try {
+    await recordAuditLog({
+      actor: session.email,
+      actor_role: session.role,
+      action: "report_moderated",
+      target_type: "community_report",
+      target_id: parsed.data.id,
+      details: { status: parsed.data.status, publicly_approved: parsed.data.publicly_approved },
+    });
+  } catch {
+    console.error("Report moderation saved but audit write failed", parsed.data.id);
+    return NextResponse.json({
+      error: "Moderation saved. Audit logging failed. Request administrator review before retrying.",
+      moderationSaved: true,
+    }, { status: 500 });
+  }
 
   return NextResponse.json({ report: updated });
 }

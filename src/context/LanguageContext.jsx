@@ -51,3 +51,15 @@ export function LanguageProvider({ children }) {
 export function useLanguage() {
   return useContext(LanguageContext);
 }
+
+export function Label({children}) {
+  const {t} = useLanguage();
+  if (typeof children !== "string") return children;
+  return Object.hasOwn(t.labels || {}, children) ? t.labels[children] : children;
+}
+
+export function LocalDay({value}) {
+  const {lang}=useLanguage();
+  if (!value || !Number.isFinite(Date.parse(value))) return lang==="kn"?"ದಿನಾಂಕ ಲಭ್ಯವಿಲ್ಲ":"Date unavailable";
+  return new Intl.DateTimeFormat(lang==="kn"?"kn-IN":"en-IN",{dateStyle:"long",timeZone:"UTC"}).format(new Date(value));
+}

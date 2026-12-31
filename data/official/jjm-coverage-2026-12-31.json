@@ -1,0 +1,66 @@
+{
+  "captured": "2026-12-31",
+  "source": "JJM_WQMIS",
+  "districts": [
+    {
+      "district": "Yadgir",
+      "samples": 1992,
+      "conflicts": 13
+    },
+    {
+      "district": "Vijayapura",
+      "samples": 15,
+      "conflicts": 0
+    },
+    {
+      "district": "Mysuru",
+      "samples": 12,
+      "conflicts": 0
+    },
+    {
+      "district": "Belagavi",
+      "samples": 9,
+      "conflicts": 0
+    },
+    {
+      "district": "Kalaburagi",
+      "samples": 5,
+      "conflicts": 0
+    },
+    {
+      "district": "Koppal",
+      "samples": 4,
+      "conflicts": 0
+    },
+    {
+      "district": "Chikkaballapura",
+      "samples": 2,
+      "conflicts": 0
+    },
+    {
+      "district": "Ballari",
+      "samples": 1,
+      "conflicts": 0
+    },
+    {
+      "district": "Bidar",
+      "samples": 1,
+      "conflicts": 0
+    },
+    {
+      "district": "Chikkamagaluru",
+      "samples": 1,
+      "conflicts": 0
+    },
+    {
+      "district": "Gadag",
+      "samples": 1,
+      "conflicts": 0
+    },
+    {
+      "district": "Mandya",
+      "samples": 1,
+      "conflicts": 0
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 import { canonicalDistrict, inKarnataka } from "./karnatakaScope.js";
 import { placeKey } from "./citizenPlaces.js";
 
-export function filterSnapshot({ samples, captured, householdCapture }, { page, limit, district, block, village, from, to, sampleSource }) {
+export function filterSnapshot({ samples, captured, householdCapture }, { page, limit, district, block, village, from, to, sample, sampleSource }) {
   const matches = samples.filter(row =>
-    row.source === "JJM_WQMIS" && inKarnataka(row.locations, district) &&
+    (!sample || row.sample_id===sample) && row.source === "JJM_WQMIS" && inKarnataka(row.locations, district) &&
     (!block || placeKey(row.locations.block) === placeKey(block)) &&
     (!village || placeKey(row.locations.village) === placeKey(village)) &&
     (!sampleSource || row.sample_source === sampleSource) &&

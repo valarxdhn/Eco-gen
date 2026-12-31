@@ -13,10 +13,10 @@ export default async function Laboratories({searchParams}) {
   const district=canonicalDistrict((await searchParams).district)||"";
   const groups=Object.values(directory).map(row=>({...row,district:canonicalDistrict(row.district)})).filter(row=>row.district);
   return <>
-    <LabFinder initial={district} groups={groups}/>
+    <LabFinder asOf={new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Kolkata"})} initial={district} groups={groups}/>
     <details><summary className="cursor-pointer py-4">Statewide figures and laboratory results · ರಾಜ್ಯದ ಅಂಕಿಅಂಶಗಳು</summary>
     <ReleaseHeader title="Laboratories" icon={FlaskConical}
-      action={{ href: "/water-quality?source=laboratory", label: "Browse individual laboratory results" }}>
+      action={{ href: "/water-quality?source=laboratory"+(district?"&district="+encodeURIComponent(district):""), label: "Browse individual laboratory results" }}>
       <p>Laboratory directories and testing activity reported for Karnataka by WQMIS.</p>
     </ReleaseHeader>
     <div className="grid gap-4 md:grid-cols-2">
