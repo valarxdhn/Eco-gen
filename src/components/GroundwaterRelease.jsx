@@ -14,19 +14,20 @@ const StationMap = dynamic(() => import("./RiskMapInner").then(module => module.
 export function GroundwaterRelease({ districts, initialDistrict = "", initialType = "levels" }) {
   const [district, setDistrict] = useState(initialDistrict);
   const [type, setType] = useState(initialType);
+  const [attempt,retry]=useState(0);
   const [selected, setSelected] = useState(null);
   const [response, setResponse] = useState(null);
   const url = district ? `/api/groundwater?district=${encodeURIComponent(district)}` : "/api/groundwater";
   useEffect(() => {
     const controller = new AbortController();
-    fetch(url, { signal: controller.signal }).then(async result => {
+    fetch(url, { signal: AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]) }).then(async result => {
       if (!result.ok) throw new Error("Unable to load groundwater observations.");
       setResponse({ url, data: await result.json() });
     }).catch(() => {
       if (!controller.signal.aborted) setResponse({ url, error: "Published groundwater observations are temporarily unavailable." });
     });
     return () => controller.abort();
-  }, [url]);
+  }, [url,attempt]);
   const current = response?.url === url ? response : null;
   const data = current?.data;
   // Both API datasets are ordered newest first. Keep the first observation for each station.
@@ -37,8 +38,8 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
       for (const observation of data?.[dataset] || []) {
       const station = observation.station;
       if (!station || stations.has(station.id) || !Number.isFinite(station.latitude) ||
-          !Number.isFinite(station.longitude) || Math.abs(station.latitude) > 90 ||
-          Math.abs(station.longitude) > 180 || !station.latitude || !station.longitude) continue;
+          !Number.isFinite(station.longitude) || station.latitude < 11 || station.latitude > 19 ||
+          station.longitude < 74 || station.longitude > 79 || !station.latitude || !station.longitude) continue;
       stations.set(station.id, { id: station.id, title: station.station_name + " · " + station.district,
         lat: station.latitude, lng: station.longitude, strokeColor: "#12392e", fillColor: dataset === "levels" ? "#388364" : "#4381aa", observation, dataset });
       }
@@ -75,9 +76,10 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
       </label>}
       </div>
       {!current && <p role="status" className="eco-status">Loading station locations…</p>}
-      {current?.error && <p role="alert" className="eco-status">Station locations are temporarily unavailable.</p>}
+      {current?.error && <p role="alert" className="eco-status">Station locations are temporarily unavailable. <button className="eco-page-action" onClick={()=>{setResponse(null); retry(n=>n+1);}}>Retry</button></p>}
       {data && (unavailable ? <p role="alert" className="eco-status">Stations for this dataset are unavailable.</p> :
         pins.length ? <>
+          <p>{pins.length} mapped stations · Green: levels · Blue: chemistry. Use the station list below for details.</p>
           <StationMap pins={pins} selectedPin={selectedPin} onSelectPin={pin => setSelected(pin.id)}
             label="CGWB groundwater monitoring stations" />
           <label className="eco-field mt-3">Station details
@@ -97,6 +99,7 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
           </article>}
         </> : <p className="eco-status">No station coordinates are available for this selection.</p>)}
     </section>
+    <p>Water availability and historical groundwater levels cannot establish drinking water quality.</p>
     <GroundwaterDashboard key={url} data={data} type={type === "all" ? undefined : type} stationId={selectedPin?.id} onStationChange={setSelected} state={{ status: current ? "loaded" : "loading", error: current?.error }} />
   </div>;
 }

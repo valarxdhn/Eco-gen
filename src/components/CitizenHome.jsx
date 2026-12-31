@@ -402,7 +402,7 @@ export function CitizenHome({ districts }) {
               "ಕರ್ನಾಟಕ · ಸಾರ್ವಜನಿಕ ನೀರಿನ ಮಾಹಿತಿ",
             )}
           </p>
-          <h1>{t("Water in your area", "ನಿಮ್ಮ ಪ್ರದೇಶದ ನೀರು")}</h1>
+          <h1>{t("Check water quality in your area.", "ನಿಮ್ಮ ಪ್ರದೇಶದ ನೀರಿನ ಗುಣಮಟ್ಟ ಪರಿಶೀಲಿಸಿ.")}</h1>
           <p className="eco-hero-description">
             {t(
               "Choose a location to see water test results and pollution alerts.",
@@ -524,7 +524,7 @@ export function CitizenHome({ districts }) {
           </button> : t("Loading place directory…", "ಸ್ಥಳಗಳ ಪಟ್ಟಿ ಪಡೆಯಲಾಗುತ್ತಿದೆ…")}</p>}
         <div className="water-actions">
         <button type="submit" className="eco-action eco-action-primary" disabled={!draftDistrict || Boolean(search.trim()) || (draftDistrict === district && draftBlock === block && draftVillage === village)}>
-          <Search size={17} aria-hidden="true" />{t("Search Location", "ಸ್ಥಳ ಹುಡುಕಿ")}
+          <Search size={17} aria-hidden="true" />{t("Check water", "ನೀರಿನ ಮಾಹಿತಿ ನೋಡಿ")}
         </button>
         <button type="button" onClick={() => { cancelLocation(); choose(""); clearReportMode(); applyArea(["", "", ""]); }}>{t("Reset location", "ಸ್ಥಳ ತೆರವುಗೊಳಿಸಿ")}</button>
         </div>
@@ -544,7 +544,7 @@ export function CitizenHome({ districts }) {
         </div>
         <small><a href="https://lgdirectory.gov.in/">{t("Place names · Local Government Directory", "ಸ್ಥಳನಾಮಗಳು · ಸ್ಥಳೀಯ ಆಡಳಿತ ನಿರ್ದೇಶಿಕೆ")}</a></small>
       </section>
-      <aside className="water-tools">
+      <aside id={district?undefined:"alerts"} className="water-tools scroll-mt-24">
         {!district && <div className="water-tip">
           <h2><Bell aria-hidden="true" size={19}/>{t("Water pollution alerts","ನೀರಿನ ಮಾಲಿನ್ಯ ಎಚ್ಚರಿಕೆಗಳು")}</h2>
           <p>{t("Select a district to check flagged tap water samples. Add a taluk or village for more local results.","ನಳ್ಳಿ ನೀರಿನ ಮಾದರಿಗಳ ಎಚ್ಚರಿಕೆಗಾಗಿ ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ. ಸ್ಥಳೀಯ ಫಲಿತಾಂಶಗಳಿಗಾಗಿ ತಾಲ್ಲೂಕು ಅಥವಾ ಗ್ರಾಮ ಸೇರಿಸಿ.")}</p>
@@ -552,10 +552,10 @@ export function CitizenHome({ districts }) {
         <nav aria-label={t("Quick links","ತ್ವರಿತ ಕೊಂಡಿಗಳು")}>
           {[
             [MapPinned, "#water-map", t("Explore water map","ನೀರಿನ ನಕ್ಷೆ ನೋಡಿ")],
-            [FlaskConical, "/laboratories", t("Find a testing lab","ಪ್ರಯೋಗಾಲಯ ಹುಡುಕಿ")],
+            [FlaskConical, district?"/laboratories?district="+encodeURIComponent(district):"/laboratories", t("Find affordable testing","ಕೈಗೆಟುಕುವ ದರದ ಪರೀಕ್ಷೆ ಹುಡುಕಿ")],
             [TriangleAlert, "/reports", t("Report a water problem","ನೀರಿನ ಸಮಸ್ಯೆ ತಿಳಿಸಿ")],
-            [MessageSquareText, district ? "/ai?district="+encodeURIComponent(district) : "/ai", t("Ask EcoGene AI","ಇಕೋಜೀನ್ AI ಕೇಳಿ")],
-            [MapPin, "/research", t("Data & Research","ದತ್ತಾಂಶ ಮತ್ತು ಸಂಶೋಧನೆ")],
+            [MessageSquareText, district ? "/ai?"+new URLSearchParams({district,block,village}) : "/ai", t("Ask EcoGene AI","ಇಕೋಜೀನ್ AI ಕೇಳಿ")],
+            [MapPin, district?"/water-quality?"+new URLSearchParams({district,block,village}):"/water-quality", t("View test details","ಪರೀಕ್ಷಾ ವಿವರ ನೋಡಿ")],
           ].map(([Icon,href,label]) => <Link key={href} href={href}><Icon size={19} aria-hidden="true"/>{label}<ArrowUpRight size={16} aria-hidden="true"/></Link>)}
         </nav>
       </aside>
@@ -772,7 +772,7 @@ export function CitizenHome({ districts }) {
           <Image src="/images/ecogene-ai-mark.svg" alt="" width={32} height={32} className="eco-logo" />
           {t("Ask EcoGene AI", "ಇಕೋಜೀನ್ AI ಕೇಳಿ")}
         </h2>
-        <Link href={district ? "/ai?district=" + encodeURIComponent(district) : "/ai"} className="eco-page-action">
+        <Link href={district ? "/ai?"+new URLSearchParams({district,block,village}) : "/ai"} className="eco-page-action">
           {t("Open EcoGene AI chat", "ಇಕೋಜೀನ್ AI ಚಾಟ್ ತೆರೆಯಿರಿ")}
         </Link>
         <details><summary>{t("Local report guide", "ಸ್ಥಳೀಯ ವರದಿ ಮಾರ್ಗದರ್ಶಿ")}</summary>

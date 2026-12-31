@@ -1,15 +1,29 @@
 "use client";
 
+import {useLanguage} from "@/context/LanguageContext";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { displayCount } from "./ReleaseLayout";
 
 export function DistrictAnalytics({ districts }) {
+  const {lang}=useLanguage();
+  const t=(en,kn)=>lang==="kn"?kn:en;
+  const [name,setName]=useState("");
+  const selected=districts.find(row=>row.name===name);
   const [order, setOrder] = useState("name");
   const rows = [...districts].sort((a, b) => order === "name"
     ? a.name.localeCompare(b.name)
     : b[order] - a[order] || a.name.localeCompare(b.name));
   return <>
+    <label className="eco-field">{t("District","ಜಿಲ್ಲೆ")}
+      <select className="eco-select" value={name} onChange={e=>setName(e.target.value)}>
+        <option value="">{t("Select district","ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ")}</option>
+        {districts.map(row=><option key={row.name}>{row.name}</option>)}
+      </select>
+    </label>
+    {selected && <p role="status" className="my-3 font-semibold">{selected.name} · {t("Planned","ಯೋಜಿತ")} {displayCount(selected.planned)} · {t("Reported completed","ವರದಿಯಾದ ಪರೀಕ್ಷೆಗಳು")} {displayCount(selected.achieved)} · {selected.planned>0 && selected.achieved!=null ? (100*selected.achieved/selected.planned).toFixed(1)+"%":"—"}</p>}
+    <p className="my-3">{t("Test activity does not measure water safety. Repeat tests may be counted.","ಪರೀಕ್ಷೆಗಳ ಸಂಖ್ಯೆಯಿಂದ ನೀರಿನ ಸುರಕ್ಷತೆ ನಿರ್ಧರಿಸಲಾಗುವುದಿಲ್ಲ. ಪುನರಾವರ್ತಿತ ಪರೀಕ್ಷೆಗಳೂ ಸೇರಿರಬಹುದು.")}</p>
+    <details><summary className="cursor-pointer py-3">{t("Compare all districts","ಎಲ್ಲ ಜಿಲ್ಲೆಗಳನ್ನು ಹೋಲಿಸಿ")}</summary>
     <div className="flex flex-wrap items-end justify-between gap-3 pb-4">
       <h2 className="eco-card-title">Planned and achieved tests</h2>
       <label className="eco-field">Sort districts
@@ -20,7 +34,7 @@ export function DistrictAnalytics({ districts }) {
         </select>
       </label>
     </div>
-    <figure className="eco-figure">
+    <details><summary className="cursor-pointer">{t("Show chart","ನಕ್ಷೆ ತೋರಿಸಿ")}</summary><figure className="eco-figure">
       <figcaption className="sr-only">Number of planned and achieved tests by district</figcaption>
       <div className="h-[54rem] w-full min-w-0">
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
@@ -35,8 +49,8 @@ export function DistrictAnalytics({ districts }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
-    </figure>
-    <details className="mt-5">
+    </figure></details>
+    <details open className="mt-5 overflow-x-auto">
       <summary className="cursor-pointer font-medium">View data table</summary>
       <table className="mt-2 w-full text-left text-sm">
         <thead><tr><th scope="col">District</th><th scope="col">Planned</th><th scope="col">Achieved</th></tr></thead>
@@ -44,6 +58,7 @@ export function DistrictAnalytics({ districts }) {
           <th scope="row" className="py-2 font-medium">{row.name}</th><td>{displayCount(row.planned)}</td><td>{displayCount(row.achieved)}</td>
         </tr>)}</tbody>
       </table>
+    </details>
     </details>
   </>;
 }

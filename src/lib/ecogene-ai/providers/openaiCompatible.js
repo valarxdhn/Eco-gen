@@ -31,7 +31,7 @@ export async function generateOpenAICompatibleReply({
   messages,
   systemInstruction,
   extraHeaders,
-  timeoutMs = 25000,
+  timeoutMs = 25000, signal,
 }) {
   const response = await fetch(baseUrl, {
     method: "POST",
@@ -41,7 +41,7 @@ export async function generateOpenAICompatibleReply({
       messages: buildMessages(messages, systemInstruction),
       stream: false,
     }),
-    signal: AbortSignal.timeout(timeoutMs),
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs),
   });
 
   if (!response.ok) {

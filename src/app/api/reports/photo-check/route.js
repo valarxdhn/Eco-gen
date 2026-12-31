@@ -1,4 +1,3 @@
-import { loadProviderEnvironment } from "@/lib/ecogene-ai/catalog";
 import { checkReportPhoto } from "@/lib/ecogene-ai/photoCheck";
 import { MAX_REPORT_IMAGE_BYTES } from "@/lib/upload";
 
@@ -44,11 +43,7 @@ export async function POST(request) {
     return unavailable(400);
   }
   try {
-    await loadProviderEnvironment();
-    const result = await checkReportPhoto(form, {
-      apiKey: process.env.GEMINI_API_KEY,
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(35000)]),
-    });
+    const result=await checkReportPhoto(form);
     return Response.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     return unavailable(e.status === 400 ? 400 : 503);

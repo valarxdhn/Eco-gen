@@ -4,13 +4,7 @@ import { parseEnv } from "node:util";
 import { listModels } from "./modelRegistry.js";
 import { checkAllProvidersHealth } from "./providerHealth.js";
 
-const allowedKeys = [
-  "GROQ_API_KEY",
-  "GEMINI_API_KEY",
-  "OPENROUTER_API_KEY",
-  "CLOUDFLARE_API_TOKEN",
-  "CLOUDFLARE_ACCOUNT_ID",
-];
+const allowedKeys=["GROQ_API_KEY","GROQ_MODEL"];
 let pending;
 export async function loadProviderEnvironment() {
   if (

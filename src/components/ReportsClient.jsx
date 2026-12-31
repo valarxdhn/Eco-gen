@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ReportPhotoCheck } from "./ReportPhotoCheck";
 import Link from "next/link";
 import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -430,7 +429,7 @@ export function ReportsClient({ blocks }) {
               <label htmlFor="rep-img" className="block text-xs font-semibold text-[#101C2C] mb-1">
                 {t.reports.fieldImage}
               </label>
-              <p id="rep-photo-guidance" className="mb-2 text-sm text-[#3D566B]">{lang === "kn" ? "ಫೋಟೋ ಆಯ್ಕೆ ಮಾಡಿದಾಗ ಅದನ್ನು ಮತ್ತು ವರದಿ ವಿವರಣೆಯನ್ನು AI ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ. ಫೋಟೋದಿಂದ ರಾಸಾಯನಿಕ ಮಾಲಿನ್ಯವನ್ನು ದೃಢಪಡಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ." : "Choosing a photo sends it and your report details for an AI relevance check. A photo cannot establish chemical contamination."}</p>
+              <p id="rep-photo-guidance" className="mb-2 text-sm text-[#3D566B]">{kn ? "ಚಿತ್ರವನ್ನು ಸಲ್ಲಿಸಿದ ನಂತರ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ. ಚಿತ್ರದಿಂದ ನೀರಿನ ಗುಣಮಟ್ಟ ನಿರ್ಧರಿಸಲಾಗುವುದಿಲ್ಲ." : "A moderator reviews submitted photos. A photo cannot determine water quality. Leave out faces and private addresses."}</p>
               <input
                 ref={imageInput}
                 id="rep-img" aria-describedby="rep-photo-guidance"
@@ -439,7 +438,6 @@ export function ReportsClient({ blocks }) {
                 onChange={(e) => setImageFile(e.target.files?.[0] || null)}
                 className="w-full text-xs text-[#3D566B]"
               />
-              {imageFile && <ReportPhotoCheck file={imageFile} category={category} description={description} language={lang} />}
             </div>
 
             <section className="space-y-3 rounded-lg border border-[#cadbd5] p-4 text-sm">
@@ -452,14 +450,14 @@ export function ReportsClient({ blocks }) {
                 </select>
               </label>
               {service ? <>
-                <p>EcoGene AI will use your category and description to draft a letter. Leave out personal details. The photo stays with EcoGene.</p>
+                <p>Your description is copied into a standard draft. Saving a report does not notify a department. Leave out personal details. The photo stays with EcoGene.</p>
                 <Button type="button" className="h-auto w-full whitespace-normal py-3" disabled={drafting || submitting} onClick={prepareEmail}>
-                  {drafting ? "Preparing…" : current ? "Refresh draft" : "Prepare email with EcoGene AI"}
+                  {drafting ? "Preparing…" : current ? "Refresh draft" : "Prepare email draft"}
                 </Button>
                 {current && <div className="space-y-2 break-words">
                   <strong>{current.department.name}</strong>
                   <p>{current.department.email} · <a className="underline" href={current.department.source} target="_blank" rel="noreferrer">Published contact</a></p>
-                  {!current.ai && <p role="status">AI unavailable. This draft uses your original description.</p>}
+                  {!current.ai && <p role="status">This draft uses your original description.</p>}
                   <p className="font-semibold">{current.subject}</p>
                   <p className="whitespace-pre-wrap">{current.body}</p>
                   <p>Check the recipient and facts. Edit the fields above to revise the draft.</p>

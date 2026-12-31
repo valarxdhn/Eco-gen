@@ -16,58 +16,18 @@ async function reportForm(blank = false) {
   form.append("description", "Floating debris near the bank.");
   return form;
 }
-test("photo assessment uses the report context and a metadata-free JPEG copy", async () => {
-  const form = await reportForm();
-  const result = await checkReportPhoto(form, {
-    apiKey: "test",
-    inspect: async ({ image, category, description }) => {
-      const meta = await sharp(image).metadata();
-      assert.equal(meta.format, "jpeg");
-      assert.equal(meta.exif, undefined);
-      assert.equal(category, form.get("category"));
-      assert.equal(description, form.get("description"));
-      return {
-        text: JSON.stringify({ status: "relevant", observation: "debris" }),
-      };
-    },
-  });
-  assert.deepEqual(Object.keys(result), ["status", "reason", "observations"]);
-  assert.equal(result.status, "relevant");
-  assert.equal(form.get("image").type, "image/png");
+test("valid photo waits for manual moderation without any provider", async()=>{
+  for(const blank of [true,false]){
+    const result=await checkReportPhoto(await reportForm(blank));
+    assert.equal(result.status,"manual_review");
+    assert.equal(result.observations,undefined);
+  }
 });
-test("missing credential skips the provider", async () => {
-  let called = false;
-  await assert.rejects(
-    checkReportPhoto(await reportForm(), {
-      apiKey: "",
-      inspect: () => {
-        called = true;
-      },
-    }),
-  );
-  assert.equal(called, false);
-});
-test("provider failure or unrecognized output never becomes a relevance verdict", async () => {
-  const form = await reportForm();
-  for (const inspect of [
-    async () => {
-      throw Error("upstream unavailable");
-    },
-    async () => ({ text: '{"status":"relevant","observation":"unreviewed"}' }),
-  ])
-    await assert.rejects(checkReportPhoto(form, { apiKey: "test", inspect }));
-});
-
-test("near-uniform photos return uncertain before contacting the provider", async () => {
-  const result = await checkReportPhoto(await reportForm(true), { apiKey:"test", inspect:assert.fail });
-  assert.equal(result.status, "uncertain");
-});
-test("a transient upstream failure retries once and unclear evidence wins", async () => {
-  let attempts=0;
-  const result=await checkReportPhoto(await reportForm(), {apiKey:"test",inspect:async()=>{
-    if (++attempts===1) throw Object.assign(Error("Unavailable"),{status:503});
-    return {text:JSON.stringify({status:"unrelated",observation:"unclear"})};
-  }});
-  assert.equal(attempts,2);
-  assert.equal(result.status,"uncertain");
+test("missing, spoofed, oversized and corrupt photos are rejected",async()=>{
+  const form=new FormData();
+  await assert.rejects(checkReportPhoto(form),{status:400});
+  for(const bytes of ["bad",new Uint8Array(3145729),new Uint8Array([137,80,78,71,13,10,26,10])]){
+    form.set("image",new Blob([bytes],{type:"image/png"}),"x.png");
+    await assert.rejects(checkReportPhoto(form),{status:400});
+  }
 });

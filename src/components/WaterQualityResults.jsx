@@ -26,8 +26,8 @@ function groupByPlace(samples) {
   return [...groups.values()];
 }
 
-export function WaterQualityResults({ demo, uploads, districts, captured, initialDistrict, initialSource }) {
-  const [query, setQuery] = useState({ district: initialDistrict, source: initialSource, page: 1 });
+export function WaterQualityResults({ demo, uploads, districts, captured, initialDistrict, initialBlock="", initialVillage="", initialSource }) {
+  const [query, setQuery] = useState({ district: initialDistrict, block:initialBlock, village:initialVillage, source: initialSource, page: 1 });
   const [response, setResponse] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const { district, block = "", village = "", source, page } = query;
@@ -81,7 +81,7 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(url, { signal: controller.signal }).then(async result => {
+    fetch(url, { signal: AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]) }).then(async result => {
       if (!result.ok) throw new Error("Sample results could not be loaded.");
       setResponse({ url, data: await result.json() });
     }).catch(() => {

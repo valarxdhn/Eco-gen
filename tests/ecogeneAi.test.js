@@ -10,10 +10,10 @@ test("district names and aliases resolve as complete words", () => {
   ]);
   assert.deepEqual(districtIn("Udupian"), []);
 });
-test("catalog excludes providers disabled by Mithya", () => {
+test("only the optional Groq adapter can be selected", () => {
   assert.deepEqual(
     new Set(listModels().map((m) => m.providerId)),
-    new Set(["gemini", "groq", "cloudflare", "openrouter"]),
+    new Set(["groq"]),
   );
 });
 test("groundwater retrieval scopes the request and rejects an out-of-state row", async () => {
