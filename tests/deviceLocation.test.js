@@ -66,3 +66,20 @@ for(const action of ["denied","cancel","timeout","uncertain"]) {
     assert.equal(s.cleared(),1);
   });
 }
+
+test("a 5 km Windows estimate must not select a city on its own", t=>{
+  const s=search(t);
+  s.send(12.97,77.59,5000);
+  t.mock.timers.tick(8000);
+  assert.deepEqual(s.results,["uncertain"]);
+  assert.equal(s.cleared(),1);
+});
+
+test("a precise second reading can replace the 5 km estimate", t=>{
+  const s=search(t);
+  s.send(12.97,77.59,5000);
+  t.mock.timers.tick(5000);
+  s.send(12.87,74.84,20);
+  assert.equal(s.results[0].coords.longitude,74.84);
+  assert.equal(s.cleared(),1);
+});

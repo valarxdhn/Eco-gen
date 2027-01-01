@@ -22,7 +22,7 @@ export function requestDeviceLocation(geo, success, failure, signal) {
     if (reason === "denied") return failure(reason);
     if (!best) return failure(reason || "unavailable");
     // The smallest nearby search radius is 5 km.
-    if (conflict || best.coords.accuracy > 5000) return failure("uncertain");
+    if (conflict || best.coords.accuracy >= 5000) return failure("uncertain");
     success(best);
   }
 

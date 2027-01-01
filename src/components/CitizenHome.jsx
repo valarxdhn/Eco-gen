@@ -400,7 +400,7 @@ export function CitizenHome({ districts, view="home" }) {
   const locationMessage = {
     replace: t("Replace your selected point with the device estimate? Your device may still report the wrong city.",
       "ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳದ ಬದಲು ಸಾಧನದ ಅಂದಾಜು ಬಳಸಬೇಕೇ? ಸಾಧನವು ಇನ್ನೂ ಬೇರೆ ಊರನ್ನು ತೋರಿಸಬಹುದು."),
-    uncertain: t("The device gave conflicting locations or an estimate wider than 5 km. Enable precise location and retry, preferably on a phone with GPS.", "ಸಾಧನವು ಬೇರೆ ಬೇರೆ ಸ್ಥಳಗಳನ್ನು ತೋರಿಸಿದೆ ಅಥವಾ ಸ್ಥಳದ ಅಂದಾಜು 5 ಕಿ.ಮೀ.ಗಿಂತ ಹೆಚ್ಚಿದೆ. ನಿಖರ ಸ್ಥಳ ಸೇವೆ ಆನ್ ಮಾಡಿ GPS ಇರುವ ಫೋನ್‌ನಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."),
+    uncertain: t("The device gave conflicting locations or an estimate of 5 km or more. A hotspot does not share your phone’s GPS. Try opening EcoGene on your phone with precise location enabled.", "ಸಾಧನವು ಬೇರೆ ಬೇರೆ ಸ್ಥಳಗಳನ್ನು ತೋರಿಸಿದೆ ಅಥವಾ ಸ್ಥಳದ ಅಂದಾಜಿನಲ್ಲಿ 5 ಕಿ.ಮೀ. ಅಥವಾ ಹೆಚ್ಚು ವ್ಯತ್ಯಾಸವಿರಬಹುದು. ಹಾಟ್‌ಸ್ಪಾಟ್ ಮೂಲಕ ಫೋನ್‌ನ GPS ಸ್ಥಳ ಹಂಚಿಕೆಯಾಗುವುದಿಲ್ಲ. ಫೋನ್‌ನಲ್ಲಿ ನಿಖರ ಸ್ಥಳ ಸೇವೆಯನ್ನು ಆನ್ ಮಾಡಿ ಇಕೋಜೀನ್ ತೆರೆಯಿರಿ."),
     insecure: t("Location requires HTTPS. Open the secure EcoGene site and try again.", "ಸ್ಥಳಕ್ಕಾಗಿ HTTPS ಅಗತ್ಯ. ಸುರಕ್ಷಿತ ಇಕೋಜೀನ್ ತಾಣವನ್ನು ತೆರೆಯಿರಿ."),
     unsupported: t("This browser does not support device location. Choose a district.", "ಈ ಬ್ರೌಸರ್ ಸಾಧನದ ಸ್ಥಳವನ್ನು ಬೆಂಬಲಿಸುವುದಿಲ್ಲ. ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ."),
     denied: t("Location access was denied. Allow it in your browser’s site settings and try again.", "ಸ್ಥಳ ಪ್ರವೇಶವನ್ನು ನಿರಾಕರಿಸಲಾಗಿದೆ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅನುಮತಿ ನೀಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."),
