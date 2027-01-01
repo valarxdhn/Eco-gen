@@ -6,7 +6,7 @@ import {remember,unavailable,retainGroundwater} from "@/lib/citizenAvailability"
 
 import {readPlace, rememberPlace} from "@/lib/selectedPlace";
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapPin } from "lucide-react";
 const GroundwaterDashboard = dynamic(() => import("./GroundwaterDashboard").then(m => m.GroundwaterDashboard), { loading: () => <p role="status"><Label>Loading groundwater charts…</Label></p> });
 import { panel } from "./ReleaseLayout";
@@ -18,9 +18,13 @@ const StationMap = dynamic(() => import("./RiskMapInner").then(module => module.
 
 export function GroundwaterRelease({ districts, initialDistrict = "", initialType = "levels" }) {
   const [district, setDistrict] = useState(initialDistrict);
+  const [restored,setRestored] = useState(Boolean(initialDistrict));
   useEffect(()=>{
     if(initialDistrict) return;
-    const timer=setTimeout(()=>setDistrict(readPlace()?.district || ""),0);
+    const timer=setTimeout(()=>{
+      setDistrict(readPlace()?.district || "");
+      setRestored(true);
+    },0);
     return ()=>clearTimeout(timer);
   },[initialDistrict]);
   const [type, setType] = useState(initialType);
@@ -39,8 +43,10 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
   const kn=lang==="kn";
   const [cache]=useState(()=>new Map());
   const [response, setResponse] = useState(null);
+  const selectStation = useCallback(pin=>setSelected(pin.id),[]);
   const url = groundwaterViewUrl(district,type);
   useEffect(() => {
+    if (!initialDistrict && !restored) return;
     const controller = new AbortController();
     const timer=setTimeout(()=>fetch(url, { signal: AbortSignal.any([controller.signal,AbortSignal.timeout(22000)]) }).then(async result => {
       if (!result.ok) throw new Error("Unable to load groundwater observations.");
@@ -60,18 +66,20 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
       if(!controller.signal.aborted) setResponse({...remember(cache,url,addSeriesCounts(data,totals)),stale});
     }).catch(() => {
       if (!controller.signal.aborted) setResponse(unavailable(cache,url));
-    }), 180);
+    }), 0);
     return () => {clearTimeout(timer);controller.abort();};
-  }, [url,attempt,cache]);
-  const current = response?.url === url ? response : null;
+  }, [url,attempt,cache,initialDistrict,restored]);
+  const refreshing = response?.url !== url;
+  const current = refreshing ? cache.get(url) : response;
   const data = current?.data;
   const partial=Boolean(current?.stale?.length || data?.countsFailed || data?.levels===null || data?.quality===null);
   // Both API datasets are ordered newest first. Keep the first observation for each station.
+  const levels=data?.levels, quality=data?.quality;
   const pins = useMemo(() => {
     const stations = new Map();
     const datasets = type === "all" ? ["levels", "quality"] : [type];
     for (const dataset of datasets) {
-      for (const observation of data?.[dataset] || []) {
+      for (const observation of (dataset==="levels"?levels:quality) || []) {
       const station = observation.station;
       if (!station || stations.has(station.id) || !Number.isFinite(station.latitude) ||
           !Number.isFinite(station.longitude) || station.latitude < 11 || station.latitude > 19 ||
@@ -81,7 +89,7 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
       }
     }
     return [...stations.values()];
-  }, [data, type]);
+  }, [levels,quality,type]);
   const selectedPin = pins.find(pin => pin.id === selected);
   const observation = selectedPin?.observation;
   const series = selectedPin && data?.sources?.[selectedPin.dataset === "levels" ? "level" : "quality"];
@@ -97,6 +105,7 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
       </select>
     </label>
     </div>
+    {refreshing && data && <p className="text-sm" role="status">{kn?"ಹಿಂದಿನ ಅಳತೆಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ. ಹೊಸ ಮಾಹಿತಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…":"Showing previously loaded readings while checking for updates…"}</p>}
     {[...(data?.levels||[]),...(data?.quality||[])].some(row=>row.station?.source_district) && <p className="text-sm">{kn?"ಹಳೆಯ CGWB ದಾಖಲೆಗಳನ್ನು ತಾಲ್ಲೂಕಿನ ಆಧಾರದ ಮೇಲೆ ಇಂದಿನ ಜಿಲ್ಲೆಗೆ ಸೇರಿಸಿ ತೋರಿಸಲಾಗಿದೆ.":"Older CGWB records are grouped by current district using the recorded block."}</p>}
     <div className="eco-switches">
       {["levels","quality","all"].map(value => <button key={value} type="button" aria-pressed={type===value}
@@ -124,7 +133,7 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
       {data && (missingDataset ? <p role="alert" className="eco-status"><Label>Stations for this dataset are unavailable.</Label></p> :
         pins.length ? <>
           <p>{pins.length} {kn?"ಮಾಪನ ಕೇಂದ್ರಗಳು · ಹಸಿರು ಗುರುತು ಮಟ್ಟಕ್ಕೆ, ನೀಲಿ ಗುರುತು ರಾಸಾಯನಿಕ ಪರೀಕ್ಷೆಗೆ. ವಿವರಗಳಿಗೆ ಕೆಳಗಿನ ಪಟ್ಟಿಯಲ್ಲಿ ಕೇಂದ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.":"mapped stations · Green: levels · Blue: chemistry. Use the station list below for details."}</p>
-          <StationMap pins={pins} selectedPin={selectedPin} onSelectPin={pin => setSelected(pin.id)}
+          <StationMap pins={pins} selectedPin={selectedPin} onSelectPin={selectStation}
             label="CGWB groundwater monitoring stations" />
           <label className="eco-field mt-3"><Label>Station details</Label>
             <select className="eco-select" value={selectedPin?.id || ""} onChange={event => setSelected(event.target.value)}>

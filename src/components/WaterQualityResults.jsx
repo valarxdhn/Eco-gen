@@ -13,7 +13,7 @@ import additionalPlaces from "@/data/householdPlaces.json";
 import { AreaAlerts } from "./AreaAlerts";
 
 import { CitizenLabs } from "./CitizenLabs";
-import { findPlaces, placeDirectory } from "@/lib/citizenPlaces";
+import { loadPlaceDirectory, placeDirectory } from "@/lib/citizenPlaces";
 import { NearbyChemistry } from "./NearbyChemistry";
 import labs from "../../data/official/wqmis-karnataka-lab-facilities.json";
 import Link from "next/link";
@@ -45,15 +45,16 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
   const { district, block = "", village = "", source, page } = query;
   const [directory, setDirectory] = useState(null);
   const [published,setPublished] = useState([]);
-  const [term, setTerm] = useState("");
+  const searchInput=useRef(null);
+  const [searching,setSearching]=useState(false);
   const [retryDirectory, setRetryDirectory] = useState(0);
   useEffect(() => {
-    const controller = new AbortController();
-    fetch("/data/karnataka-places.json", { signal: AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]) })
-      .then(res => res.json()).then(data => setDirectory(data.districts || false))
-      .catch(() => { if (!controller.signal.aborted) setDirectory(false); });
-    return () => controller.abort();
-  }, [retryDirectory]);
+    let active=true;
+    loadPlaceDirectory(districts.map(row=>row.name),additionalPlaces)
+      .then(data=>{if(active) setDirectory(data);})
+      .catch(()=>{if(active) setDirectory(false);});
+    return ()=>{active=false;};
+  }, [retryDirectory,districts]);
   useEffect(() => {
     if (!demo) return;
     const controller = new AbortController();
@@ -63,7 +64,8 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
     return ()=>controller.abort();
   },[demo]);
   const places = useMemo(() => {
-    const list = placeDirectory(directory, districts.map(row => row.name), "", [], additionalPlaces);
+    const list = directory?.list || placeDirectory(null, districts.map(row => row.name), "", [], additionalPlaces);
+    if (!published.length) return list;
     const index = new Map(list.map(p=>[p.id,p]));
     for (const entry of published) {
       if (index.has(entry.id)) continue;
@@ -90,9 +92,8 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
     },0);
     return ()=>clearTimeout(id);
   },[directory,places]);
-  const matches = findPlaces(places, term, district);
-  const blocks = places.filter(p => p.district === district && p.block && !p.village);
-  const villages = block ? places.filter(p => p.district === district && p.block.toLowerCase() === block.toLowerCase() && p.village) : [];
+  const blocks = useMemo(()=>places.filter(p => p.district === district && p.block && !p.village),[places,district]);
+  const villages = useMemo(()=>block ? places.filter(p => p.district === district && p.block.toLowerCase() === block.toLowerCase() && p.village) : [],[places,block,district]);
   const sourceOnly = villages.some(p=>p.village===village && p.published);
   const location = [village, block, district].filter(Boolean).join(" · ");
   function choose(place) {
@@ -100,7 +101,8 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
     setResolving(false);
     setInvalidSaved(false);
     rememberPlace(place);
-    setTerm("");
+    searchInput.current?.clear();
+    setSearching(false);
     setQuery({ district: place.district, block: place.block || "", village: place.village || "", source, page: 1 });
   }
   const { from, to } = ACTIVE_WATER_SCOPE;
@@ -140,11 +142,12 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
   }, [url,attempt,cache,resolving,invalidSaved]);
 
   const summary = districts.find(row => row.name === district);
-  const current = response?.url === url ? response : null;
+  const refreshing = response?.url !== url;
+  const current = refreshing ? (resolving || invalidSaved ? null : cache.get(url)) : response;
   const updateFilter = (name, value) => {restoring.current=false;setResolving(false);setQuery(previous => ({ ...previous, [name]: value, sample:"", page: 1 }));};
   return <>
     <section className={panel}>
-      <PlaceSearch kn={kn} value={term} options={matches} onChange={setTerm} onChoose={choose}
+      <PlaceSearch ref={searchInput} kn={kn} places={places} district={district} onChange={setSearching} onChoose={choose}
         placeholder={district || (kn?"ಕರ್ನಾಟಕದಲ್ಲಿ ಹುಡುಕಿ":"Search Karnataka")}
         empty={directory && (kn?"ಹೊಂದುವ ಸ್ಥಳವಿಲ್ಲ. ಜಿಲ್ಲೆಯನ್ನು ತೆರವುಗೊಳಿಸಿ.":"No match. Try another spelling or reset the district.")}/>
       {directory === false && <button className="eco-page-action" onClick={() => setRetryDirectory(n => n + 1)}><Label>Retry place directory</Label></button>}
@@ -181,7 +184,7 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
       </details>
     <div className="mt-4 flex flex-wrap gap-4 items-center">
       <strong>{location || (kn?"ಕರ್ನಾಟಕ":"Karnataka")}</strong>
-      {(district || term) && <button className="eco-page-action" onClick={() => choose({ district: "" })}>{kn ? "ಸ್ಥಳ ತೆರವುಗೊಳಿಸಿ" : "Reset location"}</button>}
+      {(district || searching) && <button className="eco-page-action" onClick={() => choose({ district: "" })}>{kn ? "ಸ್ಥಳ ತೆರವುಗೊಳಿಸಿ" : "Reset location"}</button>}
     </div>
     {block && !verifiedPlace(query,places) && !current?.data?.total ?
       <p role="alert">{!directory && !current ? (kn?"ಸ್ಥಳ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…":"Checking location…") : kn?"ಈ ಸ್ಥಳಗಳ ಸಂಬಂಧವನ್ನು ದೃಢಪಡಿಸಲಾಗಿಲ್ಲ. ಪಟ್ಟಿಯಿಂದ ಆಯ್ಕೆಮಾಡಿ.":"This location combination is unverified. Choose a place from the directory."}</p> :
@@ -221,6 +224,7 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
       <p>{kn?"ಜಿಲ್ಲೆಯ ಎಲ್ಲ ಪರೀಕ್ಷೆಗಳ WQMIS ಮಾಹಿತಿ":"WQMIS district totals across test methods"} · <LocalDay value={captured}/></p><DistrictCoverage districts={districts}/></details>}
     <h2 className="eco-card-title mt-5">{kn?"WQMIS ಮಾದರಿಗಳು":"WQMIS samples"} · {location || (kn?"ಕರ್ನಾಟಕ":"Karnataka")}</h2>
     {invalidSaved && <p role="alert">{kn?"ಉಳಿಸಿದ ಸ್ಥಳವನ್ನು ದೃಢಪಡಿಸಲಾಗಲಿಲ್ಲ. ಸ್ಥಳವನ್ನು ಮತ್ತೆ ಆಯ್ಕೆಮಾಡಿ.":"Saved place could not be verified. Select a location again or reset."}</p>}
+    {refreshing && current?.data && <p role="status" className="eco-status">{kn?"ಹಿಂದಿನ ಫಲಿತಾಂಶಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ. ಹೊಸ ಮಾಹಿತಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…":"Showing previously loaded results while checking for updates…"}</p>}
     {!invalidSaved && !current && <p className="eco-status" role="status"><Label>Loading published sample results…</Label></p>}
     {current?.failed && <section className={panel}>
       <p className="eco-status" role="alert">{kn?"ಪರೀಕ್ಷೆಯ ಫಲಿತಾಂಶಗಳನ್ನು ಈಗ ಪಡೆಯಲಾಗುತ್ತಿಲ್ಲ.":"Published sample results are temporarily unavailable."}

@@ -1,6 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <rect width="40" height="40" rx="9" fill="#154735"/>
-  <path d="M19 6c-2.7 4.5-9.7 10.5-9.7 16.8a9.7 9.7 0 0 0 19.4 0c0-6.3-7-12.3-9.7-16.8Z" fill="#80CEE3"/>
-  <path d="M18 29c-2.8-6.2 3.1-12.2 12.9-12.7-.5 9.4-5.6 14.7-12.9 12.7Z" fill="#E1F5DC" stroke="#154735" stroke-width="1.5"/>
-  <path d="m16 32 8-8" fill="none" stroke="#154735" stroke-width="1.7" stroke-linecap="round"/>
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EcoGene">
+  <defs>
+    <clipPath id="drop">
+      <path d="M32 1C24 11 5 24 5 37a27 26 0 0 0 54 0C59 24 40 11 32 1Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#drop)">
+    <path fill="#103f35" d="M0 0h64v20C53 30 44 30 33 27S11 26 0 37Z"/>
+    <path fill="#078368" d="M0 42C11 31 22 29 33 32S53 35 64 25v11C53 46 44 46 33 43S11 42 0 53Z"/>
+    <path fill="#08778a" d="M0 58C11 47 22 45 33 48S53 51 64 41v23H0Z"/>
+  </g>
 </svg>

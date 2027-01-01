@@ -4,7 +4,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, var(--font-kannada), var(--font-devanagari), sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, var(--font-kannada), sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-heading: var(--font-sans);
   --color-ring: var(--ring);
@@ -504,3 +504,29 @@ html:lang(kn) .eco-workspace :is(h1,h2,h3,button,.eco-page-action) { line-height
 .trend-stats span { padding:.6rem; background:#edf6f1; color:#285141; border-radius:.6rem; }
 .trend-stats b { display:block; font-size:1rem; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 .reading-trend .eco-field { max-width:100%; }
+
+/* Keep the symbol and wordmark legible at navigation sizes. */
+.eco-brand { gap: .52rem; }
+.eco-wordmark {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #103f35;
+  font-size: 1.42rem;
+  font-weight: 750;
+  letter-spacing: -.055em;
+  line-height: 1.15;
+}
+.eco-wordmark span { color: #087862; }
+@media (prefers-reduced-motion: no-preference) {
+  .eco-nav-link, .eco-page-action, .eco-action, .eco-language-option {
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+  .eco-loading span { animation: eco-loading-pulse 1.4s ease-in-out infinite alternate; }
+}
+@keyframes eco-loading-pulse { to { opacity: .35; } }
+@media (max-width: 480px) {
+  .eco-topbar .eco-frame > span:first-child { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .eco-topbar .eco-frame { min-height: 3.25rem; }
+  .eco-topbar-tools { width:100%; justify-content:space-between; column-gap:.25rem; }
+  .eco-language { gap:.15rem; }
+  .eco-language-option { padding-inline:.45rem; }
+}

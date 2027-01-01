@@ -1,5 +1,6 @@
 "use client";
-import {useId,useState,useSyncExternalStore} from "react";
+import {findPlaces} from "@/lib/citizenPlaces";
+import {useId,useState,useSyncExternalStore,useMemo,useImperativeHandle} from "react";
 import {Search} from "lucide-react";
 import {hasSavedPlace,savePlace,comparePage} from "@/lib/selectedPlace";
 
@@ -7,13 +8,21 @@ const subscribe=()=>()=>{};
 const browserReady=()=>true;
 const serverReady=()=>false;
 
-export function PlaceSearch({value,onChange,options,onChoose,kn,placeholder,empty,compact=false}) {
+export function PlaceSearch({ref,places,district="",onChange,onChoose,kn,placeholder,empty,compact=false}) {
+  // Only notify the surrounding dashboard whether a search is in progress.
+  const [value,setValue]=useState("");
+  const options=useMemo(()=>findPlaces(places,value,district),[places,value,district]);
   const id=useId();
   const ready=useSyncExternalStore(subscribe,browserReady,serverReady);
   const [index,setIndex]=useState(-1);
   const open=Boolean(value.trim() && options.length);
   const active=open && options[index] ? id+"-"+index : undefined;
-  function change(text){setIndex(-1);onChange(text)}
+  useImperativeHandle(ref,()=>({clear(){setValue("");setIndex(-1);}}),[]);
+  function change(text){
+    setIndex(-1);
+    setValue(text);
+    onChange(Boolean(text.trim()));
+  }
   function choose(place){setIndex(-1);onChoose(place)}
   return <>
     <label className={compact?"eco-field home-search":"eco-field"}><span className={compact?"sr-only":undefined}>{kn?"ಜಿಲ್ಲೆ, ತಾಲ್ಲೂಕು ಅಥವಾ ಗ್ರಾಮದ ಹೆಸರಿನಿಂದ ಹುಡುಕಿ":"Search by district, taluk or village"}</span>

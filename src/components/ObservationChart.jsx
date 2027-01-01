@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState, useId } from "react";
+import { useMemo, useState, useId } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from "recharts";
 import { useLanguage, Label } from "@/context/LanguageContext";
 import { observationSeries } from "@/lib/observationSeries";
@@ -25,9 +25,10 @@ export function ObservationChart({ points, title, unit, parameter, station }) {
   const [dots, setDots] = useState(false);
   const id = useId();
   const { rows, comparable, last, min, max, difference } = observationSeries(points, years);
-  const format = (time,short=false) => new Date(time).toLocaleDateString(kn?"kn-IN":"en-IN", {
-    month:"short", year:short?"2-digit":"numeric", day:short?undefined:"numeric", timeZone:"UTC",
-  });
+  const dates = useMemo(()=>[false,true].map(short=>new Intl.DateTimeFormat(kn?"kn-IN":"en-IN", {
+    month:"short",year:short?"2-digit":"numeric",day:short?undefined:"numeric",timeZone:"UTC",
+  })),[kn]);
+  const format = (time,short=false) => dates[short?1:0].format(time);
   if (!last) return <figure className="eco-figure"><figcaption>{title}</figcaption>
     <p><Label>No reported values for this selection.</Label></p></figure>;
   const topic = topics.get(parameter?.trim().toLowerCase());
