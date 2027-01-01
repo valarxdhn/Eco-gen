@@ -387,12 +387,38 @@
   background-position: center 55%;
 }
 .water-banner h1 { font-size:clamp(2rem,3.5vw,3.2rem); margin:.55rem 0; }
-.water-banner .eco-hero-description { max-width:36rem; }
+.water-banner .eco-hero-description { max-width:40rem; }
 .water-banner .eco-hero-period { padding:0; letter-spacing:.045em; }
 .citizen { grid-template-columns:minmax(0,1fr); gap:1.15rem; }
 .water-start { display:grid; gap:1.15rem; min-width:0; }
 .water-start #area { padding:clamp(1rem,2vw,1.65rem); }
 .water-start h2 { display:flex; align-items:center; gap:.55rem; font-size:1.28rem; font-weight:680; }
+.water-start.with-tools { align-items:start; }
+.water-start.with-tools:not(:has(details[open], [aria-expanded="true"], .home-reset)) { align-items:stretch; }
+.water-start .home-search { position:relative; }
+.home-search svg { position:absolute; left:1rem; top:50%; transform:translateY(-50%); color:#426e5d; pointer-events:none; }
+.water-start .home-search input { min-height:3.5rem; padding-left:3rem; border-color:#729886; background:#fbfdfc; }
+.home-area-fields { margin:.6rem 0; }
+.home-area-fields summary, .home-report summary { cursor:pointer; color:#16583f; padding:.7rem 0; font-weight:600; }
+.home-area-fields summary { font-size:.94rem; }
+.home-area-fields[open] { border-bottom:1px solid #dae4df; padding-bottom:.7rem; }
+.with-tools .water-nearby { margin-top:1rem; padding-top:.9rem; }
+.with-tools .water-nearby > div { column-gap:1.2rem; }
+.with-tools .water-nearby p { margin: .3rem 0 0; }
+.with-tools #area .home-reset { padding:.4rem; margin:0; border:0; text-decoration:underline; }
+.with-tools #area [role=listbox]:not([hidden]) { display:grid; max-height:18rem; overflow:auto; margin-top:.35rem; border:1px solid #cbd9d1; border-radius:.5rem; }
+.with-tools #area [role=option] { border:0; border-radius:0; margin:0; text-align:left; justify-content:start; white-space:normal; }
+.with-tools #area [role=option]+[role=option] { border-top:1px solid #e1eae5; }
+.home-report .report-fold { border-top:1px solid #d7e3dc; margin-top:.75rem; }
+@media print {
+  .home-report .report-fold::details-content { content-visibility:visible; display:block; }
+  .home-report .report-fold > summary { display:none; }
+}
+@media(max-width:500px) {
+  .water-start .home-search input { padding-left:2.2rem; padding-right:.25rem; font-size:1rem; }
+  .home-search svg { left:.55rem; width:1.05rem; }
+  .with-tools .water-nearby > div { gap:0 1rem; }
+}
 .water-start svg,.research-tools svg { flex:none; }
 .water-start label { font-size:.88rem; margin:.85rem 0 0; min-width:0; }
 .water-start :is(input,select) { font-weight:450; font-size:1rem; border-color:#acbfb6; border-radius:.5rem; }
