@@ -164,10 +164,14 @@ export async function osmInfrastructurePage({
     }
     if (infrastructureType) query = query.eq("infrastructure_type", infrastructureType);
 
-    const { data, count, error } = await query;
+    const result = await query;
+    // PostgREST returns 416 for offsets past the last row. Recount with the
+    // same filters, without returning a first-page feature on an empty page.
+    const pastEnd = start > 0 && result.status === 416 && result.error?.code === "PGRST103";
+    const { count, error } = pastEnd ? await query.range(0, 0) : result;
     if (error) throw error;
     if (!Number.isSafeInteger(count)) throw new Error("Infrastructure count unavailable");
-    return { infrastructure: data || [], total: count };
+    return { infrastructure: pastEnd ? [] : result.data || [], total: count };
   }
 }
 
