@@ -38,6 +38,21 @@ export function publicSeriesReader({now=Date.now,ttl=180000,capacity=12,requireC
   };
 }
 
+// Use the dataset-first time index only when the other archive cannot
+// contribute to this page. Let Postgres break all ties and merge overlaps.
+export async function recentLevelPage(ids, limit, load) {
+  if(ids.length!==2) return load(ids,limit);
+  const [page,head]=await Promise.all([load([ids[1]],limit),load([ids[0]],1)]);
+  if(!page.error && !head.error && Array.isArray(page.data) && Array.isArray(head.data)){
+    if(!head.data.length) return page;
+    // Bootcamp returns ISO timestamps without timezone in both queries.
+    const oldest=page.data.at(-1)?.observed_at;
+    const other=head.data[0]?.observed_at;
+    if(page.data.length===limit && oldest && other && other<oldest) return page;
+  }
+  return load(ids,limit);
+}
+
 export const readGroundwaterSeries=publicSeriesReader();
 
 // Separate caches prevent count-free pages from satisfying exact summary requests.

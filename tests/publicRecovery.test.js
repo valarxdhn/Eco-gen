@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {publicSeriesReader,groundwaterViewUrl,addSeriesCounts} from "../src/lib/groundwaterReads.js";
+import {recentLevelPage,publicSeriesReader,groundwaterViewUrl,addSeriesCounts} from "../src/lib/groundwaterReads.js";
 import {reconcileQueue} from "../src/lib/submission.js";
 
 test("Groundwater coalesces matching requests and only reuses the correct public series",async()=>{
@@ -73,4 +73,17 @@ test("A quick page never supplies an exact summary",async()=>{
   assert.equal(calls,1);
   const result=await exact([],"level",1,async()=>({data:[],count:0}));
   assert.equal(result.count,0);
+});
+
+test("Indexed statewide page requires a full page strictly beyond the other archive",async()=>{
+  const page={data:[{observed_at:"2024-03-01"},{observed_at:"2024-02-01"}]};
+  const merged={data:[]};
+  const head=date=>({data:[{observed_at:date}]});
+  for(const [other,expected] of [[head("2020-01-01"),page],[{data:[]},page],
+    [head("2024-02-01"),merged],[head("2024-04-01"),merged],[head(null),merged],[{error:true},merged]]){
+    const query=async(ids,n)=>ids.length>1 ? merged : n===1 ? other : page;
+    assert.equal(await recentLevelPage(["old","new"],2,query),expected);
+    assert.equal(await recentLevelPage(["old","new"],3,query),other.data?.length===0?page:merged);
+    assert.equal(await recentLevelPage(["old","new","third"],2,query),merged);
+  }
 });

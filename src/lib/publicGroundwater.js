@@ -3,7 +3,7 @@ import { requireAdminSupabaseClient } from "@/lib/supabase";
 import { groundwaterDatasets, groundwaterSourceLink, levelResources, NWDP_SOURCE } from "@/lib/nwdpGroundwater";
 import { publicDistrict } from "@/lib/karnatakaScope";
 
-import {readGroundwaterSeries,readRecentGroundwater} from "./groundwaterReads.js";
+import {readGroundwaterSeries,readRecentGroundwater,recentLevelPage} from "./groundwaterReads.js";
 import {groundwaterScope,locateObservation} from "./groundwaterDistrict.js";
 
 const MAX_OBSERVATIONS = 1000;
@@ -42,11 +42,19 @@ export async function groundwaterResponse(request, allowLocal=false) {
     }
     const area=[district,block||null,village||null];
     const read=recent ? readRecentGroundwater : readGroundwaterSeries;
+    function loadLevels(signal) {
+      const ids=levelResources.map(resource=>resource.id);
+      function query(resources,size) {
+        const rows=db.from("groundwater_level_observations")
+          .select(`id,dataset_id,observed_at,measured_value,unit,${STATION}`,options)
+          .not("measured_value","is",null);
+        const filtered=resources.length===1 ? rows.eq("dataset_id",resources[0]) : rows.in("dataset_id",resources);
+        return scope(filtered).order("observed_at",{ascending:false}).order("id").limit(size).abortSignal(signal);
+      }
+      return recent ? recentLevelPage(ids,limit,query) : query(ids,limit);
+    }
     const [levels, quality] = await Promise.all([
-      dataset === "quality" ? null : read(area,"level",limit,signal=>scope(db.from("groundwater_level_observations")
-        .select(`id,dataset_id,observed_at,measured_value,unit,${STATION}`, options)
-        .in("dataset_id", levelResources.map(resource=>resource.id)).not("measured_value", "is", null))
-        .order("observed_at", { ascending: false }).order("id").limit(limit).abortSignal(signal)),
+      dataset === "quality" ? null : read(area,"level",limit,loadLevels),
       dataset === "level" ? null : read(area,"quality",limit,signal=>scope(db.from("water_quality_samples")
         .select(`id,sample_collection_date,${STATION},parameters:water_quality_parameters!inner(parameter_name,measured_value,unit)`, options)
         .eq("source", NWDP_SOURCE).like("source_record_id", `${groundwaterDatasets.quality.id}:%`)
