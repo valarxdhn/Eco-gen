@@ -182,6 +182,12 @@ export function CitizenHome({ districts, view="home" }) {
     [asked, A] = useState("");
   const locationRequest = useRef(null);
   const [mapLocation, setMapLocation] = useState(null);
+  const picking = mapLocation?.picking;
+  const manual = mapLocation?.manual;
+  const accuracy = mapLocation?.accuracy;
+  const accuracyLabel = Number.isFinite(accuracy) && accuracy > 0
+    ? (accuracy >= 1000 ? (accuracy / 1000).toFixed(1) + t(" km", " ಕಿ.ಮೀ.") : Math.ceil(accuracy) + t(" m", " ಮೀ."))
+    : null;
   const cancelLocation = useCallback(() => {
     if (locationRequest.current) clearTimeout(locationRequest.current.timer);
     locationRequest.current = null;
@@ -330,6 +336,13 @@ export function CitizenHome({ districts, view="home" }) {
     cancelLocation();
     GS("");
   }
+  function confirmPoint(point) {
+    cancelLocation();
+    P(null);
+    G(point);
+    setMapLocation({point,manual:true});
+    GS("manual");
+  }
   function locate() {
     if (locationRequest.current) return;
     if (!window.isSecureContext) {
@@ -363,7 +376,7 @@ export function CitizenHome({ districts, view="home" }) {
           G(point);
           setMapLocation({ point, accuracy: coords.accuracy });
           GS("ok");
-          document.getElementById("water-map")?.scrollIntoView({ block: "start" });
+          requestAnimationFrame(() => document.getElementById("water-map")?.scrollIntoView({ block: "start" }));
         },
         ({ code }) => finish({1: "denied", 2: "unavailable", 3: "timeout"}[code] || "unavailable"),
         { enableHighAccuracy: true, timeout: 18000, maximumAge: 0 },
@@ -379,7 +392,8 @@ export function CitizenHome({ districts, view="home" }) {
     unavailable: t("Your device could not determine its location. Check that device Location Services are on, then try again.", "ಸಾಧನವು ಸ್ಥಳವನ್ನು ಪತ್ತೆ ಮಾಡಲಿಲ್ಲ. ಸ್ಥಳ ಸೇವೆಗಳನ್ನು ಆನ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."),
     timeout: t("Location took too long. Check for a permission prompt or move to an open area, then try again.", "ಸ್ಥಳ ಪತ್ತೆಗೆ ಹೆಚ್ಚು ಸಮಯ ಹಿಡಿಯಿತು. ಅನುಮತಿ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ತೆರೆದ ಸ್ಥಳದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."),
     loading: t("Finding your location… Allow access if your browser asks.", "ಸ್ಥಳ ಹುಡುಕಲಾಗುತ್ತಿದೆ… ಬ್ರೌಸರ್ ಕೇಳಿದರೆ ಅನುಮತಿ ನೀಡಿ."),
-    ok: t("Location found. Look for the blue Your location marker on the map.", "ಸ್ಥಳ ಪತ್ತೆಯಾಗಿದೆ. ನಕ್ಷೆಯಲ್ಲಿ ನೀಲಿ ಗುರುತನ್ನು ನೋಡಿ."),
+    ok: t("Check the blue marker. Your device may estimate the wrong city.", "ನೀಲಿ ಗುರುತನ್ನು ಪರಿಶೀಲಿಸಿ. ಸಾಧನವು ಬೇರೆ ಊರನ್ನು ತೋರಿಸಬಹುದು."),
+    manual: t("Using the point you selected on the map.", "ನೀವು ನಕ್ಷೆಯಲ್ಲಿ ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳವನ್ನು ಬಳಸಲಾಗುತ್ತಿದೆ."),
   }[gpsState];
   const recent = latestParameter(local, /fluoride/i);
   function answer(q) {
@@ -560,9 +574,9 @@ export function CitizenHome({ districts, view="home" }) {
         {home && <PlaceMemory samples={!water.error?water.data?.samples:null} key={context} place={{district,block,village}} kn={kn} onForget={()=>{choose("");clearReportMode();applyArea(["","",""])}}/>}
         {!alertsPage && district && !ground.data && !ground.error && <p role="status">{t("Searching for observations…", "ವೀಕ್ಷಣೆಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…")}</p>}
         {!alertsPage && <div className="water-nearby">
-        <div><button type="button" onClick={locate} disabled={gpsState === "loading"}><LocateFixed size={18} aria-hidden="true" />
+        <div><button type="button" onClick={locate} disabled={picking || gpsState === "loading"}><LocateFixed size={18} aria-hidden="true" />
           {gpsState === "loading" ? t("Finding your location…", "ಸ್ಥಳ ಹುಡುಕಲಾಗುತ್ತಿದೆ…") :
-            gpsState && gpsState !== "ok" ? t("Retry location", "ಸ್ಥಳಕ್ಕಾಗಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ") :
+            gpsState && !["ok","manual"].includes(gpsState) ? t("Retry location", "ಸ್ಥಳಕ್ಕಾಗಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ") :
             t("Use my location for nearby stations", "ಹತ್ತಿರದ ಕೇಂದ್ರಗಳಿಗಾಗಿ ನನ್ನ ಸ್ಥಳ ಬಳಸಿ")}
         </button>
         {gpsState === "loading" && <button type="button" onClick={cancelGpsSearch}>{t("Cancel location search", "ಸ್ಥಳ ಹುಡುಕಾಟ ರದ್ದುಮಾಡಿ")}</button>}</div>
@@ -602,8 +616,8 @@ export function CitizenHome({ districts, view="home" }) {
           {context ||
             (gps
               ? t(
-                  "Within 25 km of your location",
-                  "ನಿಮ್ಮ ಸ್ಥಳದಿಂದ 25 ಕಿ.ಮೀ ಒಳಗೆ",
+                  "Within 25 km of the map marker",
+                  "ನಕ್ಷೆಯ ಗುರುತಿನಿಂದ 25 ಕಿ.ಮೀ ಒಳಗೆ",
                 )
               : t("Choose an area above", "ಮೇಲೆ ಪ್ರದೇಶ ಆಯ್ಕೆಮಾಡಿ"))}
         </h3>
@@ -759,16 +773,47 @@ export function CitizenHome({ districts, view="home" }) {
         </label>
         </div>
         {layer === "reservoir" && <p>{t("Verified dam locations. Coverage is partial. Water levels are unavailable on this layer.","ದೃಢೀಕರಿಸಿದ ಅಣೆಕಟ್ಟು ಸ್ಥಳಗಳು. ಕೆಲವು ಸ್ಥಳಗಳ ಮಾಹಿತಿ ಮಾತ್ರ ಲಭ್ಯ. ಈ ಪದರದಲ್ಲಿ ನೀರಿನ ಮಟ್ಟ ಲಭ್ಯವಿಲ್ಲ.")}</p>}
+        {picking && <p className="my-3" role="status">{t(
+          "Tap the map to zoom in. Drag or use arrow keys to centre the crosshair on your area, then confirm below.",
+          "ಹತ್ತಿರದಿಂದ ನೋಡಲು ನಕ್ಷೆಯನ್ನು ಒತ್ತಿ. ನಕ್ಷೆಯನ್ನು ಎಳೆದು ಅಥವಾ ಬಾಣದ ಕೀಲಿಗಳನ್ನು ಬಳಸಿ ನಿಮ್ಮ ಪ್ರದೇಶವನ್ನು ಮಧ್ಯದ ಗುರುತಿಗೆ ತಂದು ಕೆಳಗೆ ದೃಢಪಡಿಸಿ."
+        )}</p>}
+        {mapLocation && !picking && <div className="my-3 space-y-2">
+          <p role="status">{manual ? t("Blue marker · Selected point","ನೀಲಿ ಗುರುತು · ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳ") : t("Blue marker · Device estimate","ನೀಲಿ ಗುರುತು · ಸಾಧನ ಅಂದಾಜಿಸಿದ ಸ್ಥಳ")}
+            {accuracyLabel && t(` · Estimated accuracy ±${accuracyLabel}`, ` · ಅಂದಾಜು ನಿಖರತೆ ±${accuracyLabel}`)}
+            { !manual && gpsState && gpsState !== "ok" && t(" · Last known position", " · ಹಿಂದೆ ಪತ್ತೆಯಾದ ಸ್ಥಳ")}
+          </p>
+          <p className="text-sm">{t(
+            "Showing sites within 25 km of this point from the loaded records. Choose your district or village above for local test results.",
+            "ಲಭ್ಯವಿರುವ ದಾಖಲೆಗಳಲ್ಲಿ ಈ ಸ್ಥಳದಿಂದ 25 ಕಿ.ಮೀ. ಒಳಗಿನ ಕೇಂದ್ರಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ. ಸ್ಥಳೀಯ ಪರೀಕ್ಷಾ ಫಲಿತಾಂಶಗಳಿಗಾಗಿ ಮೇಲೆ ನಿಮ್ಮ ಜಿಲ್ಲೆ ಅಥವಾ ಗ್ರಾಮವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+          )}</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="eco-page-action" onClick={()=>{
+              cancelLocation(); GS(manual?"manual":"ok"); P(null); setMapLocation({...mapLocation,picking:true});
+            }}>
+              {manual ? t("Change point","ಸ್ಥಳ ಬದಲಿಸಿ") : t("Wrong location? Pick on map","ಸ್ಥಳ ತಪ್ಪಿದೆಯೇ? ನಕ್ಷೆಯಲ್ಲಿ ಆಯ್ಕೆಮಾಡಿ")}
+            </button>
+            <button type="button" className="eco-page-action" onClick={()=>{P(null);setMapLocation({...mapLocation,overview:false});}}>
+              {t("Centre on marker","ಗುರುತನ್ನು ಮಧ್ಯದಲ್ಲಿ ತೋರಿಸಿ")}
+            </button>
+            {pins.length > 0 && <button type="button" className="eco-page-action" onClick={()=>{P(null);setMapLocation({...mapLocation,overview:true});}}>
+              {t(`Show nearby sites (${pins.length})`,`ಹತ್ತಿರದ ಕೇಂದ್ರಗಳನ್ನು ತೋರಿಸಿ (${pins.length})`)}
+            </button>}
+          </div>
+        </div>}
         <MapView
           pins={pins}
           userLocation={mapLocation}
-          userLocationLabel={t("Your location", "ನಿಮ್ಮ ಸ್ಥಳ")}
+          userLocationLabel={manual ? t("Selected point","ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳ") : t("Estimated location", "ಅಂದಾಜು ಸ್ಥಳ")}
+          onConfirmPoint={confirmPoint}
+          onCancelPoint={()=>{setMapLocation({...mapLocation,picking:false});GS(manual?"manual":"ok");}}
+          confirmLabel={t("Use this point","ಈ ಸ್ಥಳ ಬಳಸಿ")}
+          cancelLabel={t("Cancel","ರದ್ದುಮಾಡಿ")}
           selectedPin={active}
           focus={active ? [active.lat, active.lng] : null}
           onSelectPin={selectMapPin}
           label={t("Water monitoring sites", "ನೀರಿನ ವೀಕ್ಷಣಾ ಸ್ಥಳಗಳು")}
         />
-        <div className="eco-map-meta">
+        {!picking && <div className="eco-map-meta">
         <p className="eco-map-legend" data-layer={layer}>
           {t(
             "Each dot is a mapped site. Select a site for details.",
@@ -784,8 +829,8 @@ export function CitizenHome({ districts, view="home" }) {
           {["levels","quality"].includes(layer) && ground.data?.[layer] === null && <p role="alert">{t("This observation source is unavailable.", "ಈ ಮೂಲ ಲಭ್ಯವಿಲ್ಲ.")}</p>}
           {!pins.length && (["levels","quality"].includes(layer) ? Array.isArray(ground.data?.[layer]) : osm.data) && <p>{t("No sites with verified coordinates for this selection.", "ಈ ಆಯ್ಕೆಗೆ ದೃಢೀಕರಿಸಿದ ನಿರ್ದೇಶಾಂಕಗಳ ಸ್ಥಳಗಳಿಲ್ಲ.")}</p>}
         </>}
-        </div>
-        {pins.length > 0 && (
+        </div>}
+        {!picking && pins.length > 0 && (
           <label>
             {t("Mapped site", "ದಾಖಲಾದ ಸ್ಥಳ")}
             <select value={selected || ""} onChange={(e) => P(e.target.value)}>
