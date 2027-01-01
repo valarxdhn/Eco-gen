@@ -1,5 +1,7 @@
 "use client";
 
+import { requestDeviceLocation } from "@/lib/deviceLocation";
+
 import {Label,LocalDay,useLanguage} from "@/context/LanguageContext";
 import { useEffect, useRef, useState } from "react";
 import { stationsFor } from "@/lib/citizenWater";
@@ -31,7 +33,7 @@ export function NearbyChemistry() {
     const timer = setTimeout(() => finish({ error: "Search timed out. Check location permission and retry." }), 30000);
     controller.signal.addEventListener("abort", () => clearTimeout(timer), { once: true });
     try {
-      navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+      requestDeviceLocation(navigator.geolocation, async ({ coords }) => {
         if (controller.signal.aborted) return;
         try {
           const response = await fetch("/api/groundwater?dataset=quality", { signal: controller.signal });
@@ -44,9 +46,9 @@ export function NearbyChemistry() {
         } catch {
           finish({ error: "Could not load station readings. Try again." });
         }
-      }, error => finish({ error: error.code === 1 ? "Allow location access in your browser and retry." :
+      }, reason => finish({ error: reason === "denied" ? "Allow location access in your browser and retry." :
         "Could not locate this device. Check location services and retry." }),
-      { enableHighAccuracy: true, maximumAge: 0, timeout: 18000 });
+      controller.signal);
     } catch {
       finish({ error: "Location unavailable. Check browser permissions." });
     }
@@ -66,7 +68,7 @@ export function NearbyChemistry() {
     </div>
     {result.error && <p role="alert"><Label>{result.error}</Label></p>}
     {nearby && <div className="mt-3">
-      <p role="status">{kn?(nearby.length?"ಕೇಂದ್ರಗಳು · "+nearby.length:"ಹೊಂದುವ ಕೇಂದ್ರಗಳಿಲ್ಲ"):nearby.length ? nearby.length + " stations" : "No matching stations in the available records"} · {radius} km · {kn?"GPS ನಿಖರತೆ":"GPS accuracy"} ±{Math.round(result.accuracy)} m</p>
+      <p role="status">{kn?(nearby.length?"ಕೇಂದ್ರಗಳು · "+nearby.length:"ಹೊಂದುವ ಕೇಂದ್ರಗಳಿಲ್ಲ"):nearby.length ? nearby.length + " stations" : "No matching stations in the available records"} · {radius} km · {kn?"ಸಾಧನದ ನಿಖರತೆ":"Device accuracy"} ±{Math.round(result.accuracy)} m</p>
       {result.limited && <p>Coverage is limited to the latest 1,000 chemistry observations.</p>}
       {nearby.map(site => <details key={site.id} className="mt-2">
         <summary className="cursor-pointer">{site.station_name} · {site.district} · {site.km.toFixed(1)} km</summary>

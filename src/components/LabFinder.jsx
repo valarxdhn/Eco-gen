@@ -45,10 +45,13 @@ export function LabFinder({groups,initial,asOf}){
       {!row.facilities.length && <p>{t("No listings available.","ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ.")}</p>}
       {listings.map(lab=><article key={lab.name+"|"+lab.address} className="my-3 rounded-xl border p-4 break-words">
         <h2 className="font-semibold">{lab.name}</h2><p>{lab.address}</p><p>{lab.type}</p>
-        <FacilityDetails lab={lab} t={t} asOf={asOf}/>
+        <details className="home-area-fields">
+          <summary>{t("Contact and testing details","ಸಂಪರ್ಕ ಮತ್ತು ಪರೀಕ್ಷೆಯ ವಿವರಗಳು")}</summary>
+          <FacilityDetails lab={lab} t={t} asOf={asOf}/>
+        </details>
       </article>)}
     </div>}
-    <Link className="eco-page-action" href={"/water-quality?source=laboratory&district="+encodeURIComponent(district)}>{t("View district laboratory results","ಪ್ರಯೋಗಾಲಯದ ಫಲಿತಾಂಶ ನೋಡಿ")}</Link>
+    <Link className="eco-page-action" href={"/water-quality?source=laboratory&district="+encodeURIComponent(district)}>{district ? t("View district laboratory results","ಜಿಲ್ಲೆಯ ಪ್ರಯೋಗಾಲಯದ ಫಲಿತಾಂಶ ನೋಡಿ") : t("View statewide laboratory results","ರಾಜ್ಯದ ಪ್ರಯೋಗಾಲಯದ ಫಲಿತಾಂಶ ನೋಡಿ")}</Link>
   </section>;
 }
 

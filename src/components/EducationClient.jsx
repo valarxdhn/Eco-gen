@@ -14,42 +14,42 @@ export function EducationClient() {
 
       <DisclaimerBanner />
 
-      <div className="grid gap-5 md:grid-cols-2">
-        <section className={`${panel} space-y-2`}>
-          <h2 className="text-base font-bold text-[#101C2C]">
+      <div className="grid gap-2">
+        <details className="eco-surface px-4 home-area-fields">
+          <summary>
             {t.education.turbidityTitle}
-          </h2>
+          </summary>
           <p className="text-sm leading-relaxed text-[#3D566B]">
             {t.education.turbidityBody}
           </p>
-        </section>
+        </details>
 
-        <section className={`${panel} space-y-2`}>
-          <h2 className="text-base font-bold text-[#101C2C]">
+        <details className="eco-surface px-4 home-area-fields">
+          <summary>
             {t.education.tdsTitle}
-          </h2>
+          </summary>
           <p className="text-sm leading-relaxed text-[#3D566B]">
             {t.education.tdsBody}
           </p>
-        </section>
+        </details>
 
-        <section className={`${panel} space-y-2`}>
-          <h2 className="text-base font-bold text-[#101C2C]">
+        <details className="eco-surface px-4 home-area-fields">
+          <summary>
             {t.education.communityTitle}
-          </h2>
+          </summary>
           <p className="text-sm leading-relaxed text-[#3D566B]">
             {t.education.communityBody}
           </p>
-        </section>
+        </details>
 
-        <section className={`${panel} space-y-2`}>
-          <h2 className="text-base font-bold text-[#101C2C]">
+        <details className="eco-surface px-4 home-area-fields">
+          <summary>
             {t.education.sensorVsLabTitle}
-          </h2>
+          </summary>
           <p className="text-sm leading-relaxed text-[#3D566B]">
             {t.education.sensorVsLabBody}
           </p>
-        </section>
+        </details>
       </div>
 
       <section className={`${panel} space-y-3`}>

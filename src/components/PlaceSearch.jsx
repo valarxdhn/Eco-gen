@@ -1,12 +1,13 @@
 "use client";
 import {useId,useState,useSyncExternalStore} from "react";
-import {savePlace,comparePage} from "@/lib/selectedPlace";
+import {Search} from "lucide-react";
+import {hasSavedPlace,savePlace,comparePage} from "@/lib/selectedPlace";
 
 const subscribe=()=>()=>{};
 const browserReady=()=>true;
 const serverReady=()=>false;
 
-export function PlaceSearch({value,onChange,options,onChoose,kn,placeholder,empty}) {
+export function PlaceSearch({value,onChange,options,onChoose,kn,placeholder,empty,compact=false}) {
   const id=useId();
   const ready=useSyncExternalStore(subscribe,browserReady,serverReady);
   const [index,setIndex]=useState(-1);
@@ -15,7 +16,8 @@ export function PlaceSearch({value,onChange,options,onChoose,kn,placeholder,empt
   function change(text){setIndex(-1);onChange(text)}
   function choose(place){setIndex(-1);onChoose(place)}
   return <>
-    <label className="eco-field">{kn?"ಜಿಲ್ಲೆ, ತಾಲ್ಲೂಕು ಅಥವಾ ಗ್ರಾಮದ ಹೆಸರಿನಿಂದ ಹುಡುಕಿ":"Search by district, taluk or village"}
+    <label className={compact?"eco-field home-search":"eco-field"}><span className={compact?"sr-only":undefined}>{kn?"ಜಿಲ್ಲೆ, ತಾಲ್ಲೂಕು ಅಥವಾ ಗ್ರಾಮದ ಹೆಸರಿನಿಂದ ಹುಡುಕಿ":"Search by district, taluk or village"}</span>
+      {compact && <Search size={20} aria-hidden="true"/>}
       <input className="eco-select w-full" role="combobox" aria-autocomplete="list" type="search"
         autoComplete="off" aria-expanded={open} aria-controls={id} aria-activedescendant={active}
         disabled={!ready} placeholder={ready?placeholder:(kn?"ಹುಡುಕಾಟ ಸಿದ್ಧವಾಗುತ್ತಿದೆ…":"Preparing search…")} value={value} onChange={e=>change(e.target.value)}
@@ -42,6 +44,7 @@ export function PlaceSearch({value,onChange,options,onChoose,kn,placeholder,empt
 }
 
 export function PlaceMemory({place,kn,onForget,samples}) {
+  const saved=useSyncExternalStore(subscribe,hasSavedPlace,serverReady);
   const [message,setMessage]=useState("");
   function compare(){
     const result=comparePage(place,samples,true);
@@ -54,14 +57,15 @@ export function PlaceMemory({place,kn,onForget,samples}) {
     setMessage(value?(kn?"ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ":"Saved on this device"):(kn?"ಉಳಿಸಿದ ಸ್ಥಳ ತೆರವುಗೊಂಡಿದೆ":"Saved place removed"));
     if(!value) onForget();
   }
+  if(!place.district && !saved && !message) return null;
   return <div className="flex flex-wrap gap-2 items-center">
     {place.district && <button className="eco-page-action" type="button" onClick={()=>update(place)}>{kn?"ಈ ಸಾಧನದಲ್ಲಿ ಸ್ಥಳ ಉಳಿಸಿ":"Remember this place on this device"}</button>}
-    <button type="button" className="eco-page-action" onClick={()=>update(null)}>{kn?"ಉಳಿಸಿದ ಸ್ಥಳ ಮರೆತುಬಿಡಿ":"Forget saved place"}</button>
+    {saved && <button type="button" className="eco-page-action" onClick={()=>update(null)}>{kn?"ಉಳಿಸಿದ ಸ್ಥಳ ಮರೆತುಬಿಡಿ":"Forget saved place"}</button>}
     {samples?.length>0 && <details>
       <summary>{kn?"ಹಿಂದಿನ ಪಟ್ಟಿಗೆ ಹೋಲಿಸಿ":"Changes since last comparison"}</summary>
       <p>{kn?"ಕಾಣುವ ಐದು ಮಾದರಿಗಳವರೆಗೆ ಮಾತ್ರ. ಹೊಸ ಪ್ರಕಟಣೆ, ತಿದ್ದುಪಡಿ ಅಥವಾ ಮರು ಆಮದು ಖಚಿತಪಡಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.":"Up to five displayed samples only. Changes in this list cannot establish new publication, correction or re-import."}</p>
       <button type="button" onClick={compare}>{kn?"ಹೋಲಿಸಿ ಈ ಪಟ್ಟಿಯನ್ನು ಸಾಧನದಲ್ಲಿ ಉಳಿಸಿ":"Compare and save this list on device"}</button>
     </details>}
-    <span role="status">{message}</span>
+    {message && <span role="status">{message}</span>}
   </div>;
 }

@@ -26,11 +26,15 @@ test("District scope and captured totals stay distinct",()=>{
   assert.equal(get("Bellary").progress.percentage.toFixed(1),"42.2");
   assert.equal(get("Ballari").progress.difference,2182);
   assert.equal(get("Mysore").samples.samples,12);
-  assert.equal(get("Dakshin Kannada").ground.quality.rows,23);
+  assert.equal(get("Dakshin Kannada").ground.quality.rows,732);
   assert.equal(get("Bagalkote").samples,null);
-  assert.equal(get("Bagalkote").ground,null);
+  assert.equal(get("Bagalkote").ground.levels.rows,2891);
+  assert.equal(get("Bagalkote").ground.quality.rows,272);
+  for(const [name,levels,quality] of [["Yadgir",2898,227],["Chikkaballapura",2027,174],["Ramanagara",2805,279],["Vijayanagar",3050,194]]) {
+    assert.deepEqual([get(name).ground.levels.rows,get(name).ground.quality.rows],[levels,quality]);
+  }
   assert.equal(districtRows.reduce((sum,r)=>sum+(r.samples?.samples??0),0),2035);
-  for(const type of ["levels","quality"])assert.equal(districtRows.reduce((sum,r)=>sum+(r.ground?.[type]?.rows??0),0),120);
+  for(const [type,total] of [["levels",123467],["quality",13007]])assert.equal(districtRows.reduce((sum,r)=>sum+(r.ground?.[type]?.rows??0),0),total);
 });
 test("Progress never fills missing observations or divides by zero",()=>{
   for(const pair of [[null,0],[0,5],[10,null],[10,-1]])assert.equal(progress(...pair),null);

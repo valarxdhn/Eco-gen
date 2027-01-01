@@ -35,6 +35,7 @@ try{
  }
  console.log("31 district panels and 124 links checked");
  await choose("Ballari");
+ await p.route("**/api/groundwater?summary=1*",r=>r.fulfill({status:503,body:""}));
  await p.reload();
  await article.waitFor();
  assert.equal(await article.getAttribute("data-district"),"190");
@@ -50,14 +51,18 @@ try{
    if(calls===1)await new Promise(done=>setTimeout(done,550));
    await route.fulfill({status:503,body:""}).catch(()=>{});
  });
- const check=article.locator("button");
+ const labPanel=article.locator("section").filter({hasText:"Published lab results"});
+ const check=labPanel.getByRole("button",{name:"Check published lab samples now"});
+ const groundwater=article.locator("section").filter({hasText:"Historical groundwater"});
+ await groundwater.getByText("Retry",{exact:true}).waitFor();
+ assert.ok((await groundwater.innerText()).includes("Could not refresh totals"));
  await check.click();
  await choose("Mysuru");
  await p.waitForTimeout(800);
- assert.ok(!(await article.innerText()).includes("Retry"));
+ assert.ok(!(await labPanel.innerText()).includes("Retry"));
  await check.click();
- await article.getByText("Retry",{exact:true}).click();
- await article.getByText("Retry",{exact:true}).waitFor();
+ await labPanel.getByText("Retry",{exact:true}).click();
+ await labPanel.getByText("Retry",{exact:true}).waitFor();
  assert.equal(calls,3);
  await choose("Dakshina Kannada");
  for(const lang of ["en","kn"]){

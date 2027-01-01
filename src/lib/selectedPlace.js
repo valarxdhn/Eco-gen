@@ -3,6 +3,10 @@ import {placeKey} from "./citizenPlaces.js";
 
 const key = "ecogene:public-area:v1";
 
+export function hasSavedPlace() {
+  try { return Boolean(localStorage.getItem(key)); } catch { return false; }
+}
+
 export function readPlace() {
   try {
     const values = JSON.parse(sessionStorage.getItem(key) ?? localStorage.getItem(key));

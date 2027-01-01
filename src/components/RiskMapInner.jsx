@@ -29,7 +29,7 @@ function clusterPins(pins, zoom) {
   return result;
 }
 
-export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, userLocation, userLocationLabel = "Your location", label = "Water monitoring, OSM infrastructure, and community spatial map" }) {
+export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, onConfirmPoint, onCancelPoint, confirmLabel, cancelLabel, userLocation, userLocationLabel = "Your location", label = "Water monitoring, OSM infrastructure, and community spatial map" }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const layerRef = useRef(null);
@@ -98,6 +98,7 @@ export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, userL
   useEffect(() => {
     if (!layerRef.current || !mapRef.current) return;
     layerRef.current.clearLayers();
+    if (userLocation?.picking) { fittedExtent.current = ""; return; }
 
     const map = mapRef.current;
     const signature = extent?.toBBoxString() || "";
@@ -162,6 +163,13 @@ export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, userL
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !userLocation) return;
+    if (userLocation.picking) {
+      map.fitBounds([[11.5,74],[18.5,78.7]], {animate:false});
+      const zoomToPoint = event => map.setView(event.latlng, Math.min(18,map.getZoom()+2), {animate:false});
+      map.on("click",zoomToPoint);
+      containerRef.current?.focus();
+      return () => {map.off("click",zoomToPoint);};
+    }
     const { point } = userLocation;
     const marker = L.marker(point, {
       icon: L.divIcon({ className: "eco-user-location", iconSize: [19, 19], iconAnchor: [9.5, 9.5] }),
@@ -176,18 +184,25 @@ export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, userL
   }, [userLocation, userLocationLabel]);
 
   useEffect(() => {
-    if (!userLocation) return;
+    if (!userLocation || userLocation.picking) return;
+    if (userLocation.overview && extent) {
+      mapRef.current?.fitBounds(L.latLngBounds(extent.getSouthWest(),extent.getNorthEast()).extend(userLocation.point),
+        { padding: [28,28], maxZoom: 15, animate: false });
+      return;
+    }
     const zoom = userLocation.accuracy > 1500 ? 11 : userLocation.accuracy > 250 ? 13 : 15;
     mapRef.current?.setView(userLocation.point, zoom, { animate: false });
-  }, [userLocation]);
+  }, [userLocation, extent]);
 
   return (
+    <>
     <div className="relative">
       <div
         ref={containerRef}
         className="eco-map"
         aria-label={label}
       />
+      {userLocation?.picking && <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/90 text-3xl leading-none text-green-950">⊕</span>}
       {tileStatus === "loading" && (
         <div className="pointer-events-none absolute top-3 right-3 z-[400] rounded border border-[#D5E0E8] bg-white/95 px-2.5 py-1 text-xs text-[#3D566B]">
           Loading OpenStreetMap tiles...
@@ -202,5 +217,13 @@ export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, userL
         </div>
       )}
     </div>
+    {userLocation?.picking && <div className="my-3 flex flex-wrap gap-2">
+      <button type="button" className="eco-page-action" disabled={tileStatus !== "ready"} onClick={()=>{
+        const centre = mapRef.current.getCenter().wrap();
+        onConfirmPoint([centre.lat,centre.lng]);
+      }}>{confirmLabel}</button>
+      <button type="button" className="eco-page-action" onClick={onCancelPoint}>{cancelLabel}</button>
+    </div>}
+    </>
   );
 }

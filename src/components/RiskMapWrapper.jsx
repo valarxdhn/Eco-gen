@@ -101,7 +101,7 @@ export function RiskMapWrapper() {
         try {
           const cached = cache.current.get(url);
           if (cached && Date.now()-cached.time < 60000) {apply(cached.data); return;}
-          const response = await fetch(url,{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(14000)])});
+          const response = await fetch(url,{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(url.startsWith("/api/groundwater") ? 22000 : 14000)])});
           if (!response.ok) throw Error();
           const data = await response.json();
           if (controller.signal.aborted) return;
@@ -382,10 +382,8 @@ export function RiskMapWrapper() {
       </div>
 
       {/* OSM × JJM-WQMIS Village Matching Panel */}
-      <section className="rounded-lg border border-[#D5E0E8] bg-white p-5 shadow-xs space-y-2 text-xs">
-        <h2 className="text-sm font-bold text-[#101C2C]">
-          <Label>OpenStreetMap × JJM-WQMIS Village Association</Label>
-        </h2>
+      <details className="eco-surface home-area-fields px-4 text-sm">
+        <summary><Label>OpenStreetMap × JJM-WQMIS Village Association</Label></summary>
         <p className="text-[#3D566B]">
           <Label>Matched by verified village code or village + district name only. A nearby OSM well is never assumed to be the exact source of a lab sample.</Label>
         </p>
@@ -398,7 +396,7 @@ export function RiskMapWrapper() {
             {wqmisCorr.unmatchedWqmis?.length || 0}
           </div>
         </div>}
-      </section>
+      </details>
     </div>
   );
 }

@@ -156,7 +156,8 @@ export default function EcoGeneChat({ district = "", block="", village="" }) {
       </div>
       {!messages.length && (
         <div className={styles.welcome}>
-          <h3>{t("Understand Your Environment Better.", "ನಿಮ್ಮ ಪರಿಸರವನ್ನು ಇನ್ನಷ್ಟು ಚೆನ್ನಾಗಿ ತಿಳಿಯಿರಿ.")}</h3>
+          <details className="home-area-fields">
+            <summary>{t("Try a suggested question","ಉದಾಹರಣೆ ಪ್ರಶ್ನೆಗಳನ್ನು ನೋಡಿ")}</summary>
           <div className={styles.prompts}>
             {[
               [Droplets, t("What is pollution?", "ಮಾಲಿನ್ಯ ಎಂದರೇನು?")],
@@ -170,6 +171,7 @@ export default function EcoGeneChat({ district = "", block="", village="" }) {
               </button>
             ))}
           </div>
+          </details>
         </div>
       )}
       <form className={styles.composer} onSubmit={send}>

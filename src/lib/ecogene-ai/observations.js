@@ -24,7 +24,7 @@ export function groundwaterRecords(facts, area, parameter) {
     ).map(p => ({
       location:row.station.station_name, district:area.district, date:date.slice(0,10),
       parameter:p.parameter_name, value:p.measured_value, unit:p.unit, source:"CGWB / NWDP",
-      reference:facts.sources?.[kind]?.link
+      reference:facts.sources?.[kind]?.resources?.find(r=>r.id===row.dataset_id)?.link ?? facts.sources?.[kind]?.link
     }));
   }).slice(0,3);
 }

@@ -40,6 +40,29 @@ function CheckSamples({district,t}){
   </div>;
 }
 
+function GroundwaterCounts({district,t,n}){
+  const [state,setState]=useState(null);
+  const [attempt,retry]=useState(0);
+  useEffect(()=>{
+    const control=new AbortController();
+    const timer=setTimeout(async()=>{
+      try{
+        const res=await fetch("/api/groundwater?summary=1&district="+encodeURIComponent(district),{signal:control.signal});
+        if(!res.ok) throw Error();
+        const payload=await res.json();
+        if(![payload.levelTotal,payload.qualityTotal].every(x=>Number.isSafeInteger(x)&&x>=0))throw Error();
+        if(!control.signal.aborted)setState(payload);
+      }catch{if(!control.signal.aborted)setState({error:true});}
+    },250);
+    return ()=>{clearTimeout(timer);control.abort()};
+  },[district,attempt]);
+  if(!state)return <p role="status">{t("Checking published totals…","ಪ್ರಕಟಿತ ದಾಖಲೆಗಳ ಸಂಖ್ಯೆ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…")}</p>;
+  if(state.error)return <p role="status">{t("Could not refresh totals. Dated records below.","ಒಟ್ಟು ಸಂಖ್ಯೆ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ಹಿಂದಿನ ದಾಖಲೆಗಳನ್ನು ಕೆಳಗೆ ನೋಡಿ.")} <button className={action} onClick={()=>{setState(null);retry(a=>a+1)}}><Label>Retry</Label></button></p>;
+  return <p role="status" className="font-semibold">
+    {state.lastSync?t("Local archive","ಸ್ಥಳೀಯ ಸಂಗ್ರಹ"):t("Published totals","ಪ್ರಕಟಿತ ದಾಖಲೆಗಳ ಒಟ್ಟು ಸಂಖ್ಯೆ")} · {t("Levels","ಮಟ್ಟ")} {n(state.levelTotal)} · {t("Chemistry","ರಾಸಾಯನಿಕ ಪರೀಕ್ಷೆಗಳು")} {n(state.qualityTotal)}
+  </p>;
+}
+
 export function DistrictOverview({row:r,meta,kn}){
   const t=(en,ka)=>kn?ka:en;
   const n=x=>x==null?"—":x.toLocaleString(kn?"kn-IN":"en-IN");
@@ -107,12 +130,14 @@ export function DistrictOverview({row:r,meta,kn}){
       </section>
       <section className={card}>
         <h3 className="eco-card-title">{t("Historical groundwater","ಹಿಂದಿನ ಅಂತರ್ಜಲ ಮಾಹಿತಿ")}</h3>
-        <p>NWDP · {t("Snapshot","ದಾಖಲಿಸಿದ ದಿನಾಂಕ")} <LocalDay value={meta.evidenceDay}/></p>
+        <GroundwaterCounts district={r.name} t={t} n={n}/>
+        <p>{t("Older CGWB records are grouped by present district where the recorded block identifies it. Other records retain the source district.","ಹಳೆಯ CGWB ದಾಖಲೆಗಳಲ್ಲಿ ತಾಲ್ಲೂಕು ಸ್ಪಷ್ಟವಾಗಿದ್ದರೆ ಇಂದಿನ ಜಿಲ್ಲೆಯಡಿ ತೋರಿಸಲಾಗಿದೆ. ಉಳಿದವು ಮೂಲ ದಾಖಲೆಯ ಜಿಲ್ಲೆಯಲ್ಲೇ ಇವೆ.")}</p>
+        <p>CGWB / NWDP · {t("Snapshot","ದಾಖಲಿಸಿದ ದಿನಾಂಕ")} <LocalDay value={meta.evidenceDay}/></p>
         {["levels","quality"].map(key=>{
           const data=r.ground?.[key], last=data?.last;
           return <div key={key}><Link prefetch={false} className={action} href={"/groundwater"+q+"&dataset="+key}>{key==="levels"?t("Water levels","ಅಂತರ್ಜಲ ಮಟ್ಟ"):t("Chemistry","ರಾಸಾಯನಿಕ ಗುಣಗಳು")}</Link>
-            {data?<><p>{t("Observations","ಮಾಪನಗಳು")} {n(data.rows)} · {t("Stations","ಕೇಂದ್ರಗಳು")} {n(data.stations)}</p>
-              <p>{last.station} · <LocalDay value={last.date}/> · <Label>{last.name}</Label> {last.value} {last.unit!==last.name&&last.unit}</p></>:<p>{t("No record in this archive.","ಈ ಸಂಗ್ರಹದಲ್ಲಿ ದಾಖಲೆ ಲಭ್ಯವಿಲ್ಲ.")}</p>}</div>;
+            {data?<><p>{t("Observations","ಮಾಪನಗಳು")} {n(data.rows)} · {t("Station IDs","ಮಾಪನ ಕೇಂದ್ರಗಳ ಗುರುತುಗಳು")} {n(data.stations)}</p>
+              <p>{last.station} · <LocalDay value={last.date}/> · <Label>{last.name}</Label> {last.value} {last.unit!==last.name&&last.unit}</p></>:<p>{t("No record labelled with this district in the snapshot. Older district boundaries may differ.","ಈ ದಿನಾಂಕದ ಸಂಗ್ರಹದಲ್ಲಿ ಈ ಜಿಲ್ಲೆಯ ಹೆಸರಿನಲ್ಲಿ ದಾಖಲೆ ಇಲ್ಲ. ಹಿಂದಿನ ಜಿಲ್ಲಾ ಗಡಿಗಳು ಬೇರೆಯಾಗಿರಬಹುದು.")}</p>}</div>;
         })}
         <p>{t("Water depth cannot tell you whether water is drinkable.","ನೀರಿನ ಆಳದಿಂದ ಕುಡಿಯಲು ಯೋಗ್ಯವೇ ಎಂದು ತಿಳಿಯದು.")}</p>
       </section>

@@ -96,17 +96,19 @@ function GroundwaterCharts({ data, type, stationId, onStationChange }) {
     JSON.stringify([p.parameter_name, p.unit]) === selected && Number.isFinite(p.measured_value)
   ).map((p) => datePoint(row.sample_collection_date, p.measured_value)));
   const annual = annualStationMeans(districtLevels, month);
+  const totalLabel=value=>value!=null ? displayCount(value) :
+    data.recent && !data.countsFailed ? (kn?"ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತಿದೆ…":"Counting…") : (kn?"ಲಭ್ಯವಿಲ್ಲ":"Unavailable");
 
   return (
     <>
       <dl className="mt-4 grid grid-cols-2 gap-3">
         {showLevels && <div className="eco-figure">
           <dt className="text-sm text-[#50665c]"><Label>Level observations</Label></dt>
-          <dd className="eco-metric-number">{displayCount(data.levelTotal)}</dd>
+          <dd className="eco-metric-number">{totalLabel(data.levelTotal)}</dd>
         </div>}
-        {showQuality && <div className="eco-figure"><dt className="text-sm text-[#50665c]"><Label>Chemistry samples</Label></dt><dd className="eco-metric-number">{displayCount(data.qualityTotal)}</dd></div>}
+        {showQuality && <div className="eco-figure"><dt className="text-sm text-[#50665c]"><Label>Chemistry samples</Label></dt><dd className="eco-metric-number">{totalLabel(data.qualityTotal)}</dd></div>}
       </dl>
-      {(data.levelTotal > level.length || data.qualityTotal > quality.length) &&
+      {(data.recent || data.levelTotal > level.length || data.qualityTotal > quality.length) &&
         <p className="mt-2 text-sm"><Label>Charts and station counts show the most recent records returned for this view.</Label></p>}
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
         {showLevels && <div className="min-w-0">
@@ -187,7 +189,7 @@ export function GroundwaterDashboard({ data, state, type, stationId, onStationCh
       {state.error && <p role="alert" className="mt-2 text-sm text-red-800">{state.error}</p>}
       {data && <>
         <div className="flex flex-wrap gap-x-5">
-          {type !== "quality" && <SourceNote link={data.sources.level.link} label="Level dataset" />}
+          {type !== "quality" && (data.sources.level.resources || [data.sources.level]).map(r=><SourceNote key={r.link} link={r.link} label={r.title || "Level dataset"}/>)}
           {type !== "levels" && <SourceNote link={data.sources.quality.link} label="Chemistry dataset" />}
         </div>
         {type !== "quality" && data.levels === null && <p role="alert" className="text-sm text-red-800"><Label>Level observations could not be loaded.</Label></p>}
