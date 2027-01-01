@@ -1,5 +1,6 @@
 "use client";
 
+import { ReportTracker } from "./ReportTracker";
 import {Label} from "@/context/LanguageContext";
 import { submission, enqueue, reconcileQueue } from "@/lib/submission";
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
@@ -46,6 +47,7 @@ function writeOfflineQueue(items) {
 
 export function ReportsClient({ blocks, initialDistrict="" }) {
   const { lang, t } = useLanguage();
+  const [issued, setIssued] = useState([]);
   const [reports, setReports] = useState([]);
   const [offlineQueue, setOfflineQueue] = useState([]);
   const [listFailed,setListFailed]=useState(false);
@@ -134,7 +136,9 @@ export function ReportsClient({ blocks, initialDistrict="" }) {
             continue;
           }
           if (!res.ok) throw Error();
-          const receipt=(await res.json()).report?.id;
+          const result = await res.json();
+          const receipt = result.report?.id;
+          if (receipt && result.trackingCode) setIssued(prev => [result.trackingCode, ...prev]);
           if (!receipt) throw Error();
           delivered.add(item.submission_id);
           receipts.push(receipt);
@@ -286,6 +290,7 @@ export function ReportsClient({ blocks, initialDistrict="" }) {
       setImageFile(null);
       if (imageInput.current) imageInput.current.value = "";
       pending.current = null;
+      if (json.trackingCode) setIssued(prev => [json.trackingCode, ...prev]);
       setReceipt(current ? { ...current, delivery: json.delivery, id: json.report.id } : null);
       setSuccessMsg(t.reports.successOnline + " · ID " + json.report.id);
       await loadReports();
@@ -320,6 +325,8 @@ export function ReportsClient({ blocks, initialDistrict="" }) {
 
 
       </div>
+
+      <ReportTracker issued={issued} kn={kn} />
 
       {offlineQueue.length > 0 && (
         <div
@@ -364,7 +371,7 @@ export function ReportsClient({ blocks, initialDistrict="" }) {
           )}
 
           {receipt && <section className="mb-4 rounded-lg border p-4 text-sm break-words" role="status">
-            <strong>EcoGene · {receipt.id}</strong>
+            <strong>{kn?"ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ":"Reference ID"} · {receipt.id}</strong>
             <p>{kn ? (receipt.delivery==="accepted"?"ಇಮೇಲ್ ಕಳುಹಿಸಲು ಸ್ವೀಕರಿಸಲಾಗಿದೆ. ಸರ್ಕಾರಿ ನೋಂದಣಿ ಖಚಿತವಾಗಿಲ್ಲ.":receipt.delivery==="unknown"?"ಇಮೇಲ್ ತಲುಪಿದೆಯೇ ತಿಳಿದಿಲ್ಲ. ಮತ್ತೆ ಕಳುಹಿಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ.":"EcoGene ವರದಿ ಉಳಿಸಿದೆ. ಇಲಾಖೆಗೆ ಕಳುಹಿಸಲು ಇಮೇಲ್ ಆ್ಯಪ್ ತೆರೆದು ಕಳುಹಿಸಿ.") : receipt.delivery === "accepted" ? "Email accepted for delivery. Government registration is unconfirmed." :
               receipt.delivery === "unknown" ? "Delivery status unknown. Check before sending again." :
               "EcoGene saved your report. To email the department, open your email app and press Send."}</p>
@@ -540,7 +547,7 @@ export function ReportsClient({ blocks, initialDistrict="" }) {
 
         <section className="eco-surface p-5 xl:col-span-3">
           <h2 className="text-base font-semibold text-[#101C2C] mb-4">
-            {t.reports.listTitle} ({reports.length})
+            {kn ? "ಸಾರ್ವಜನಿಕ ವರದಿಗಳು" : "Public reports"}{reports.length > 0 && " (" + reports.length + ")"}
           </h2>
         <Link
           href="/brief"
@@ -558,7 +565,7 @@ export function ReportsClient({ blocks, initialDistrict="" }) {
               <button type="button" className="eco-page-action" onClick={loadReports}>{kn?"ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ":"Retry"}</button>
             </div>
           ) : reports.length === 0 ? (
-            <p className="eco-feedback" role="status">{(lang === "kn" ? "ವರದಿಗಳು ಪರಿಶೀಲನೆಗಾಗಿ ಖಾಸಗಿಯಾಗಿ ಉಳಿಯುತ್ತವೆ. ಇಲ್ಲಿ ವರದಿಗಳ ಸಾರಾಂಶಗಳನ್ನು ಪ್ರಕಟಿಸುವ ಸೌಲಭ್ಯ ಸದ್ಯ ಲಭ್ಯವಿಲ್ಲ. ನಿಮ್ಮ ರಸೀದಿ ಸಂಖ್ಯೆಯನ್ನು ಉಳಿಸಿಕೊಳ್ಳಿ." : "Reports are submitted privately for review. Public summaries are currently disabled. Keep your receipt ID.")}</p>
+            <p className="eco-feedback" role="status">{(lang === "kn" ? "ವರದಿಗಳು ಪರಿಶೀಲನೆಗಾಗಿ ಖಾಸಗಿಯಾಗಿ ಉಳಿಯುತ್ತವೆ. ಇಲ್ಲಿ ವರದಿಗಳ ಸಾರಾಂಶಗಳನ್ನು ಪ್ರಕಟಿಸುವ ಸೌಲಭ್ಯ ಸದ್ಯ ಲಭ್ಯವಿಲ್ಲ. ನಿಮ್ಮ ಖಾಸಗಿ ಕೋಡ್ ಬಳಸಿ ಮೇಲಿನ ವಿಭಾಗದಲ್ಲಿ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ." : "Reports are submitted privately for review. Public summaries are currently disabled. Use your private tracking code above to check progress.")}</p>
           ) : (
             <ul className="space-y-4">
               {reports.map((rep) => (

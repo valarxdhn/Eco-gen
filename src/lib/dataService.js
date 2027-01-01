@@ -358,9 +358,14 @@ export async function updateAlertStatus(id, status, actor, publiclyApproved) {
   return store.alerts[idx];
 }
 
+// Share in-memory demo submissions across route bundles without persisting personal details.
+function demoReports() {
+  return globalThis.__ecogeneDemoReports ??= [...demoCommunityReports];
+}
+
 export async function listReports({ status } = {}) {
   if (isDemoDataMode()) {
-    let rows = [...demoCommunityReports];
+    let rows = [...demoReports()];
     if (status) rows = rows.filter((r) => r.status === status);
     rows.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
     return rows;
@@ -404,12 +409,20 @@ export async function createReport({ submission_id, ...payload }) {
       source_type: "demo",
       verification_status: "simulated",
     };
-    demoCommunityReports.unshift(demoRecord);
+    demoReports().unshift(demoRecord);
     return demoRecord;
   }
 
   const { data, error } = await requireAdminSupabaseClient().from("community_reports")
     .insert(record).select("id,status").single();
+  if (error) throw error;
+  return data;
+}
+
+export async function readReportProgress(id) {
+  if (isDemoDataMode()) return demoReports().find(row => row.id === id);
+  const { data, error } = await requireAdminSupabaseClient().from("community_reports")
+    .select("status,created_at,reviewed_at").eq("id", id).maybeSingle();
   if (error) throw error;
   return data;
 }
@@ -424,16 +437,17 @@ export async function updateReportModeration(id, { status, review_notes, publicl
     reviewed_at: new Date().toISOString(),
   };
   if (isDemoDataMode()) {
-    const idx = demoCommunityReports.findIndex((r) => r.id === id);
+    const reports = demoReports();
+    const idx = reports.findIndex((r) => r.id === id);
     if (idx === -1) return null;
-    demoCommunityReports[idx] = {
-      ...demoCommunityReports[idx],
+    reports[idx] = {
+      ...reports[idx],
       ...patch,
       is_demo: true,
       source_type: "demo",
       verification_status: "simulated",
     };
-    return demoCommunityReports[idx];
+    return reports[idx];
   }
 
   if (isSupabaseConfigured()) {
