@@ -120,13 +120,20 @@ export async function upsertOsmInfrastructure(records = []) {
   };
 }
 
-export async function listOsmInfrastructure({
+export async function listOsmInfrastructure(options) {
+  return (await osmInfrastructurePage(options)).infrastructure;
+}
+
+export async function osmInfrastructurePage({
+  page = 1,
   state,
   district,
   infrastructureType,
   limit = 500,
   publicOnly = false,
 } = {}) {
+  const size = Math.min(2000, Number(limit) || 500);
+  const start = (page - 1) * size;
   if (isDemoDataMode()) {
     let rows = [...demoInfrastructure];
     if (publicOnly) rows = rows.filter(row => inKarnataka(row, district));
@@ -135,19 +142,18 @@ export async function listOsmInfrastructure({
       if (district) rows = rows.filter((r) => r.district?.toLowerCase().includes(district.toLowerCase()));
     }
     if (infrastructureType) rows = rows.filter((r) => r.infrastructure_type === infrastructureType);
-    return rows.slice(0, Math.min(2000, Number(limit) || 500));
+    return { infrastructure: rows.slice(start, start + size), total: rows.length };
   }
-  let rows = [];
-
   {
     const admin = requireAdminSupabaseClient();
     let query = admin
       .from("osm_water_infrastructure")
       .select(publicOnly
         ? "id,osm_id,osm_type,name,infrastructure_type,latitude,longitude,village,gram_panchayat,block,district,state,source,retrieved_at"
-        : "*")
+        : "*", { count: "exact" })
       .order("retrieved_at", { ascending: false })
-      .limit(Math.min(2000, Number(limit) || 500));
+      .order("id")
+      .range(start, start + size - 1);
 
     if (publicOnly) {
       query = scopeKarnatakaQuery(query, { district }).not("latitude", "is", null).not("longitude", "is", null)
@@ -158,12 +164,11 @@ export async function listOsmInfrastructure({
     }
     if (infrastructureType) query = query.eq("infrastructure_type", infrastructureType);
 
-    const { data, error } = await query;
+    const { data, count, error } = await query;
     if (error) throw error;
-    rows = data || [];
+    if (!Number.isSafeInteger(count)) throw new Error("Infrastructure count unavailable");
+    return { infrastructure: data || [], total: count };
   }
-
-  return rows;
 }
 
 /**

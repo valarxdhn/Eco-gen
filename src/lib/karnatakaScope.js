@@ -18,6 +18,7 @@ const districts = [
   ["Shivamogga", "Shimoga"], ["Tumakuru", "Tumkur"], ["Udupi"], ["Uttara Kannada"],
   ["Vijayanagar", "Vijayanagara"], ["Vijayapura", "Bijapur"], ["Yadgir"],
 ];
+export const districtNames = districts.map(([name]) => name);
 const lower = (value) => typeof value === "string" ? value.toLowerCase() : "";
 const districtByLabel = new Map(districts.flatMap(group => group.map(label => [lower(label), group])));
 

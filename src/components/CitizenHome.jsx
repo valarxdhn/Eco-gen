@@ -809,6 +809,9 @@ export function CitizenHome({ districts, view="home" }) {
           </select>
         </label>
         </div>
+        {map && !picking && <Link className="eco-page-action" href={"/research/map?layer=infrastructure" + (district ? "&district=" + encodeURIComponent(district) : "")}>
+          {t("Explore water infrastructure", "ನೀರಿನ ಮೂಲಸೌಕರ್ಯಗಳ ನಕ್ಷೆ ನೋಡಿ")} <ArrowRight aria-hidden="true" size={16}/>
+        </Link>}
         {layer === "reservoir" && <p>{t("Verified dam locations. Coverage is partial. Water levels are unavailable on this layer.","ದೃಢೀಕರಿಸಿದ ಅಣೆಕಟ್ಟು ಸ್ಥಳಗಳು. ಕೆಲವು ಸ್ಥಳಗಳ ಮಾಹಿತಿ ಮಾತ್ರ ಲಭ್ಯ. ಈ ಪದರದಲ್ಲಿ ನೀರಿನ ಮಟ್ಟ ಲಭ್ಯವಿಲ್ಲ.")}</p>}
         {picking && <p className="my-3" role="status">{t(
           "Tap the map to zoom in. Drag or use arrow keys to centre the crosshair on your area, then confirm below.",
