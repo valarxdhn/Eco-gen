@@ -58,8 +58,10 @@ export const readGroundwaterSeries=publicSeriesReader();
 // Separate caches prevent count-free pages from satisfying exact summary requests.
 export const readRecentGroundwater=publicSeriesReader({capacity:2,requireCount:false});
 
-export function groundwaterViewUrl(district,type) {
-  if(district) return "/api/groundwater?district="+encodeURIComponent(district);
+export function groundwaterViewUrl(district,type,block="",village="") {
+  if(district) return "/api/groundwater?district="+encodeURIComponent(district)
+    + (block ? "&block="+encodeURIComponent(block) : "")
+    + (village ? "&village="+encodeURIComponent(village) : "");
   const dataset=type==="levels"?"level":type==="quality"?"quality":null;
   return "/api/groundwater?recent=1"+(dataset?"&dataset="+dataset:"");
 }

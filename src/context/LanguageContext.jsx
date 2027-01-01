@@ -1,8 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { TRANSLATIONS } from "@/lib/i18n";
+import { SUPPORTED_LANGUAGES, TRANSLATIONS } from "@/lib/i18n";
 
+const supported = new Set(SUPPORTED_LANGUAGES.map(item => item.code));
 const STORAGE_KEY = "ecogene_lang";
 const LanguageContext = createContext({
   lang: "en",
@@ -17,8 +18,10 @@ export function LanguageProvider({ children }) {
     const id = setTimeout(() => {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved && TRANSLATIONS[saved]) {
+        if (supported.has(saved)) {
           setLangState(saved);
+        } else if (saved) {
+          localStorage.removeItem(STORAGE_KEY);
         }
       } catch {
         // Ignore storage errors
@@ -28,7 +31,7 @@ export function LanguageProvider({ children }) {
   }, []);
 
   const setLang = useCallback((nextLang) => {
-    if (!TRANSLATIONS[nextLang]) return;
+    if (!supported.has(nextLang)) return;
     setLangState(nextLang);
     try {
       localStorage.setItem(STORAGE_KEY, nextLang);

@@ -1,5 +1,6 @@
 "use client";
 
+import { groundwaterViewUrl } from "@/lib/groundwaterReads";
 import { requestDeviceLocation } from "@/lib/deviceLocation";
 import {matchesFilters} from "@/lib/sampleExport";
 import {ObservationInfo} from "./ObservationInfo";
@@ -12,7 +13,7 @@ import {isReleased,remember,unavailable,retainGroundwater} from "@/lib/citizenAv
 import { AreaAlerts } from "./AreaAlerts";
 import { reservoirSites } from "@/data/reservoirSites";
 import { inKarnataka } from "@/lib/karnatakaScope";
-import { placeDirectory, findPlaces, placeKey } from "@/lib/citizenPlaces";
+import { loadPlaceDirectory, placeDirectory, placeKey } from "@/lib/citizenPlaces";
 import { distanceKm } from "@/lib/citizenWater";
 import Image from "next/image";
 import Link from "next/link";
@@ -181,7 +182,12 @@ export function CitizenHome({ districts, view="home" }) {
     [gpsState, GS] = useState(""),
     [layer, L] = useState("levels"),
     [selected, P] = useState(null);
-  const [search, setSearch] = useState("");
+  const searchInput=useRef(null);
+  const [searching,setSearching]=useState(false);
+  function clearSearch(){
+    searchInput.current?.clear();
+    setSearching(false);
+  }
   const [question, Q] = useState(""),
     [asked, A] = useState("");
   const locationRequest = useRef(null);
@@ -203,7 +209,7 @@ export function CitizenHome({ districts, view="home" }) {
     true,
   );
   const ground = useFeed(
-    alertsPage ? null : gps ? "/api/groundwater" : district ? "/api/groundwater" + suffix + "&block=" + encodeURIComponent(block) + "&village=" + encodeURIComponent(village) :
+    alertsPage ? null : gps ? "/api/groundwater" : district ? groundwaterViewUrl(district,layer,block,village) :
       !map ? null : layer === "quality" ? "/api/groundwater?recent=1&dataset=quality" :
       layer === "levels" ? "/api/groundwater?recent=1&dataset=level" : null,
   );
@@ -217,20 +223,19 @@ export function CitizenHome({ districts, view="home" }) {
   const [directoryFailed, setDirectoryFailed] = useState(false);
   useEffect(() => {
     if (!directoryNeeded) return;
-    const controller = new AbortController();
-    fetch("/data/karnataka-places.json", { signal: AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]) })
-      .then(response => {
-        if (!response.ok) throw new Error("Place directory unavailable");
-        return response.json();
-      })
-      .then(data => { if (!controller.signal.aborted) setDirectory(data.districts); })
-      .catch(() => { if (!controller.signal.aborted) setDirectoryFailed(true); });
-    return () => controller.abort();
-  }, [directoryNeeded, directoryAttempt]);
+    let active = true;
+    loadPlaceDirectory(districts,additionalPlaces)
+      .then(data=>{if(active) setDirectory(data);})
+      .catch(()=>{if(active) setDirectoryFailed(true);});
+    return ()=>{active=false;};
+  }, [directoryNeeded, directoryAttempt, districts]);
   const rows = water.data?.samples || EMPTY;
   const flaggedRows = flagged.data?.samples || EMPTY;
-  const places = useMemo(() => placeDirectory(directory, districts, district,
-    [...rows.map(row => row.locations), ...flaggedRows], additionalPlaces), [directory, districts, district, rows, flaggedRows]);
+  const places = useMemo(() => {
+    const samples=[...rows.map(row=>row.locations), ...flaggedRows];
+    return directory ? directory.withSamples(district,samples) :
+      placeDirectory(null,districts,district,samples,additionalPlaces);
+  },[directory,districts,district,rows,flaggedRows]);
   const restoring = useRef(true);
   const [invalidSaved,setInvalidSaved]=useState(false);
   function applyArea(values) {
@@ -262,9 +267,12 @@ export function CitizenHome({ districts, view="home" }) {
     return ()=>clearTimeout(timer);
   },[directory,directoryFailed,places]);
   const districtPlaces = useMemo(() => places.filter(place => place.district === draftDistrict), [places, draftDistrict]);
-  const blocks = districtPlaces.filter(place => place.block && !place.village).map(place => place.block).sort();
-  const villages = districtPlaces.filter(place => place.village && (!draftBlock || placeKey(place.block) === placeKey(draftBlock)))
-    .sort((a, b) => a.village.localeCompare(b.village));
+  const blocks = useMemo(()=>districtPlaces.filter(place => place.block && !place.village).map(place => place.block).sort(),[districtPlaces]);
+  const villages = useMemo(()=>districtPlaces.filter(place => place.village && (!draftBlock || placeKey(place.block) === placeKey(draftBlock)))
+    .sort((a, b) => a.village.localeCompare(b.village)),[districtPlaces,draftBlock]);
+  const villageOptions = useMemo(()=>villages.map(place => (
+    <option key={place.id} value={place.id}>{kn && place.native ? place.native : place.village}{!draftBlock && place.block ? " · " + place.block : ""}</option>
+  )),[villages,kn,draftBlock]);
   const villageId = draftVillage ? placeKey([draftVillage, draftBlock, draftDistrict].filter(Boolean).join(" · ")) : "";
   function matchesArea(area) {
     return (!block || placeKey(area?.block) === placeKey(block)) &&
@@ -330,7 +338,7 @@ export function CitizenHome({ districts, view="home" }) {
     "ಈ ಅಳತೆಗಳು ಮಾದರಿ ಪಡೆದ ಸ್ಥಳಕ್ಕೆ ಸಂಬಂಧಿಸಿವೆ. ನಿಮ್ಮ ಮನೆಯ ನೀರನ್ನು ಪರಿಶೀಲಿಸಲು ಪ್ರತ್ಯೇಕ ಪರೀಕ್ಷೆ ಅಗತ್ಯ.",
   );
   function choose(d) {
-    setSearch("");
+    clearSearch();
     D(d);
     B("");
     V("");
@@ -349,7 +357,6 @@ export function CitizenHome({ districts, view="home" }) {
     clearReportMode();
     applyArea(["","",""]);
   }
-  const matches = findPlaces(places, search, home ? "" : draftDistrict);
   function cancelGpsSearch() {
     cancelLocation();
     GS("");
@@ -513,13 +520,13 @@ export function CitizenHome({ districts, view="home" }) {
         <h2><MapPin aria-hidden="true" size={22} />{home ? t("Find a location","ಸ್ಥಳವನ್ನು ಹುಡುಕಿ") : t("Search for a place", "ಸ್ಥಳವನ್ನು ಹುಡುಕಿ")}</h2>
         <form onSubmit={event => {
           event.preventDefault();
-          if (!draftDistrict || search.trim() || (draftDistrict === district && draftBlock === block && draftVillage === village)) return;
+          if (!draftDistrict || searching || (draftDistrict === district && draftBlock === block && draftVillage === village)) return;
           cancelLocation();
           clearReportMode();
           applyArea([draftDistrict, draftBlock, draftVillage]);
         }}>
-        <PlaceSearch compact={home} value={search} options={matches} kn={kn} placeholder={home ? t("District, taluk or village","ಜಿಲ್ಲೆ, ತಾಲ್ಲೂಕು, ಗ್ರಾಮ") : t("Search by name","ಹೆಸರಿನಿಂದ ಹುಡುಕಿ")}
-          onChange={text=>{cancelGpsSearch();setDirectoryNeeded(true);setSearch(text)}}
+        <PlaceSearch ref={searchInput} compact={home} places={places} district={home?"":draftDistrict} kn={kn} placeholder={home ? t("District, taluk or village","ಜಿಲ್ಲೆ, ತಾಲ್ಲೂಕು, ಗ್ರಾಮ") : t("Search by name","ಹೆಸರಿನಿಂದ ಹುಡುಕಿ")}
+          onChange={active=>{cancelGpsSearch();setDirectoryNeeded(true);setSearching(active)}}
           onChoose={area=>{
             cancelLocation();clearReportMode();choose(area.district);
             B(area.block);V(area.village);applyArea([area.district,area.block,area.village]);
@@ -550,7 +557,7 @@ export function CitizenHome({ districts, view="home" }) {
               value={draftBlock}
               onChange={(e) => {
                 cancelGpsSearch();
-                setSearch("");
+                clearSearch();
                 B(e.target.value);
                 V("");
                 A("");
@@ -571,7 +578,7 @@ export function CitizenHome({ districts, view="home" }) {
               value={villageId}
               onChange={(e) => {
                 cancelGpsSearch();
-                setSearch("");
+                clearSearch();
                 const place = villages.find(item => item.id === e.target.value);
                 if (place) B(place.block);
                 V(place?.village || "");
@@ -579,9 +586,7 @@ export function CitizenHome({ districts, view="home" }) {
               }}
             >
               <option value="">{t("All localities", "ಎಲ್ಲ ಸ್ಥಳಗಳು")}</option>
-              {villages.map(place => (
-                <option key={place.id} value={place.id}>{kn && place.native ? place.native : place.village}{!draftBlock && place.block ? " · " + place.block : ""}</option>
-              ))}
+              {villageOptions}
             </select>
           </label>
         </div>
@@ -590,7 +595,7 @@ export function CitizenHome({ districts, view="home" }) {
             {t("Retry place directory", "ಸ್ಥಳಗಳ ಪಟ್ಟಿಯನ್ನು ಮತ್ತೆ ಪಡೆಯಿರಿ")}
           </button> : t("Loading place directory…", "ಸ್ಥಳಗಳ ಪಟ್ಟಿ ಪಡೆಯಲಾಗುತ್ತಿದೆ…")}</p>}
         <div className="water-actions">
-        <button type="submit" className="eco-action eco-action-primary" disabled={!draftDistrict || Boolean(search.trim()) || (draftDistrict === district && draftBlock === block && draftVillage === village)}>
+        <button type="submit" className="eco-action eco-action-primary" disabled={!draftDistrict || searching || (draftDistrict === district && draftBlock === block && draftVillage === village)}>
           <Search size={17} aria-hidden="true" />{map?t("Show on map","ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ"):alertsPage?t("Check alerts","ಎಚ್ಚರಿಕೆಗಳನ್ನು ನೋಡಿ"):t("Check water", "ನೀರಿನ ಮಾಹಿತಿ ನೋಡಿ")}
         </button>
         {home && <Link href="/districts">{t("Browse districts","ಜಿಲ್ಲೆಗಳ ಪಟ್ಟಿ")}</Link>}

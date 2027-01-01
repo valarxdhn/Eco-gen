@@ -68,8 +68,11 @@ export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, onCon
 
     tileLayer.addTo(map);
 
+    // A fit or resize can emit both events together. Draw the final viewport once.
+    let frame;
     map.on("moveend resize", () => {
-      setViewport(version => version + 1);
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(()=>setViewport(version=>version+1));
     });
 
     layerRef.current = L.layerGroup().addTo(map);
@@ -86,6 +89,7 @@ export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, onCon
     }
 
     return () => {
+      cancelAnimationFrame(frame);
       if (resizeObserver) resizeObserver.disconnect();
       map.remove();
       mapRef.current = null;

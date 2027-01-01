@@ -51,8 +51,8 @@ export function AppShell({ children }) {
             }
           }}>
           <Link href="/" onClick={() => setOpen(false)} className="eco-brand">
-            <Image src="/images/ecogene-mark.svg" alt="" width={36} height={36} className="eco-logo" />
-            <span>EcoGene</span>
+            <Image src="/images/ecogene-mark.svg" alt="" width={40} height={40} className="eco-logo" />
+            <span className="eco-wordmark">Eco<span>Gene</span></span>
           </Link>
           <button ref={toggle} type="button" aria-expanded={open} aria-controls="site-navigation" aria-label={kn?"ಮೆನು ತೆರೆಯಿರಿ ಅಥವಾ ಮುಚ್ಚಿರಿ":"Toggle navigation"}
             onClick={() => setOpen(value => !value)} className="eco-menu-toggle">
@@ -73,7 +73,7 @@ export function AppShell({ children }) {
         <span>{current?.[kn?3:1] ?? (pathname === "/ai" ? "EcoGene AI" : staff ? (kn?"ಸಿಬ್ಬಂದಿ ಸಾಧನಗಳು":"Staff tools") : "EcoGene")}</span>
         <div className="eco-topbar-tools"><span className="eco-scope"><Map aria-hidden="true" size={14} /> {kn?"ಕರ್ನಾಟಕ":"Karnataka"}</span>
       <div className="eco-language" role="group" aria-label={kn?"ಭಾಷೆ ಆಯ್ಕೆ":"Language selection"}>
-        {SUPPORTED_LANGUAGES.filter(item => staff || item.code !== "hi").map(item => <button lang={item.code} key={item.code} type="button" aria-pressed={lang === item.code}
+        {SUPPORTED_LANGUAGES.map(item => <button lang={item.code} key={item.code} type="button" aria-pressed={lang === item.code}
           onClick={() => setLang(item.code)} className="eco-language-option">{item.label}</button>)}
       </div>
       </div></div></div>
