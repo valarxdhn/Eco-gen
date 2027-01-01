@@ -1,4 +1,6 @@
 "use client";
+
+import { requestDeviceLocation } from "@/lib/deviceLocation";
 import {matchesFilters} from "@/lib/sampleExport";
 import {ObservationInfo} from "./ObservationInfo";
 import {PlaceSearch,PlaceMemory} from "./PlaceSearch";
@@ -190,7 +192,7 @@ export function CitizenHome({ districts, view="home" }) {
     ? (accuracy >= 1000 ? (accuracy / 1000).toFixed(1) + t(" km", " ಕಿ.ಮೀ.") : Math.ceil(accuracy) + t(" m", " ಮೀ."))
     : null;
   const cancelLocation = useCallback(() => {
-    if (locationRequest.current) clearTimeout(locationRequest.current.timer);
+    locationRequest.current?.abort();
     locationRequest.current = null;
   }, []);
   useEffect(() => cancelLocation, [cancelLocation]);
@@ -371,7 +373,7 @@ export function CitizenHome({ districts, view="home" }) {
       GS("unsupported");
       return;
     }
-    const request = {};
+    const request = new AbortController();
     locationRequest.current = request;
     GS("loading");
     function finish(status) {
@@ -380,10 +382,7 @@ export function CitizenHome({ districts, view="home" }) {
       GS(status);
       return true;
     }
-    // The native timeout may start only after the permission prompt is resolved.
-    request.timer = setTimeout(() => finish("timeout"), 25000);
-    try {
-      geolocation.getCurrentPosition(
+    requestDeviceLocation(geolocation,
         ({ coords }) => {
           if (!finish("ok")) return;
           choose("");
@@ -395,22 +394,19 @@ export function CitizenHome({ districts, view="home" }) {
           GS("ok");
           requestAnimationFrame(() => document.getElementById("water-map")?.scrollIntoView({ block: "start" }));
         },
-        ({ code }) => finish({1: "denied", 2: "unavailable", 3: "timeout"}[code] || "unavailable"),
-        { enableHighAccuracy: true, timeout: 18000, maximumAge: 0 },
-      );
-    } catch {
-      finish("unavailable");
-    }
+        finish, request.signal,
+    );
   }
   const locationMessage = {
     replace: t("Replace your selected point with the device estimate? Your device may still report the wrong city.",
       "ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳದ ಬದಲು ಸಾಧನದ ಅಂದಾಜು ಬಳಸಬೇಕೇ? ಸಾಧನವು ಇನ್ನೂ ಬೇರೆ ಊರನ್ನು ತೋರಿಸಬಹುದು."),
+    uncertain: t("The device gave conflicting locations or an estimate wider than 5 km. Enable precise location and retry, preferably on a phone with GPS.", "ಸಾಧನವು ಬೇರೆ ಬೇರೆ ಸ್ಥಳಗಳನ್ನು ತೋರಿಸಿದೆ ಅಥವಾ ಸ್ಥಳದ ಅಂದಾಜು 5 ಕಿ.ಮೀ.ಗಿಂತ ಹೆಚ್ಚಿದೆ. ನಿಖರ ಸ್ಥಳ ಸೇವೆ ಆನ್ ಮಾಡಿ GPS ಇರುವ ಫೋನ್‌ನಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."),
     insecure: t("Location requires HTTPS. Open the secure EcoGene site and try again.", "ಸ್ಥಳಕ್ಕಾಗಿ HTTPS ಅಗತ್ಯ. ಸುರಕ್ಷಿತ ಇಕೋಜೀನ್ ತಾಣವನ್ನು ತೆರೆಯಿರಿ."),
     unsupported: t("This browser does not support device location. Choose a district.", "ಈ ಬ್ರೌಸರ್ ಸಾಧನದ ಸ್ಥಳವನ್ನು ಬೆಂಬಲಿಸುವುದಿಲ್ಲ. ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ."),
     denied: t("Location access was denied. Allow it in your browser’s site settings and try again.", "ಸ್ಥಳ ಪ್ರವೇಶವನ್ನು ನಿರಾಕರಿಸಲಾಗಿದೆ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅನುಮತಿ ನೀಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."),
     unavailable: t("Your device could not determine its location. Check that device Location Services are on, then try again.", "ಸಾಧನವು ಸ್ಥಳವನ್ನು ಪತ್ತೆ ಮಾಡಲಿಲ್ಲ. ಸ್ಥಳ ಸೇವೆಗಳನ್ನು ಆನ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."),
     timeout: t("Location took too long. Check for a permission prompt or move to an open area, then try again.", "ಸ್ಥಳ ಪತ್ತೆಗೆ ಹೆಚ್ಚು ಸಮಯ ಹಿಡಿಯಿತು. ಅನುಮತಿ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ತೆರೆದ ಸ್ಥಳದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."),
-    loading: t("Finding your location… Allow access if your browser asks.", "ಸ್ಥಳ ಹುಡುಕಲಾಗುತ್ತಿದೆ… ಬ್ರೌಸರ್ ಕೇಳಿದರೆ ಅನುಮತಿ ನೀಡಿ."),
+    loading: t("Checking for a more accurate location… Allow access if asked.", "ಹೆಚ್ಚು ನಿಖರವಾದ ಸ್ಥಳವನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ… ಬ್ರೌಸರ್ ಕೇಳಿದರೆ ಅನುಮತಿ ನೀಡಿ."),
     ok: t("Check the blue marker. Your device may estimate the wrong city.", "ನೀಲಿ ಗುರುತನ್ನು ಪರಿಶೀಲಿಸಿ. ಸಾಧನವು ಬೇರೆ ಊರನ್ನು ತೋರಿಸಬಹುದು."),
     manual: t("Using the point you selected on the map.", "ನೀವು ನಕ್ಷೆಯಲ್ಲಿ ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳವನ್ನು ಬಳಸಲಾಗುತ್ತಿದೆ."),
   }[gpsState];
