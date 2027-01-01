@@ -54,7 +54,7 @@ function useFeed(path, samples = false) {
     const controller = new AbortController();
     async function load() {
       async function get(url) {
-        const res = await fetch(url, { signal: AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]), cache: url.startsWith("/api/groundwater") ? (attempt ? "reload" : "default") : "no-store" });
+        const res = await fetch(url, { signal: AbortSignal.any([controller.signal,AbortSignal.timeout(url.startsWith("/api/groundwater") ? 22000 : 15000)]), cache: url.startsWith("/api/groundwater") ? (attempt ? "reload" : "default") : "no-store" });
         if (!res.ok) throw new Error();
         return res.json();
       }

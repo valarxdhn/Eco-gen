@@ -101,7 +101,7 @@ export function RiskMapWrapper() {
         try {
           const cached = cache.current.get(url);
           if (cached && Date.now()-cached.time < 60000) {apply(cached.data); return;}
-          const response = await fetch(url,{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(14000)])});
+          const response = await fetch(url,{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(url.startsWith("/api/groundwater") ? 22000 : 14000)])});
           if (!response.ok) throw Error();
           const data = await response.json();
           if (controller.signal.aborted) return;

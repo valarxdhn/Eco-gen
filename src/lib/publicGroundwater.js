@@ -3,6 +3,7 @@ import { requireAdminSupabaseClient } from "@/lib/supabase";
 import { groundwaterDatasets, groundwaterSourceLink, levelResources, NWDP_SOURCE } from "@/lib/nwdpGroundwater";
 import { publicDistrict } from "@/lib/karnatakaScope";
 
+import {readGroundwaterSeries} from "./groundwaterReads.js";
 import {groundwaterScope,locateObservation} from "./groundwaterDistrict.js";
 
 const MAX_OBSERVATIONS = 1000;
@@ -15,6 +16,7 @@ export async function groundwaterResponse(request, allowLocal=false) {
     const block = params.get("block")?.trim();
     const village = params.get("village")?.trim();
     if (((block || village) && !district) || (village && !block)) return NextResponse.json({error:"Choose a district first."},{status:400});
+    if ([block,village].some(value=>value && (value.length>150 || value.includes("*")))) return NextResponse.json({error:"Invalid groundwater location."},{status:400});
     function scope(query) {
       query = groundwaterScope(query,district,block);
       if (village) query = query.ilike("station.village", village.replace(/[\\%_]/g, "\\$&"));
@@ -31,18 +33,18 @@ export async function groundwaterResponse(request, allowLocal=false) {
       if (staged) return NextResponse.json(staged, {headers});
     }
     const db = requireAdminSupabaseClient();
-    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(10000)]);
+    const area=[district,block||null,village||null];
     const [levels, quality] = await Promise.all([
-      dataset === "quality" ? null : scope(db.from("groundwater_level_observations")
+      dataset === "quality" ? null : readGroundwaterSeries(area,"level",limit,signal=>scope(db.from("groundwater_level_observations")
         .select(`id,dataset_id,observed_at,measured_value,unit,${STATION}`, { count: "exact" })
         .in("dataset_id", levelResources.map(resource=>resource.id)).not("measured_value", "is", null))
-        .order("observed_at", { ascending: false }).order("id").limit(limit).abortSignal(signal),
-      dataset === "level" ? null : scope(db.from("water_quality_samples")
+        .order("observed_at", { ascending: false }).order("id").limit(limit).abortSignal(signal)),
+      dataset === "level" ? null : readGroundwaterSeries(area,"quality",limit,signal=>scope(db.from("water_quality_samples")
         .select(`id,sample_collection_date,${STATION},parameters:water_quality_parameters!inner(parameter_name,measured_value,unit)`, { count: "exact" })
         .eq("source", NWDP_SOURCE).like("source_record_id", `${groundwaterDatasets.quality.id}:%`)
         .not("parameters.measured_value", "is", null))
         .order("sample_collection_date", { ascending: false, nullsFirst: false }).order("id")
-        .limit(limit).abortSignal(signal),
+        .limit(limit).abortSignal(signal)),
     ]);
     if ((!levels || levels.error) && (!quality || quality.error)) throw new Error("Groundwater reads failed.");
     return NextResponse.json({

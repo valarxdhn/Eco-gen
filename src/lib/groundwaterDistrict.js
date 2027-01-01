@@ -25,7 +25,7 @@ export function groundwaterScope(query,district,block) {
   const relation="station";
   const options={referencedTable:relation};
   // Static allowlisted predicates only. Filter before counts, ordering and row limits.
-  query=scopeKarnatakaQuery(query,{district:incoming.length?undefined:district,relation});
+  query=incoming.length ? query.ilike("station.state","Karnataka") : scopeKarnatakaQuery(query,{district,relation});
   if (incoming.length) {
     const matches=incoming.map(([from,,blocks])=>"and(district.eq."+from+",block.in.("+blocks.join(",")+"))");
     query=query.or(["district.ilike."+district,...matches].join(","),options);

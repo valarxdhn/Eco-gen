@@ -10,3 +10,8 @@ export function enqueue(queue, item, persist) {
   const next = [...queue, item];
   return persist(next) ? next : null;
 }
+
+export function reconcileQueue(items,delivered,conflicts) {
+  return items.filter(item=>!delivered.has(item.submission_id))
+    .map(item=>conflicts.has(item.submission_id)?{...item,paused:true}:item);
+}

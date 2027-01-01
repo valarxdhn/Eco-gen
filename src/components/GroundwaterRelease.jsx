@@ -32,7 +32,7 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
   const url = district ? `/api/groundwater?district=${encodeURIComponent(district)}` : "/api/groundwater";
   useEffect(() => {
     const controller = new AbortController();
-    fetch(url, { signal: AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]) }).then(async result => {
+    const timer=setTimeout(()=>fetch(url, { signal: AbortSignal.any([controller.signal,AbortSignal.timeout(22000)]) }).then(async result => {
       if (!result.ok) throw new Error("Unable to load groundwater observations.");
       const incoming=await result.json();
       if(controller.signal.aborted) return;
@@ -40,8 +40,8 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
       setResponse({...remember(cache,url,data),stale});
     }).catch(() => {
       if (!controller.signal.aborted) setResponse(unavailable(cache,url));
-    });
-    return () => controller.abort();
+    }), 180);
+    return () => {clearTimeout(timer);controller.abort();};
   }, [url,attempt,cache]);
   const current = response?.url === url ? response : null;
   const data = current?.data;

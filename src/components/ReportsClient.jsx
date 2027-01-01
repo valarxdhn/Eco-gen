@@ -1,7 +1,7 @@
 "use client";
 
 import {Label} from "@/context/LanguageContext";
-import { submission, enqueue } from "@/lib/submission";
+import { submission, enqueue, reconcileQueue } from "@/lib/submission";
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import Link from "next/link";
 import { FileText } from "lucide-react";
@@ -48,6 +48,8 @@ export function ReportsClient({ blocks, initialDistrict="" }) {
   const { lang, t } = useLanguage();
   const [reports, setReports] = useState([]);
   const [offlineQueue, setOfflineQueue] = useState([]);
+  const [listFailed,setListFailed]=useState(false);
+  const [syncBusy,setSyncBusy]=useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
@@ -93,14 +95,16 @@ export function ReportsClient({ blocks, initialDistrict="" }) {
   }
 
   const loadReports = useCallback(async () => {
+    setListFailed(false);
     setLoading(true);
     try {
       const res = await fetch("/api/reports", {signal:AbortSignal.timeout(12000)});
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || "Failed to load community reports.");
-      setReports(json.reports || []);
-    } catch (err) {
-      setError(err.message);
+      if(!Array.isArray(json.reports)) throw Error();
+      setReports(json.reports);
+    } catch {
+      setListFailed(true);
     } finally {
       setLoading(false);
     }
@@ -110,20 +114,22 @@ export function ReportsClient({ blocks, initialDistrict="" }) {
   const syncOfflineReports = useCallback(async () => {
     if(syncing.current) return;
     syncing.current=true;
+    setSyncBusy(true);
     try {
     const queued = readOfflineQueue();
     if (queued.length === 0) return;
 
-      const delivered=new Set();
+      const delivered=new Set(),conflicts=new Set();
       const receipts=[];
       for (const item of queued) {
-        if (delivered.has(item.submission_id)) continue;
+        if (item.paused || conflicts.has(item.submission_id) || delivered.has(item.submission_id)) continue;
         try {
           const res = await fetch("/api/reports", {
             method:"POST",headers:{"Content-Type":"application/json"},
             body:JSON.stringify(item),signal:AbortSignal.timeout(25000),
           });
           if (res.status===409) {
+            conflicts.add(item.submission_id);
             setError((kn?"ಈ ವರದಿ ಈಗಾಗಲೇ ತಲುಪಿರಬಹುದು. ರಸೀದಿ ಪರಿಶೀಲಿಸಿ":"Possible duplicate. Check the original receipt before retrying")+" · "+item.submission_id);
             continue;
           }
@@ -138,15 +144,22 @@ export function ReportsClient({ blocks, initialDistrict="" }) {
       }
       if (receipts.length) setSuccessMsg((kn?"ಪರಿಶೀಲನೆಗೆ ಸಲ್ಲಿಸಲಾಗಿದೆ":"Sent for review")+" · ID "+receipts.join(", "));
       // Include any new items queued while a request was in flight.
-      const remaining=readOfflineQueue().filter(item=>!delivered.has(item.submission_id));
-      if (delivered.size && !writeOfflineQueue(remaining)) {
+      const remaining=reconcileQueue(readOfflineQueue(),delivered,conflicts);
+      if ((delivered.size || conflicts.size) && !writeOfflineQueue(remaining)) {
         setError(kn ? "ಉಳಿಸಿದ ವರದಿಗಳ ಪಟ್ಟಿ ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ." : "Could not update the saved queue. Check receipt IDs before retrying.");
         return;
       }
       setOfflineQueue(remaining);
       if (delivered.size) loadReports();
-    } finally { syncing.current=false; }
+    } finally { syncing.current=false; setSyncBusy(false); }
   }, [loadReports, kn]);
+
+  function forgetLocalCopy(id) {
+    if(syncing.current || !window.confirm(kn?"ಈ ಸಾಧನದಲ್ಲಿರುವ ಪ್ರತಿಯನ್ನು ಮಾತ್ರ ತೆಗೆದುಹಾಕಬೇಕೇ?":"Remove this device’s saved copy? This cannot undo a submission."))return;
+    const next=readOfflineQueue().filter(item=>item.submission_id!==id);
+    if(writeOfflineQueue(next)){setOfflineQueue(next);setError(null);}
+    else setError(kn?"ಸ್ಥಳೀಯ ಪ್ರತಿ ತೆಗೆದುಹಾಕಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.":"Could not remove the local copy.");
+  }
 
   // Locale changes update retry messages, but must never trigger delivery.
   const syncOnConnection = useEffectEvent(() => syncOfflineReports());
@@ -175,6 +188,10 @@ export function ReportsClient({ blocks, initialDistrict="" }) {
     if (send && !current?.token) return;
     if (send && !window.confirm(kn ? "ವರದಿ ಸಲ್ಲಿಸಿ ಪರಿಶೀಲಿಸಿದ ಪತ್ರವನ್ನು "+current?.department.email+" ಗೆ ಕಳುಹಿಸಬೇಕೇ?" : "Submit this report and email the reviewed letter to " + current?.department.email + "?")) return;
     if (submitting) return;
+    if(title.trim().length<4 || description.trim().length<10 || area.trim().length<3){
+      setError(kn?"ಶೀರ್ಷಿಕೆಯಲ್ಲಿ ಕನಿಷ್ಠ 4, ಸ್ಥಳದಲ್ಲಿ 3 ಮತ್ತು ವಿವರದಲ್ಲಿ 10 ಅಕ್ಷರಗಳನ್ನು ನಮೂದಿಸಿ.":"Enter at least 4 characters for the title, 3 for the area and 10 for the description. Check for extra spaces.");
+      return;
+    }
     if (send && !navigator.onLine) {
       setError(kn?"ವರದಿ ಕಳುಹಿಸಲು ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಬೇಕು.":"Reconnect to send the reviewed report.");
       return;
@@ -246,13 +263,20 @@ export function ReportsClient({ blocks, initialDistrict="" }) {
       }
 
       const res = await fetch("/api/reports", { method: "POST", signal:AbortSignal.timeout(25000), body: formData });
-      const json = await res.json();
+      const json = await res.json().catch(()=>({}));
       if (res.status===409) {
         setError((kn?"ಈ ವರದಿ ಈಗಾಗಲೇ ತಲುಪಿರಬಹುದು. ರಸೀದಿ ಪರಿಶೀಲಿಸಿ":"Possible duplicate. Check the original receipt before retrying")+" · "+jsonPayload.submission_id);
         return;
       }
+      if(res.status===429){
+        setError(kn?"ಹಲವು ವಿನಂತಿಗಳು ಬಂದಿವೆ. ಒಂದು ನಿಮಿಷದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.":"Too many requests. Wait a minute and retry with the same form.");
+        return;
+      }
       if (!res.ok || !json.report?.id) {
-        throw new Error(json.error || "Failed to confirm report. Check your receipt before retrying.");
+        setError((res.status===400 || res.status===413
+          ? (kn?"ವರದಿಯ ವಿವರ ಮತ್ತು ಫೋಟೋ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.":json.error || "Check the form and photo before retrying.")
+          : (kn?"ವರದಿ ತಲುಪಿದೆಯೇ ಎಂಬುದು ಖಚಿತವಾಗಿಲ್ಲ. ವಿವರ ಬದಲಿಸದೆ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.":"Submission unconfirmed. Retry without changing the form to reuse this ID.")+" · "+jsonPayload.submission_id));
+        return;
       }
 
       setDraft(null);
@@ -271,7 +295,11 @@ export function ReportsClient({ blocks, initialDistrict="" }) {
         setError((kn?"ಸಲ್ಲಿಕೆಯ ಸ್ಥಿತಿ ತಿಳಿದಿಲ್ಲ. ಮತ್ತೆ ಕಳುಹಿಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ.":"Submission status unknown. Check before resubmitting.")+" · ID "+jsonPayload.submission_id);
       } else if (err instanceof TypeError && !imageFile) {
         setError(kn ? "ವರದಿ ತಲುಪಿದೆಯೇ ಎಂಬುದು ಖಚಿತವಾಗಿಲ್ಲ." : "Submission status unknown.");
-        if (saveLocally()) setError(null);
+        if (saveLocally()) {
+          setError(null);
+          pending.current=null;
+          setTitle("");setArea("");setDescription("");setDraft(null);
+        }
       } else {
         setError(kn ? "ವರದಿ ಸಲ್ಲಿಕೆಯನ್ನು ಖಚಿತಪಡಿಸಲಾಗಲಿಲ್ಲ. " + err.message : err.message);
       }
@@ -311,11 +339,16 @@ export function ReportsClient({ blocks, initialDistrict="" }) {
             type="button"
             size="sm"
             variant="outline"
+            disabled={syncBusy || offlineQueue.every(item=>item.paused)}
             onClick={syncOfflineReports}
             className="border-amber-700 text-xs text-amber-900"
           >
-            {t.reports.syncNow}
+            {syncBusy?(kn?"ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…":"Sending…"):t.reports.syncNow}
           </Button>
+          {offlineQueue.filter(item=>item.paused).map(item=><div className="w-full break-words" key={item.submission_id}>
+            <p>{kn?"ಈ ವರದಿ ಈಗಾಗಲೇ ತಲುಪಿರಬಹುದು. ಮತ್ತೆ ಕಳುಹಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ. ರಸೀದಿ ಪರಿಶೀಲಿಸಿ.":"Possible duplicate. Automatic retries paused. Check your receipt."} · {item.submission_id}</p>
+            <button type="button" className="eco-page-action" disabled={syncBusy} onClick={()=>forgetLocalCopy(item.submission_id)}>{kn?"ಸ್ಥಳೀಯ ಪ್ರತಿ ತೆಗೆದುಹಾಕಿ":"Remove local copy"}</button>
+          </div>)}
         </div>
       )}
 
@@ -518,8 +551,13 @@ export function ReportsClient({ blocks, initialDistrict="" }) {
 
           {loading ? (
             <div className="eco-loading" role="status"><p>{lang === "kn" ? "ವರದಿಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ…" : "Loading community reports…"}</p><span aria-hidden="true" /></div>
+          ) : listFailed ? (
+            <div className="eco-feedback" role="alert">
+              {kn?"ಸಾರ್ವಜನಿಕ ವರದಿಗಳನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ.":"Published reports could not be loaded."}{" "}
+              <button type="button" className="eco-page-action" onClick={loadReports}>{kn?"ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ":"Retry"}</button>
+            </div>
           ) : reports.length === 0 ? (
-            <p className="eco-feedback" role={error ? "alert" : undefined}>{error || (lang === "kn" ? "ಅನುಮೋದಿತ ವರದಿಗಳ ಸಾರಾಂಶಗಳು ಇನ್ನೂ ಪ್ರಕಟವಾಗಿಲ್ಲ." : "No approved community report summaries are published yet.")}</p>
+            <p className="eco-feedback" role="status">{(lang === "kn" ? "ಅನುಮೋದಿತ ವರದಿಗಳ ಸಾರಾಂಶಗಳು ಇನ್ನೂ ಪ್ರಕಟವಾಗಿಲ್ಲ." : "No approved community report summaries are published yet.")}</p>
           ) : (
             <ul className="space-y-4">
               {reports.map((rep) => (

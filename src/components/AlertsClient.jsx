@@ -47,7 +47,7 @@ export function AlertsClient() {
       const aRes = await fetch(`/api/alerts?${params}`,{signal});
       const aJson = await aRes.json().catch(() => ({}));
       if(signal.aborted) return;
-      if (!aRes.ok) throw new Error(aJson.error || "Failed to load alerts.");
+      if (!aRes.ok || !Array.isArray(aJson.alerts)) throw new Error(aJson.error || "Failed to load alerts.");
       setAlerts(aJson.alerts || []);
       setCorrelations([]);
       if (staff) {
@@ -145,7 +145,9 @@ export function AlertsClient() {
 
       {alerts.length === 0 && !error ? (
         <div className="eco-surface p-8 text-center text-sm text-[#50665c]">
-          {kn ? (loading?"ಎಚ್ಚರಿಕೆಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ…":"ಆಯ್ದ ಸ್ಥಿತಿಗೆ ಹೊಂದುವ ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ.") : loading ? "Loading alerts..." : "No alerts match the selected status."}
+          {!loading && filterStatus==="all" && !isStaff ?
+            <p>{kn?"ಪ್ರಕಟಿತ ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ. ಇದರಿಂದ ನಿಮ್ಮ ಮನೆಯ ನೀರು ಸುರಕ್ಷಿತವೆಂದು ಖಚಿತಪಡಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಸ್ಥಳೀಯ ಪರೀಕ್ಷಾ ಫಲಿತಾಂಶಗಳಿಗಾಗಿ ಮೇಲಿನ ಪಟ್ಟಿಯಲ್ಲಿ ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ.":"No public alerts have been published. This does not establish household water safety. Select a district above to check local test findings."}</p>
+          : kn ? (loading?"ಎಚ್ಚರಿಕೆಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ…":"ಆಯ್ದ ಸ್ಥಿತಿಗೆ ಹೊಂದುವ ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ.") : loading ? "Loading alerts..." : "No alerts match the selected status."}
         </div>
       ) : (
         <ul className="space-y-3">
