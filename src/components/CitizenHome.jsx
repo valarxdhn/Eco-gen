@@ -30,6 +30,7 @@ const MapView = dynamic(
   { ssr: false },
 );
 const EMPTY = [];
+const PICKING_POINT = {picking:true};
 import {classifyConversation} from "@/lib/ecogene-ai/question";
 import {explain} from "@/lib/ecogene-ai/education";
 import {Label,LocalDay} from "@/context/LanguageContext";
@@ -182,7 +183,7 @@ export function CitizenHome({ districts, view="home" }) {
     [asked, A] = useState("");
   const locationRequest = useRef(null);
   const [mapLocation, setMapLocation] = useState(null);
-  const picking = mapLocation?.picking;
+  const [picking,setPicking] = useState(false);
   const manual = mapLocation?.manual;
   const accuracy = mapLocation?.accuracy;
   const accuracyLabel = Number.isFinite(accuracy) && accuracy > 0
@@ -325,6 +326,7 @@ export function CitizenHome({ districts, view="home" }) {
     V("");
   }
   function clearReportMode() {
+    setPicking(false);
     G(null);
     setMapLocation(null);
     GS("");
@@ -336,14 +338,29 @@ export function CitizenHome({ districts, view="home" }) {
     cancelLocation();
     GS("");
   }
+  function pickPoint() {
+    cancelLocation();
+    GS(manual ? "manual" : mapLocation ? "ok" : "");
+    P(null);
+    setPicking(true);
+    requestAnimationFrame(() => document.getElementById("water-map")?.scrollIntoView({ block: "start" }));
+  }
   function confirmPoint(point) {
     cancelLocation();
+    setPicking(false);
+    choose("");
+    applyArea(["","",""]);
+    A("");
     P(null);
     G(point);
     setMapLocation({point,manual:true});
     GS("manual");
   }
   function locate() {
+    if (manual && gpsState !== "replace") {
+      GS("replace");
+      return;
+    }
     if (locationRequest.current) return;
     if (!window.isSecureContext) {
       GS("insecure");
@@ -386,6 +403,8 @@ export function CitizenHome({ districts, view="home" }) {
     }
   }
   const locationMessage = {
+    replace: t("Replace your selected point with the device estimate? Your device may still report the wrong city.",
+      "ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳದ ಬದಲು ಸಾಧನದ ಅಂದಾಜು ಬಳಸಬೇಕೇ? ಸಾಧನವು ಇನ್ನೂ ಬೇರೆ ಊರನ್ನು ತೋರಿಸಬಹುದು."),
     insecure: t("Location requires HTTPS. Open the secure EcoGene site and try again.", "ಸ್ಥಳಕ್ಕಾಗಿ HTTPS ಅಗತ್ಯ. ಸುರಕ್ಷಿತ ಇಕೋಜೀನ್ ತಾಣವನ್ನು ತೆರೆಯಿರಿ."),
     unsupported: t("This browser does not support device location. Choose a district.", "ಈ ಬ್ರೌಸರ್ ಸಾಧನದ ಸ್ಥಳವನ್ನು ಬೆಂಬಲಿಸುವುದಿಲ್ಲ. ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ."),
     denied: t("Location access was denied. Allow it in your browser’s site settings and try again.", "ಸ್ಥಳ ಪ್ರವೇಶವನ್ನು ನಿರಾಕರಿಸಲಾಗಿದೆ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅನುಮತಿ ನೀಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."),
@@ -574,11 +593,14 @@ export function CitizenHome({ districts, view="home" }) {
         {home && <PlaceMemory samples={!water.error?water.data?.samples:null} key={context} place={{district,block,village}} kn={kn} onForget={()=>{choose("");clearReportMode();applyArea(["","",""])}}/>}
         {!alertsPage && district && !ground.data && !ground.error && <p role="status">{t("Searching for observations…", "ವೀಕ್ಷಣೆಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…")}</p>}
         {!alertsPage && <div className="water-nearby">
-        <div><button type="button" onClick={locate} disabled={picking || gpsState === "loading"}><LocateFixed size={18} aria-hidden="true" />
-          {gpsState === "loading" ? t("Finding your location…", "ಸ್ಥಳ ಹುಡುಕಲಾಗುತ್ತಿದೆ…") :
+        <div className="flex flex-wrap gap-2"><button type="button" onClick={locate} disabled={picking || gpsState === "loading"}><LocateFixed size={18} aria-hidden="true" />
+          {gpsState === "replace" ? t("Replace with device estimate","ಸಾಧನದ ಅಂದಾಜು ಬಳಸಿ") :
+            gpsState === "loading" ? t("Finding your location…", "ಸ್ಥಳ ಹುಡುಕಲಾಗುತ್ತಿದೆ…") :
             gpsState && !["ok","manual"].includes(gpsState) ? t("Retry location", "ಸ್ಥಳಕ್ಕಾಗಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ") :
             t("Use my location for nearby stations", "ಹತ್ತಿರದ ಕೇಂದ್ರಗಳಿಗಾಗಿ ನನ್ನ ಸ್ಥಳ ಬಳಸಿ")}
         </button>
+        {gpsState === "replace" ? <button type="button" onClick={()=>GS("manual")}>{t("Keep selected point","ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳ ಉಳಿಸಿಕೊಳ್ಳಿ")}</button> :
+          !picking && <button type="button" onClick={pickPoint}><MapPin size={18} aria-hidden="true"/>{t("Pick location on map","ನಕ್ಷೆಯಲ್ಲಿ ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ")}</button>}
         {gpsState === "loading" && <button type="button" onClick={cancelGpsSearch}>{t("Cancel location search", "ಸ್ಥಳ ಹುಡುಕಾಟ ರದ್ದುಮಾಡಿ")}</button>}</div>
         <p role="status">{locationMessage || t(
           "Nearby search uses a 25 km radius. Your coordinates stay in this browser.",
@@ -751,7 +773,7 @@ export function CitizenHome({ districts, view="home" }) {
           )}
         </button>
       </section>}
-      {(map || gps) && <section id="water-map" className="cit-panel no-print">
+      {(map || gps || picking) && <section id="water-map" className="cit-panel no-print">
         <div className="eco-map-heading">
         <h2>{map?t("Monitoring sites","ವೀಕ್ಷಣಾ ಕೇಂದ್ರಗಳು"):t("Water map", "ನೀರಿನ ನಕ್ಷೆ")}</h2>
         <label>
@@ -787,9 +809,7 @@ export function CitizenHome({ districts, view="home" }) {
             "ಲಭ್ಯವಿರುವ ದಾಖಲೆಗಳಲ್ಲಿ ಈ ಸ್ಥಳದಿಂದ 25 ಕಿ.ಮೀ. ಒಳಗಿನ ಕೇಂದ್ರಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ. ಸ್ಥಳೀಯ ಪರೀಕ್ಷಾ ಫಲಿತಾಂಶಗಳಿಗಾಗಿ ಮೇಲೆ ನಿಮ್ಮ ಜಿಲ್ಲೆ ಅಥವಾ ಗ್ರಾಮವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
           )}</p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="eco-page-action" onClick={()=>{
-              cancelLocation(); GS(manual?"manual":"ok"); P(null); setMapLocation({...mapLocation,picking:true});
-            }}>
+            <button type="button" className="eco-page-action" onClick={pickPoint}>
               {manual ? t("Change point","ಸ್ಥಳ ಬದಲಿಸಿ") : t("Wrong location? Pick on map","ಸ್ಥಳ ತಪ್ಪಿದೆಯೇ? ನಕ್ಷೆಯಲ್ಲಿ ಆಯ್ಕೆಮಾಡಿ")}
             </button>
             <button type="button" className="eco-page-action" onClick={()=>{P(null);setMapLocation({...mapLocation,overview:false});}}>
@@ -802,10 +822,10 @@ export function CitizenHome({ districts, view="home" }) {
         </div>}
         <MapView
           pins={pins}
-          userLocation={mapLocation}
+          userLocation={picking ? PICKING_POINT : mapLocation}
           userLocationLabel={manual ? t("Selected point","ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳ") : t("Estimated location", "ಅಂದಾಜು ಸ್ಥಳ")}
           onConfirmPoint={confirmPoint}
-          onCancelPoint={()=>{setMapLocation({...mapLocation,picking:false});GS(manual?"manual":"ok");}}
+          onCancelPoint={()=>setPicking(false)}
           confirmLabel={t("Use this point","ಈ ಸ್ಥಳ ಬಳಸಿ")}
           cancelLabel={t("Cancel","ರದ್ದುಮಾಡಿ")}
           selectedPin={active}

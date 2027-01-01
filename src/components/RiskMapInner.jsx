@@ -98,7 +98,7 @@ export function RiskMapInner({ pins = [], focus, selectedPin, onSelectPin, onCon
   useEffect(() => {
     if (!layerRef.current || !mapRef.current) return;
     layerRef.current.clearLayers();
-    if (userLocation?.picking) return;
+    if (userLocation?.picking) { fittedExtent.current = ""; return; }
 
     const map = mapRef.current;
     const signature = extent?.toBBoxString() || "";
