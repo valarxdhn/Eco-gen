@@ -1,5 +1,5 @@
 // Only public, validated CGWB queries. Never share request signals or cache errors.
-export function publicSeriesReader({now=Date.now,ttl=180000,capacity=12}={}) {
+export function publicSeriesReader({now=Date.now,ttl=180000,capacity=12,requireCount=true}={}) {
   const recent=new Map(),pending=new Map();
   return function read(scope,kind,limit,load) {
     const key=JSON.stringify([scope,kind,limit]);
@@ -20,7 +20,7 @@ export function publicSeriesReader({now=Date.now,ttl=180000,capacity=12}={}) {
           result={error,status:0};
         }
         if(!result.error){
-          if(Array.isArray(result.data)&&Number.isSafeInteger(result.count)){
+          if(Array.isArray(result.data)&&(!requireCount || Number.isSafeInteger(result.count))){
             recent.delete(key);
             recent.set(key,{value:result,until:now()+ttl});
             if(recent.size>capacity)recent.delete(recent.keys().next().value);
@@ -39,3 +39,22 @@ export function publicSeriesReader({now=Date.now,ttl=180000,capacity=12}={}) {
 }
 
 export const readGroundwaterSeries=publicSeriesReader();
+
+// Separate caches prevent count-free pages from satisfying exact summary requests.
+export const readRecentGroundwater=publicSeriesReader({capacity:2,requireCount:false});
+
+export function groundwaterViewUrl(district,type) {
+  if(district) return "/api/groundwater?district="+encodeURIComponent(district);
+  const dataset=type==="levels"?"level":type==="quality"?"quality":null;
+  return "/api/groundwater?recent=1"+(dataset?"&dataset="+dataset:"");
+}
+
+export function addSeriesCounts(page,summary) {
+  const next={...page,countsFailed:false};
+  for(const [key,total] of [["levels","levelTotal"],["quality","qualityTotal"]]){
+    if(!Array.isArray(page[key]))continue;
+    if(Number.isSafeInteger(summary?.[total]) && summary[total]>=page[key].length) next[total]=summary[total];
+    else next.countsFailed=true;
+  }
+  return next;
+}

@@ -3,7 +3,7 @@ import { requireAdminSupabaseClient } from "@/lib/supabase";
 import { groundwaterDatasets, groundwaterSourceLink, levelResources, NWDP_SOURCE } from "@/lib/nwdpGroundwater";
 import { publicDistrict } from "@/lib/karnatakaScope";
 
-import {readGroundwaterSeries} from "./groundwaterReads.js";
+import {readGroundwaterSeries,readRecentGroundwater} from "./groundwaterReads.js";
 import {groundwaterScope,locateObservation} from "./groundwaterDistrict.js";
 
 const MAX_OBSERVATIONS = 1000;
@@ -26,6 +26,10 @@ export async function groundwaterResponse(request, allowLocal=false) {
     if (dataset !== null && !["level","quality"].includes(dataset))
       return NextResponse.json({error:"Unknown groundwater dataset."}, {status:400});
     const limit = params.get("summary")==="1" ? 1 : MAX_OBSERVATIONS;
+    // Only the statewide map opts into a count-free first page. Default API callers
+    // and district/village filters continue to get an exact count in one response.
+    const recent=!district && limit===MAX_OBSERVATIONS && params.get("recent")==="1";
+    const options=recent ? {} : {count:"exact"};
     const headers = {"Cache-Control":"private, max-age=45"};
     if (allowLocal && process.env.NODE_ENV === "development") {
       const { readLocalGroundwater } = await import("@/lib/localGroundwater");
@@ -33,14 +37,18 @@ export async function groundwaterResponse(request, allowLocal=false) {
       if (staged) return NextResponse.json(staged, {headers});
     }
     const db = requireAdminSupabaseClient();
+    if(!district && allowLocal && process.env.NODE_ENV==="production"){
+      headers["Vercel-CDN-Cache-Control"]="public, s-maxage=180, stale-while-revalidate=60";
+    }
     const area=[district,block||null,village||null];
+    const read=recent ? readRecentGroundwater : readGroundwaterSeries;
     const [levels, quality] = await Promise.all([
-      dataset === "quality" ? null : readGroundwaterSeries(area,"level",limit,signal=>scope(db.from("groundwater_level_observations")
-        .select(`id,dataset_id,observed_at,measured_value,unit,${STATION}`, { count: "exact" })
+      dataset === "quality" ? null : read(area,"level",limit,signal=>scope(db.from("groundwater_level_observations")
+        .select(`id,dataset_id,observed_at,measured_value,unit,${STATION}`, options)
         .in("dataset_id", levelResources.map(resource=>resource.id)).not("measured_value", "is", null))
         .order("observed_at", { ascending: false }).order("id").limit(limit).abortSignal(signal)),
-      dataset === "level" ? null : readGroundwaterSeries(area,"quality",limit,signal=>scope(db.from("water_quality_samples")
-        .select(`id,sample_collection_date,${STATION},parameters:water_quality_parameters!inner(parameter_name,measured_value,unit)`, { count: "exact" })
+      dataset === "level" ? null : read(area,"quality",limit,signal=>scope(db.from("water_quality_samples")
+        .select(`id,sample_collection_date,${STATION},parameters:water_quality_parameters!inner(parameter_name,measured_value,unit)`, options)
         .eq("source", NWDP_SOURCE).like("source_record_id", `${groundwaterDatasets.quality.id}:%`)
         .not("parameters.measured_value", "is", null))
         .order("sample_collection_date", { ascending: false, nullsFirst: false }).order("id")
@@ -52,6 +60,7 @@ export async function groundwaterResponse(request, allowLocal=false) {
       quality: quality?.error ? null : quality?.data?.map(locateObservation),
       levelTotal: levels?.error ? null : levels?.count,
       qualityTotal: quality?.error ? null : quality?.count,
+      ...(recent && {recent:true}),
       lastSync: null,
       sources: Object.fromEntries(Object.entries(groundwaterDatasets).map(([kind, source]) =>
         [kind, { title: source.title, link: groundwaterSourceLink(kind),

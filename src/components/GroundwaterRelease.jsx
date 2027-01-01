@@ -1,6 +1,7 @@
 "use client";
 import {Label,LocalDay} from "@/context/LanguageContext";
 import {useLanguage} from "@/context/LanguageContext";
+import {groundwaterViewUrl,addSeriesCounts} from "@/lib/groundwaterReads";
 import {remember,unavailable,retainGroundwater} from "@/lib/citizenAvailability";
 
 import {readPlace, rememberPlace} from "@/lib/selectedPlace";
@@ -29,7 +30,7 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
   const kn=lang==="kn";
   const [cache]=useState(()=>new Map());
   const [response, setResponse] = useState(null);
-  const url = district ? `/api/groundwater?district=${encodeURIComponent(district)}` : "/api/groundwater";
+  const url = groundwaterViewUrl(district,type);
   useEffect(() => {
     const controller = new AbortController();
     const timer=setTimeout(()=>fetch(url, { signal: AbortSignal.any([controller.signal,AbortSignal.timeout(22000)]) }).then(async result => {
@@ -38,6 +39,16 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
       if(controller.signal.aborted) return;
       const {data,stale}=retainGroundwater(cache.get(url)?.data,incoming);
       setResponse({...remember(cache,url,data),stale});
+      if(!incoming.recent) return;
+      // Let users interact with the stations while the exact count is calculated.
+      let totals;
+      try {
+        const response=await fetch(url.replace("recent=1","summary=1"),{
+          signal:AbortSignal.any([controller.signal,AbortSignal.timeout(22000)])
+        });
+        if(response.ok) totals=await response.json();
+      } catch { /* A missing total must not hide an already loaded graph. */ }
+      if(!controller.signal.aborted) setResponse({...remember(cache,url,addSeriesCounts(data,totals)),stale});
     }).catch(() => {
       if (!controller.signal.aborted) setResponse(unavailable(cache,url));
     }), 180);
@@ -45,7 +56,7 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
   }, [url,attempt,cache]);
   const current = response?.url === url ? response : null;
   const data = current?.data;
-  const partial=Boolean(current?.stale?.length || data?.levels===null || data?.quality===null);
+  const partial=Boolean(current?.stale?.length || data?.countsFailed || data?.levels===null || data?.quality===null);
   // Both API datasets are ordered newest first. Keep the first observation for each station.
   const pins = useMemo(() => {
     const stations = new Map();
@@ -84,18 +95,19 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
         <span className="eco-metric-icon"><MapPin aria-hidden="true" size={18} /></span>
         <h2 id="station-map-title" className="eco-card-title"><Label>Monitoring stations with reported coordinates</Label></h2>
       </div>
-      {data && <label className="eco-field"><Label>Map dataset</Label>
+      <label className="eco-field"><Label>Map dataset</Label>
         <select className="eco-select" value={type}
           onChange={event => { setType(event.target.value); setSelected(null); }}>
           <option value="levels"><Label>Groundwater Levels</Label></option>
           <option value="quality"><Label>Groundwater Chemistry</Label></option>
           <option value="all"><Label>Show all mapped stations</Label></option>
         </select>
-      </label>}
+      </label>
       </div>
       {!current && <p role="status" className="eco-status"><Label>Loading station locations…</Label></p>}
       {(current?.failed || partial) && <p role="alert" className="eco-status">
         {current?.failed ? (kn?"ಅಂತರ್ಜಲ ಮಾಹಿತಿ ಈಗ ಲಭ್ಯವಿಲ್ಲ.":"Groundwater service temporarily unavailable.")
+          : data?.countsFailed ? (kn?"ಒಟ್ಟು ಸಂಖ್ಯೆ ಲಭ್ಯವಿಲ್ಲ. ಇತ್ತೀಚಿನ ದಾಖಲೆಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ.":"Totals unavailable. Recent records are still shown.")
           : (kn?"ಕೆಲವು ಅಳತೆಗಳನ್ನು ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ.":"Some observations could not be refreshed.")}
         {(current?.failed && data || current?.stale?.length>0) && (kn?" ಹಿಂದಿನ ಅಳತೆಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ. ದಿನಾಂಕ ಗಮನಿಸಿ.":" Showing last available readings for affected sources. Check observation dates.")}
         {" "}<button className="eco-page-action" onClick={()=>retry(n=>n+1)}>{kn?"ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ":"Retry"}</button>

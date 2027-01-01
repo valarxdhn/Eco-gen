@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {publicSeriesReader} from "../src/lib/groundwaterReads.js";
+import {publicSeriesReader,groundwaterViewUrl,addSeriesCounts} from "../src/lib/groundwaterReads.js";
 import {reconcileQueue} from "../src/lib/submission.js";
 
 test("Groundwater coalesces matching requests and only reuses the correct public series",async()=>{
@@ -42,4 +42,35 @@ test("Queue retains uncertain submissions, pauses conflicts and removes only con
   const next=reconcileQueue(rows,new Set(["confirmed"]),new Set(["duplicate"]));
   assert.deepEqual(next,[{submission_id:"duplicate",paused:true},rows[2],rows[3]]);
   assert.deepEqual(reconcileQueue(next,new Set(),new Set()),next);
+});
+
+test("Statewide map loads only the active dataset and keeps scoped requests intact",()=>{
+  assert.equal(groundwaterViewUrl("","levels"),"/api/groundwater?recent=1&dataset=level");
+  assert.equal(groundwaterViewUrl("","quality"),"/api/groundwater?recent=1&dataset=quality");
+  assert.equal(groundwaterViewUrl("","all"),"/api/groundwater?recent=1");
+  assert.equal(groundwaterViewUrl("Bengaluru Rural","levels"),"/api/groundwater?district=Bengaluru%20Rural");
+});
+
+test("Unknown, inconsistent and zero counts stay distinct without removing plotted rows",()=>{
+  const page={levels:[{id:1}],quality:[],recent:true};
+  const merged=addSeriesCounts(page,{levelTotal:10,qualityTotal:0});
+  assert.equal(merged.qualityTotal,0);
+  assert.equal(merged.countsFailed,false);
+  for(const totals of [undefined,{}, {levelTotal:0,qualityTotal:0}]){
+    const result=addSeriesCounts(page,totals);
+    assert.equal(result.countsFailed,true);
+    assert.equal(result.levelTotal,undefined);
+    assert.equal(result.levels,page.levels);
+  }
+});
+
+test("A quick page never supplies an exact summary",async()=>{
+  const page=publicSeriesReader({requireCount:false}),exact=publicSeriesReader();
+  let calls=0;
+  const query=async()=>({data:[{id:++calls}],count:null});
+  await page([],"level",1000,query);
+  await page([],"level",1000,query);
+  assert.equal(calls,1);
+  const result=await exact([],"level",1,async()=>({data:[],count:0}));
+  assert.equal(result.count,0);
 });

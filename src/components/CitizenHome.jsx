@@ -194,8 +194,8 @@ export function CitizenHome({ districts, view="home" }) {
   );
   const ground = useFeed(
     alertsPage ? null : gps ? "/api/groundwater" : district ? "/api/groundwater" + suffix + "&block=" + encodeURIComponent(block) + "&village=" + encodeURIComponent(village) :
-      !map ? null : layer === "quality" ? "/api/groundwater?dataset=quality" :
-      layer === "levels" ? "/api/groundwater?dataset=level" : null,
+      !map ? null : layer === "quality" ? "/api/groundwater?recent=1&dataset=quality" :
+      layer === "levels" ? "/api/groundwater?recent=1&dataset=level" : null,
   );
   const osm = useFeed((map || gps) && isReleased("infra") && ["reservoir","infra"].includes(layer) ? "/api/osm/infrastructure" + suffix : null);
   const localImports = home && process.env.NODE_ENV === "development" && district;

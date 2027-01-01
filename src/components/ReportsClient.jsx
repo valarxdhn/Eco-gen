@@ -557,7 +557,7 @@ export function ReportsClient({ blocks, initialDistrict="" }) {
               <button type="button" className="eco-page-action" onClick={loadReports}>{kn?"ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ":"Retry"}</button>
             </div>
           ) : reports.length === 0 ? (
-            <p className="eco-feedback" role="status">{(lang === "kn" ? "ಅನುಮೋದಿತ ವರದಿಗಳ ಸಾರಾಂಶಗಳು ಇನ್ನೂ ಪ್ರಕಟವಾಗಿಲ್ಲ." : "No approved community report summaries are published yet.")}</p>
+            <p className="eco-feedback" role="status">{(lang === "kn" ? "ವರದಿಗಳು ಪರಿಶೀಲನೆಗಾಗಿ ಖಾಸಗಿಯಾಗಿ ಉಳಿಯುತ್ತವೆ. ಇಲ್ಲಿ ವರದಿಗಳ ಸಾರಾಂಶಗಳನ್ನು ಪ್ರಕಟಿಸುವ ಸೌಲಭ್ಯ ಸದ್ಯ ಲಭ್ಯವಿಲ್ಲ. ನಿಮ್ಮ ರಸೀದಿ ಸಂಖ್ಯೆಯನ್ನು ಉಳಿಸಿಕೊಳ್ಳಿ." : "Reports are submitted privately for review. Public summaries are currently disabled. Keep your receipt ID.")}</p>
           ) : (
             <ul className="space-y-4">
               {reports.map((rep) => (
