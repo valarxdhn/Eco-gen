@@ -118,6 +118,15 @@ export function SituationBriefClient() {
 
   return (
     <div className="eco-surface space-y-6 p-4 sm:p-6">
+      <header className="border-b border-[#101C2C] pb-3">
+        <h1 className="eco-page-title">
+          <Label>Community water situation brief</Label>
+        </h1>
+        <p className="text-xs text-[#3D566B] mt-1">
+          {summary.generatedAt && !error && <>{kn?"ಸಿದ್ಧಪಡಿಸಿದ ಸಮಯ":"Generated"} {formatLocalDateTime(summary.generatedAt,kn?"kn-IN":undefined)} · </>}
+          <Label>Karnataka government measurements</Label>
+        </p>
+      </header>
       <div className="no-print flex flex-wrap items-end justify-between gap-3 border-b border-[#D5E0E8] pb-4">
         <div className="flex flex-wrap gap-3 items-end">
           <div>
@@ -156,15 +165,7 @@ export function SituationBriefClient() {
         </Button>
       </div>
 
-      <header className="border-b border-[#101C2C] pb-3">
-        <h1 className="eco-page-title">
-          <Label>Community water situation brief</Label>
-        </h1>
-        <p className="text-xs text-[#3D566B] mt-1">
-          {summary.generatedAt && !error && <>{kn?"ಸಿದ್ಧಪಡಿಸಿದ ಸಮಯ":"Generated"} {formatLocalDateTime(summary.generatedAt,kn?"kn-IN":undefined)} · </>}
-          <Label>Karnataka government measurements</Label>
-        </p>
-      </header>
+
 
       {error && <p role="alert">{kn&&error==="A dataset could not be retrieved."?"ಮಾಹಿತಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.":<Label>{error}</Label>} <Button onClick={() => setRetry(n=>n+1)}><Label>Retry</Label></Button></p>}
       {!summary.generatedAt && !error && <p role="status"><Label>Loading the situation brief…</Label></p>}

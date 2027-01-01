@@ -24,6 +24,15 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
     return ()=>clearTimeout(timer);
   },[initialDistrict]);
   const [type, setType] = useState(initialType);
+  const [showMap,setShowMap]=useState(false);
+  useEffect(() => {
+    function openStationMap() {
+      if (window.location.hash === "#stations") document.getElementById("stations").open = true;
+    }
+    openStationMap();
+    window.addEventListener("hashchange", openStationMap);
+    return () => window.removeEventListener("hashchange", openStationMap);
+  }, []);
   const [attempt,retry]=useState(0);
   const [selected, setSelected] = useState(null);
   const {lang}=useLanguage();
@@ -89,22 +98,18 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
     </label>
     </div>
     {[...(data?.levels||[]),...(data?.quality||[])].some(row=>row.station?.source_district) && <p className="text-sm">{kn?"ಹಳೆಯ CGWB ದಾಖಲೆಗಳನ್ನು ತಾಲ್ಲೂಕಿನ ಆಧಾರದ ಮೇಲೆ ಇಂದಿನ ಜಿಲ್ಲೆಗೆ ಸೇರಿಸಿ ತೋರಿಸಲಾಗಿದೆ.":"Older CGWB records are grouped by current district using the recorded block."}</p>}
-    <section className={panel} id="stations" aria-labelledby="station-map-title">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-      <div className="flex items-center gap-3">
-        <span className="eco-metric-icon"><MapPin aria-hidden="true" size={18} /></span>
-        <h2 id="station-map-title" className="eco-card-title"><Label>Monitoring stations with reported coordinates</Label></h2>
-      </div>
-      <label className="eco-field"><Label>Map dataset</Label>
-        <select className="eco-select" value={type}
-          onChange={event => { setType(event.target.value); setSelected(null); }}>
-          <option value="levels"><Label>Groundwater Levels</Label></option>
-          <option value="quality"><Label>Groundwater Chemistry</Label></option>
-          <option value="all"><Label>Show all mapped stations</Label></option>
-        </select>
-      </label>
-      </div>
-      {!current && <p role="status" className="eco-status"><Label>Loading station locations…</Label></p>}
+    <div className="eco-switches">
+      {["levels","quality","all"].map(value => <button key={value} type="button" aria-pressed={type===value}
+        onClick={()=>{
+          if (type !== value) {
+            setType(value);
+            setSelected(null);
+          }
+          if (value === "all") document.getElementById("stations").open = true;
+        }}>
+        <Label>{value==="levels"?"Groundwater Levels":value==="quality"?"Groundwater Chemistry":"Show all mapped stations"}</Label>
+      </button>)}
+    </div>
       {(current?.failed || partial) && <p role="alert" className="eco-status">
         {current?.failed ? (kn?"ಅಂತರ್ಜಲ ಮಾಹಿತಿ ಈಗ ಲಭ್ಯವಿಲ್ಲ.":"Groundwater service temporarily unavailable.")
           : data?.countsFailed ? (kn?"ಒಟ್ಟು ಸಂಖ್ಯೆ ಲಭ್ಯವಿಲ್ಲ. ಇತ್ತೀಚಿನ ದಾಖಲೆಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ.":"Totals unavailable. Recent records are still shown.")
@@ -112,6 +117,10 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
         {(current?.failed && data || current?.stale?.length>0) && (kn?" ಹಿಂದಿನ ಅಳತೆಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ. ದಿನಾಂಕ ಗಮನಿಸಿ.":" Showing last available readings for affected sources. Check observation dates.")}
         {" "}<button className="eco-page-action" onClick={()=>retry(n=>n+1)}>{kn?"ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ":"Retry"}</button>
       </p>}
+    <details id="stations" className="eco-surface home-area-fields px-4" onToggle={e=>setShowMap(e.currentTarget.open)}>
+      <summary><MapPin className="inline mr-2" size={18} aria-hidden="true"/>{kn?"ಮಾಪನ ಕೇಂದ್ರಗಳ ನಕ್ಷೆ":"Station map"}{data && !missingDataset && !partial && " · "+pins.length}</summary>
+      {showMap && <>
+      {!current && <p role="status" className="eco-status"><Label>Loading station locations…</Label></p>}
       {data && (missingDataset ? <p role="alert" className="eco-status"><Label>Stations for this dataset are unavailable.</Label></p> :
         pins.length ? <>
           <p>{pins.length} {kn?"ಮಾಪನ ಕೇಂದ್ರಗಳು · ಹಸಿರು ಗುರುತು ಮಟ್ಟಕ್ಕೆ, ನೀಲಿ ಗುರುತು ರಾಸಾಯನಿಕ ಪರೀಕ್ಷೆಗೆ. ವಿವರಗಳಿಗೆ ಕೆಳಗಿನ ಪಟ್ಟಿಯಲ್ಲಿ ಕೇಂದ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.":"mapped stations · Green: levels · Blue: chemistry. Use the station list below for details."}</p>
@@ -134,7 +143,8 @@ export function GroundwaterRelease({ districts, initialDistrict = "", initialTyp
             {source && <a className="underline" href={source.link}><Label>{source.title}</Label></a>}
           </article>}
         </> : <p className="eco-status"><Label>No station coordinates are available for this selection.</Label></p>)}
-    </section>
+      </>}
+    </details>
     <p><Label>Water availability and historical groundwater levels cannot establish drinking water quality.</Label></p>
     <GroundwaterDashboard key={url} data={data} type={type === "all" ? undefined : type} stationId={selectedPin?.id} onStationChange={setSelected} state={{ status: current ? "loaded" : "loading", error: undefined }} />
   </div>;

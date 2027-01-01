@@ -34,6 +34,8 @@ const kannadaLabels = {
       "Loading station map…":"ಕೇಂದ್ರಗಳ ನಕ್ಷೆ ಪಡೆಯಲಾಗುತ್ತಿದೆ…",
       "Loading station locations…":"ಕೇಂದ್ರಗಳ ಸ್ಥಳಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ…",
       "Loading groundwater charts…":"ಅಂತರ್ಜಲದ ಚಾರ್ಟ್‌ಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ…",
+      "All dates":"ಎಲ್ಲ ದಿನಾಂಕಗಳು",
+      "Statewide figures and laboratory results":"ರಾಜ್ಯಮಟ್ಟದ ಅಂಕಿಅಂಶಗಳು ಮತ್ತು ಪ್ರಯೋಗಾಲಯದ ಫಲಿತಾಂಶಗಳು",
       "Map dataset":"ನಕ್ಷೆಯಲ್ಲಿ ತೋರಿಸುವ ಮಾಹಿತಿ",
       "Groundwater Levels":"ಅಂತರ್ಜಲ ಮಟ್ಟ",
       "Groundwater Chemistry":"ಅಂತರ್ಜಲದ ರಾಸಾಯನಿಕ ಅಂಶಗಳು",

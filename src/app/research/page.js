@@ -1,3 +1,4 @@
+import { ResearchSections } from "@/components/ResearchSections";
 import {PublicExport} from "@/components/PublicExport";
 import {Label,LocalDay} from "@/context/LanguageContext";
 import coverage from "../../../data/official/jjm-coverage-2026-12-31.json";
@@ -76,6 +77,7 @@ export default function Overview() {
           </div>
         </div>
       </header>
+      <ResearchSections>
       <section
         className="eco-overview-section"
         aria-labelledby="statewide-totals"
@@ -134,7 +136,6 @@ export default function Overview() {
           ["/water-quality", "Raw observations"],
           ["/groundwater", "Historical groundwater and maps"],
           ["/research/map", "Advanced map layers"],
-          ["/wqmis", "WQMIS records"],
           ["/sources", "Data sources"],
           ["/brief", "Situation brief and exports"],
           ["/laboratories", "Laboratories"],
@@ -144,10 +145,10 @@ export default function Overview() {
           </Link>
         ))}
       </nav>
-      <PublicExport />
       </section>
+      <div className="eco-overview-section">
       <details className="eco-surface p-4 my-4">
-        <summary className="font-semibold cursor-pointer">JJM WQMIS · {coverage.districts.reduce((sum,d)=>sum+d.samples,0)} <Label>samples</Label> · {coverage.districts.length} <Label>districts</Label> · <LocalDay value={coverage.captured}/></summary>
+        <summary className="font-semibold cursor-pointer">JJM WQMIS · <Label>All dates</Label> · {coverage.districts.reduce((sum,d)=>sum+d.samples,0)} <Label>samples</Label> · {coverage.districts.length} <Label>districts</Label> · <LocalDay value={coverage.captured}/></summary>
         <p><Label>All stored JJM sample dates at capture. Yadgir accounts for most samples. This uneven distribution cannot describe statewide water quality. The financial-year testing totals below use a different dataset.</Label></p>
         {coverage.districts.map(d=><div className="eco-value-row" key={d.district}>{d.district} · {d.samples}{d.conflicts>0 && <> · {d.conflicts} <Label>date conflicts</Label></>}</div>)}
       </details>
@@ -169,6 +170,9 @@ export default function Overview() {
           </Link>
         </section>
       </div>
+      </div>
+      <div className="eco-overview-section"><PublicExport /></div>
+      </ResearchSections>
     </>
   );
 }

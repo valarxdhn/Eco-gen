@@ -157,7 +157,7 @@ function FeedState({ feed, kn }) {
 
 export function CitizenHome({ districts, view="home" }) {
   const home=view==="home", map=view==="map", alertsPage=view==="alerts";
-  const LocationFields = home ? "details" : "div";
+
   const router=useRouter();
   useEffect(()=>{
     if(!home) return;
@@ -525,8 +525,8 @@ export function CitizenHome({ districts, view="home" }) {
             B(area.block);V(area.village);applyArea([area.district,area.block,area.village]);
           }}
           empty={directoryFailed?t("Place directory unavailable.","ಸ್ಥಳಗಳ ಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ."):!directory?t("Loading places…","ಸ್ಥಳಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ…"):t("No match. Try another spelling or reset the district.","ಬೇರೆ ಕಾಗುಣಿತ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಜಿಲ್ಲೆಯನ್ನು ತೆರವುಗೊಳಿಸಿ.")}/>
-        <LocationFields className={home ? "home-area-fields" : undefined}>
-        {home && <summary>{t("Choose by district","ಜಿಲ್ಲೆಯಿಂದ ಆಯ್ಕೆಮಾಡಿ")}</summary>}
+        <details className="home-area-fields">
+        <summary>{t("Choose by district","ಜಿಲ್ಲೆಯಿಂದ ಆಯ್ಕೆಮಾಡಿ")}</summary>
         <div className="cit-fields">
           <label>
             {t("District", "ಜಿಲ್ಲೆ")}
@@ -593,15 +593,14 @@ export function CitizenHome({ districts, view="home" }) {
         <button type="submit" className="eco-action eco-action-primary" disabled={!draftDistrict || Boolean(search.trim()) || (draftDistrict === district && draftBlock === block && draftVillage === village)}>
           <Search size={17} aria-hidden="true" />{map?t("Show on map","ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ"):alertsPage?t("Check alerts","ಎಚ್ಚರಿಕೆಗಳನ್ನು ನೋಡಿ"):t("Check water", "ನೀರಿನ ಮಾಹಿತಿ ನೋಡಿ")}
         </button>
-        {home ? <Link href="/districts">{t("Browse districts","ಜಿಲ್ಲೆಗಳ ಪಟ್ಟಿ")}</Link> :
-          <button type="button" onClick={resetArea}>{t("Reset location", "ಸ್ಥಳ ತೆರವುಗೊಳಿಸಿ")}</button>}
+        {home && <Link href="/districts">{t("Browse districts","ಜಿಲ್ಲೆಗಳ ಪಟ್ಟಿ")}</Link>}
         </div>
         {home && <small><a href="https://lgdirectory.gov.in/">{t("Place names · Local Government Directory", "ಸ್ಥಳನಾಮಗಳು · ಸ್ಥಳೀಯ ಆಡಳಿತ ನಿರ್ದೇಶಿಕೆ")}</a></small>}
-        </LocationFields>
+        </details>
         </form>
-        {(context || home && (gps || draftDistrict || picking)) && <div className="flex flex-wrap items-center gap-2">
+        {(context || draftDistrict || home && (gps || picking)) && <div className="flex flex-wrap items-center gap-2">
           {context && <p role="status">{context}</p>}
-          {home && <button className="home-reset" type="button" onClick={resetArea}>{t("Reset location", "ಸ್ಥಳ ತೆರವುಗೊಳಿಸಿ")}</button>}
+          <button className="home-reset" type="button" onClick={resetArea}>{t("Reset location", "ಸ್ಥಳ ತೆರವುಗೊಳಿಸಿ")}</button>
         </div>}
         {invalidSaved && <p role="alert">{t("Saved place could not be verified. Please select it again.","ಉಳಿಸಿದ ಸ್ಥಳವನ್ನು ದೃಢಪಡಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಆಯ್ಕೆಮಾಡಿ.")}</p>}
         {home && !district && <PlaceMemory key={context} place={{district,block,village}} kn={kn} onForget={resetArea}/>}

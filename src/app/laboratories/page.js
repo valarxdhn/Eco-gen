@@ -1,3 +1,4 @@
+import {Label} from "@/context/LanguageContext";
 import { Building2, ClipboardCheck, FlaskConical } from "lucide-react";
 import { displayCount, panel, ReleaseHeader, SourceNote } from "@/components/ReleaseLayout";
 import { ACTIVE_WATER_SCOPE } from "@/lib/karnatakaScope";
@@ -14,7 +15,7 @@ export default async function Laboratories({searchParams}) {
   const groups=Object.values(directory).map(row=>({...row,district:canonicalDistrict(row.district)})).filter(row=>row.district);
   return <>
     <LabFinder asOf={new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Kolkata"})} initial={district} groups={groups}/>
-    <details><summary className="cursor-pointer py-4">Statewide figures and laboratory results · ರಾಜ್ಯದ ಅಂಕಿಅಂಶಗಳು</summary>
+    <details><summary className="cursor-pointer py-4"><Label>Statewide figures and laboratory results</Label></summary>
     <ReleaseHeader title="Laboratories" icon={FlaskConical}
       action={{ href: "/water-quality?source=laboratory"+(district?"&district="+encodeURIComponent(district):""), label: "Browse individual laboratory results" }}>
       <p>Laboratory directories and testing activity reported for Karnataka by WQMIS.</p>

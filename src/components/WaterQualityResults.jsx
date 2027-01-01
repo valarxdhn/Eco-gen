@@ -149,6 +149,8 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
         empty={directory && (kn?"ಹೊಂದುವ ಸ್ಥಳವಿಲ್ಲ. ಜಿಲ್ಲೆಯನ್ನು ತೆರವುಗೊಳಿಸಿ.":"No match. Try another spelling or reset the district.")}/>
       {directory === false && <button className="eco-page-action" onClick={() => setRetryDirectory(n => n + 1)}><Label>Retry place directory</Label></button>}
       {directory === null && <p role="status"><Label>Loading place names…</Label></p>}
+      <details className="home-area-fields">
+        <summary>{kn?"ಜಿಲ್ಲೆ, ತಾಲ್ಲೂಕು, ಗ್ರಾಮ ಅಥವಾ ಪರೀಕ್ಷಾ ವಿಧಾನ ಆಯ್ಕೆಮಾಡಿ":"Filter by district, taluk, village or method"}{source && <> · <Label>{source==="ftk"?"Field test kit":"Laboratory"}</Label></>}</summary>
       <div className="eco-filter-row mt-4">
       <label><Label>District</Label>
         <select className="eco-select" value={district} onChange={event => choose({ district: event.target.value })}>
@@ -176,9 +178,10 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
         </select>
       </label>
     </div>
+      </details>
     <div className="mt-4 flex flex-wrap gap-4 items-center">
       <strong>{location || (kn?"ಕರ್ನಾಟಕ":"Karnataka")}</strong>
-      <button className="eco-page-action" onClick={() => choose({ district: "" })}>{kn ? "ಸ್ಥಳ ತೆರವುಗೊಳಿಸಿ" : "Reset location"}</button>
+      {(district || term) && <button className="eco-page-action" onClick={() => choose({ district: "" })}>{kn ? "ಸ್ಥಳ ತೆರವುಗೊಳಿಸಿ" : "Reset location"}</button>}
     </div>
     {block && !verifiedPlace(query,places) && !current?.data?.total ?
       <p role="alert">{!directory && !current ? (kn?"ಸ್ಥಳ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…":"Checking location…") : kn?"ಈ ಸ್ಥಳಗಳ ಸಂಬಂಧವನ್ನು ದೃಢಪಡಿಸಲಾಗಿಲ್ಲ. ಪಟ್ಟಿಯಿಂದ ಆಯ್ಕೆಮಾಡಿ.":"This location combination is unverified. Choose a place from the directory."}</p> :
@@ -186,7 +189,8 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
     {query.sample && <p role="status">{kn?"ಹಂಚಿಕೊಂಡ ಮಾದರಿ":"Shared sample"} · {query.sample} <button className="eco-page-action" onClick={()=>choose({district,block,village})}>{kn?"ಎಲ್ಲಾ ಮಾದರಿಗಳು":"Show all matching samples"}</button></p>}
     </section>
     <AreaAlerts onArea={choose} district={district} block={block} village={village} />
-    <section className={`${panel} my-4`}>
+    <details className="eco-surface home-area-fields px-4">
+      <summary>{kn?"ಪ್ರಯೋಗಾಲಯಗಳು, ಹತ್ತಿರದ ಅಂತರ್ಜಲ ಪರೀಕ್ಷೆಗಳು ಮತ್ತು ನೆರವು":"Testing labs, nearby groundwater and help"}</summary>
       <div className="flex flex-wrap gap-4">
         <Link className="eco-page-action" href="/reports">{kn ? "ನೀರಿನ ಸಮಸ್ಯೆ ತಿಳಿಸಿ" : "Report a water problem"}</Link>
         <Link className="eco-page-action" href={district ? "/ai?" + new URLSearchParams({district,block,village}) : "/ai"}>{kn ? "EcoGene AI ಗೆ ಕೇಳಿ" : "Ask EcoGene AI"}</Link>
@@ -201,16 +205,18 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
         <SourceNote link={labs[summary.id].reference} label="JJM WQMIS facility directory" />
       </details>}
       <NearbyChemistry key={location} />
-    </section>
+    </details>
     {uploads && sourceOnly && <p className="eco-status">WQMIS place name. Community uploads require a matching directory entry.</p>}
     {uploads && !sourceOnly && <CitizenLabs key={location} demo={demo} district={district} block={block} village={village} />}
     {summary ? <section className={panel}>
-      <h2 className="eco-card-title">{summary.name} · {kn?"ಪರೀಕ್ಷೆಯ ವ್ಯಾಪ್ತಿ":"Testing coverage"}</h2>
+      <details className="home-area-fields">
+      <summary>{summary.name} · {kn?"ಪರೀಕ್ಷೆಯ ವ್ಯಾಪ್ತಿ":"Testing coverage"}</summary>
       <p>{kn?"ಜಿಲ್ಲೆಯ ಎಲ್ಲ ಪರೀಕ್ಷೆಗಳ WQMIS ಮಾಹಿತಿ":"WQMIS district totals across test methods"} · <LocalDay value={captured}/></p>
       <dl>{[["Source tests achieved",summary.sourceTests],["Storage structures tested",summary.storage],["Villages tested",summary.villages]].map(([label,value]) =>
         <div className="eco-value-row sample-reading" key={label}><dt><Label>{label}</Label></dt><dd>{displayCount(value)}</dd></div>)}</dl>
       <div className="flex flex-wrap gap-4 mt-3"><Link className="eco-page-action" href={`/districts/${summary.id}`}><Label>Full district report</Label></Link>
       <Link className="eco-page-action" href={`/groundwater?district=${encodeURIComponent(district)}&dataset=quality`}><Label>Historical groundwater chemistry</Label></Link></div>
+      </details>
     </section> : <details className={panel}><summary className="cursor-pointer">{kn? `ಕರ್ನಾಟಕದ ${districts.length} ಜಿಲ್ಲೆಗಳ ಪರೀಕ್ಷಾ ವಿವರ ನೋಡಿ` : `View testing coverage for all ${districts.length} Karnataka districts`}</summary>
       <p>{kn?"ಜಿಲ್ಲೆಯ ಎಲ್ಲ ಪರೀಕ್ಷೆಗಳ WQMIS ಮಾಹಿತಿ":"WQMIS district totals across test methods"} · <LocalDay value={captured}/></p><DistrictCoverage districts={districts}/></details>}
     <h2 className="eco-card-title mt-5">{kn?"WQMIS ಮಾದರಿಗಳು":"WQMIS samples"} · {location || (kn?"ಕರ್ನಾಟಕ":"Karnataka")}</h2>
@@ -225,7 +231,10 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
       {current.data.captured && <p>{kn?"EcoGene ಫಲಿತಾಂಶಗಳ ಪ್ರತಿ ಪಡೆದ ದಿನ":"Local copy of published EcoGene results taken"} <LocalDay value={current.data.captured}/></p>}
       {current.data.householdCapture && <p>{kn?"ಮನೆಯ ನಳ್ಳಿಗಳ ಭಾಗಶಃ WQMIS ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆದ ದಿನ":"Includes partial WQMIS household tap results collected from the portal on"} <LocalDay value={current.data.householdCapture}/>. {kn?"ಪರೀಕ್ಷೆಯ ದಿನಾಂಕ ಪರಿಶೀಲಿಸಿ. ಫಲಿತಾಂಶ ಪರೀಕ್ಷಿಸಿದ ನಳ್ಳಿಗೆ ಮಾತ್ರ ಅನ್ವಯಿಸುತ್ತದೆ.":"Check each test date. A sample describes only the tested tap."}</p>}
       <p className="eco-status mb-2" role="status">{query.sample && !current.data.total ? (kn?"ಈ ಮಾದರಿ ಲಭ್ಯವಿಲ್ಲ.":"This exact sample is unavailable. Check the source link or reset filters.") : current.data.total ? kn ? `ಮಾದರಿಗಳು ${current.data.total} · ಪುಟ ${page}` : `${displayCount(current.data.total)} matching ${current.data.total === 1 ? "sample" : "samples"} · Page ${page}` : kn?"ಆಯ್ದ ಸ್ಥಳ ಮತ್ತು ವಿಧಾನಕ್ಕೆ ಹೊಂದುವ ಮಾದರಿಗಳಿಲ್ಲ. ನೀರು ಸುರಕ್ಷಿತವೆಂದು ಇದರಿಂದ ತೀರ್ಮಾನಿಸಲಾಗುವುದಿಲ್ಲ.": "No matching samples in the available government records for this area and method in FY 2026–27. Try nearby stations, district history or a laboratory above. Missing data cannot establish water safety."}</p>
-      {!current.failed && current.data.samples.length>0 && <SampleDownload key={url} url={url} data={current.data} kn={kn}/>}
+      {!current.failed && current.data.samples.length>0 && <details className="home-area-fields">
+        <summary>{kn?"ಮಾದರಿಗಳ ವಿವರಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ":"Download samples"} (CSV)</summary>
+        <SampleDownload key={url} url={url} data={current.data} kn={kn}/>
+      </details>}
       <div className="grid gap-4 md:grid-cols-2">
         {groupByPlace(current.data.samples).map(({ key, place, samples }) => (
           <article className={panel} key={key}>
@@ -234,8 +243,12 @@ export function WaterQualityResults({ demo, uploads, districts, captured, initia
               ? `${kn?"ತಾಲ್ಲೂಕು ಮತ್ತು ಜಿಲ್ಲೆ":"Block and district"}: ${place.district}`
               : [place.block && `${kn?"ತಾಲ್ಲೂಕು":"Block"}: ${place.block}`, place.district && `${kn?"ಜಿಲ್ಲೆ":"District"}: ${place.district}`].filter(Boolean).join(" · ")}</p>
             {samples.map(sample => (
-            <details key={sample.id} open={samples.length === 1} className="mt-3 border-t pt-2">
-              <summary className="cursor-pointer break-words"><strong>{kn?"ಮಾದರಿ ಸಂಖ್ಯೆ":"Sample ID"} · {sample.sample_id || "Unavailable"}</strong> · {sample.sample_source === "ftk" ? (kn?"ಕ್ಷೇತ್ರ ಪರೀಕ್ಷೆ":"Field test kit screening") : (kn?"ಪ್ರಯೋಗಾಲಯದ ಫಲಿತಾಂಶ":"Laboratory result")}<DateWarning row={sample} kn={kn} /></summary>
+            <details key={sample.id} open={Boolean(query.sample)} className="home-area-fields border-t">
+              <summary className="break-words">
+                {sample.sample_collection_date ? <>{kn?"ಸಂಗ್ರಹ":"Collected"} <LocalDay value={sample.sample_collection_date}/></> : (kn?"ಸಂಗ್ರಹ ದಿನಾಂಕ ಲಭ್ಯವಿಲ್ಲ":"Collection date unavailable")} · {sample.sample_source === "ftk" ? (kn?"ಕ್ಷೇತ್ರ ಪರೀಕ್ಷೆ":"Field test kit screening") : (kn?"ಪ್ರಯೋಗಾಲಯದ ಫಲಿತಾಂಶ":"Laboratory result")}
+                <span className="block text-sm font-normal">{kn?"ಮಾದರಿ ಸಂಖ್ಯೆ":"Sample ID"} · {sample.sample_id || "—"}</span>
+                <DateWarning row={sample} kn={kn} />
+              </summary>
               <ObservationInfo row={sample} kn={kn} capture={current.data.captured}/>
               <PanelNote row={sample} kn={kn} />
               <p><strong>{sampleEvidence(sample, lang)}</strong></p>

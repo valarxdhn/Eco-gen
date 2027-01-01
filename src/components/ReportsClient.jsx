@@ -318,13 +318,7 @@ export function ReportsClient({ blocks, initialDistrict="" }) {
           <p className="mt-1 text-sm text-[#3D566B]">{t.reports.subtitle}</p>
         </div>
 
-        <Link
-          href="/brief"
-          className="eco-page-action"
-        >
-          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-          <Label>Export Situation Brief (PDF)</Label>
-        </Link>
+
       </div>
 
       {offlineQueue.length > 0 && (
@@ -548,6 +542,13 @@ export function ReportsClient({ blocks, initialDistrict="" }) {
           <h2 className="text-base font-semibold text-[#101C2C] mb-4">
             {t.reports.listTitle} ({reports.length})
           </h2>
+        <Link
+          href="/brief"
+          className="eco-page-action"
+        >
+          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+          <Label>Export Situation Brief (PDF)</Label>
+        </Link>
 
           {loading ? (
             <div className="eco-loading" role="status"><p>{lang === "kn" ? "ವರದಿಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ…" : "Loading community reports…"}</p><span aria-hidden="true" /></div>

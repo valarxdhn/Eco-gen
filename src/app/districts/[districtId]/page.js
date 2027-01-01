@@ -38,8 +38,8 @@ export default async function DistrictPage({ params }) {
       </section>;
       })}
     </div>
-    <section className={`${panel} mt-6`}>
-      <h2 className="text-lg font-semibold"><Label>WQ4 parameter-wise testing</Label></h2>
+    <details className="eco-surface px-4 home-area-fields mt-6">
+      <summary><Label>WQ4 parameter-wise testing</Label></summary>
       {wq4Parameters ? <>
         <p className="mt-2 text-sm"><Label>Government-reported testing counts for each parameter. Counts describe report categories and are not individual measurements.</Label></p>
         <div className="mt-3 overflow-x-auto">
@@ -53,6 +53,6 @@ export default async function DistrictPage({ params }) {
         </div>
         <SourceNote captured={wq4Parameters.captured_on} link="https://ejalshakti.gov.in/WQMIS/Report/Report_p" label="WQMIS WQ4 report" />
       </> : <p role="status" className="mt-2"><Label>WQ4 district counts are unavailable.</Label></p>}
-    </section>
+    </details>
   </>;
 }
