@@ -496,3 +496,11 @@ html:lang(kn) .eco-workspace :is(h1,h2,h3,button,.eco-page-action) { line-height
   .eco-district-table :is(th, td) { padding:.75rem .55rem; }
   .eco-district-table th:first-child { padding-left:.65rem; }
 }
+.receipt-panel { scroll-margin-top: 9rem; padding-bottom: .65rem; overflow-wrap: anywhere; }
+.reading-trend { min-width: 0; font-size: .9rem; }
+.reading-trend > * + * { margin-top: .8rem; }
+.reading-trend figcaption { font-weight: 700; }
+.trend-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(6rem,100%),1fr)); gap:.5rem; }
+.trend-stats span { padding:.6rem; background:#edf6f1; color:#285141; border-radius:.6rem; }
+.trend-stats b { display:block; font-size:1rem; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.reading-trend .eco-field { max-width:100%; }

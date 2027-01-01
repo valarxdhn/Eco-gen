@@ -80,6 +80,7 @@ export function AppShell({ children }) {
       <main id="main-content" tabIndex={-1} className="eco-frame eco-main">{children}</main>
       <footer className="eco-frame eco-footer no-print">
         <span className="eco-footer-brand"><Image src="/images/ecogene-mark.svg" alt="" width={24} height={24} className="eco-logo" /> EcoGene</span><Link href="/sources">Data sources and coverage</Link>
+        <Link href="/admin" className="py-3">{kn?"ನಿರ್ವಾಹಕರ ವಿಭಾಗ":"Admin"}</Link>
       </footer>
       </div>
     </div>

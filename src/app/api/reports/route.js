@@ -1,3 +1,4 @@
+import { issueReceipt } from "@/lib/reportReceipt";
 import { approvedLetter, sendLetter } from "@/lib/reportLetter";
 import { validArea } from "@/lib/reportBlocks";
 import sharp from "sharp";
@@ -191,7 +192,10 @@ export async function POST(request) {
     });
     saved = true;
     const delivery = letter ? await sendLetter(letter, report.id) : undefined;
-    return NextResponse.json({ delivery, report: { id: report.id, status: report.status } }, { status: 201 });
+    return NextResponse.json({
+      delivery, trackingCode: issueReceipt(report.id, isDemoDataMode()),
+      report: { id: report.id, status: report.status },
+    }, { status: 201, headers: { "Cache-Control": "private, no-store" } });
   } catch (err) {
     // A confirmed rejected insert cannot reference our new object. On ambiguous
     // transport failure never delete an image that a committed row might own.

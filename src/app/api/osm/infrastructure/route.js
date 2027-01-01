@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { listOsmInfrastructure } from "@/lib/osmService";
+import { osmInfrastructurePage } from "@/lib/osmService";
 import { classifyDatabaseError } from "@/lib/supabase";
 import { publicDistrict, publicPagination } from "@/lib/karnatakaScope";
 
@@ -8,9 +8,10 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const district = publicDistrict(searchParams);
     const infrastructureType = searchParams.get("type") || undefined;
-    const { limit } = publicPagination(1, searchParams.get("limit") ?? 500, 500);
+    const { page, limit } = publicPagination(searchParams.get("page"), searchParams.get("limit") ?? 500, 500);
 
-    const infrastructure = await listOsmInfrastructure({
+    const { infrastructure, total } = await osmInfrastructurePage({
+      page,
       district,
       infrastructureType,
       limit,
@@ -23,10 +24,10 @@ export async function GET(request) {
         infrastructure_type, retrieved_at, source }) => ({
         id, osm_id, osm_type, name, district, state, latitude, longitude, infrastructure_type, retrieved_at, source,
       })),
-      total: infrastructure.length,
+      total, page, limit,
       message:
-        infrastructure.length === 0
-          ? "No OSM water infrastructure records stored yet."
+        total === 0
+          ? "No OSM water infrastructure records match this selection."
           : undefined,
     });
   } catch (err) {

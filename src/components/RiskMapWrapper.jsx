@@ -2,7 +2,8 @@
 
 import {Label} from "@/context/LanguageContext";
 import {useLanguage} from "@/context/LanguageContext";
-import {canonicalDistrict} from "@/lib/karnatakaScope";
+import { loadInfrastructure } from "@/lib/infrastructurePages";
+import {canonicalDistrict, districtNames} from "@/lib/karnatakaScope";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, RefreshCw } from "lucide-react";
@@ -41,18 +42,18 @@ function coords(record) {
   return Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : null;
 }
 
-export function RiskMapWrapper() {
+export function RiskMapWrapper({ initialLayer = "all", initialDistrict = "" }) {
   const [stations, setStations] = useState([]);
   const [devices, setDevices] = useState([]);
   const [govRecords, setGovRecords] = useState([]);
   const [reports, setReports] = useState([]);
   const [readings, setReadings] = useState([]);
-  const [osmInfra, setOsmInfra] = useState([]);
+  const [infrastructure, setInfrastructure] = useState(null);
   const [wqmisCorr, setWqmisCorr] = useState({ matchedPairs: [], unmatchedWqmis: [] });
 
   const kn=useLanguage().lang==="kn";
-  const [categoryFilter, setCategoryFilter] = useState("all");
-  const [districtFilter, setDistrictFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState(initialLayer);
+  const [districtFilter, setDistrictFilter] = useState(initialDistrict);
   const [selectedPin, setSelectedPin] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -64,13 +65,16 @@ export function RiskMapWrapper() {
     setRefresh(value => value + 1);
   };
 
+  const osm = !["esp32", "gov", "community", "groundwater"].includes(categoryFilter);
+  const query = new URLSearchParams({ limit: "500" });
+  if (districtFilter) query.set("district", districtFilter);
+  if (osm && !["all", "infrastructure"].includes(categoryFilter)) query.set("type", categoryFilter);
+  const osmUrl = "/api/osm/infrastructure?" + query;
+  const osmInfra = useMemo(() => infrastructure?.url === osmUrl ? infrastructure.rows : [], [infrastructure, osmUrl]);
+
   useEffect(() => {
     const controller = new AbortController();
     const all = categoryFilter === "all";
-    const osm = !["esp32", "gov", "community", "groundwater"].includes(categoryFilter);
-    const query = new URLSearchParams({limit:"500"});
-    if (districtFilter) query.set("district", districtFilter);
-    if (!all && osm) query.set("type", categoryFilter);
     const feeds = [];
     if (all || categoryFilter === "esp32") {
       feeds.push(["devices","/api/devices",data => setDevices(data.devices || [])],
@@ -88,8 +92,8 @@ export function RiskMapWrapper() {
         }
         setStations([...latest.values()]);
       }]);
-    if (osm) feeds.push(["infrastructure","/api/osm/infrastructure?"+query,data => {
-      setOsmInfra(data.infrastructure || []);
+    if (osm) feeds.push(["infrastructure",osmUrl,data => {
+      setInfrastructure({ url: osmUrl, rows: data.infrastructure || [] });
       setWqmisCorr(data.wqmisCorrelation || {matchedPairs:[],unmatchedWqmis:[]});
       if (data.correlationUnavailable) setError("WQMIS geographic associations are unavailable.");
     }]);
@@ -101,9 +105,13 @@ export function RiskMapWrapper() {
         try {
           const cached = cache.current.get(url);
           if (cached && Date.now()-cached.time < 60000) {apply(cached.data); return;}
-          const response = await fetch(url,{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(url.startsWith("/api/groundwater") ? 22000 : 14000)])});
-          if (!response.ok) throw Error();
-          const data = await response.json();
+          const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(name === "infrastructure" ? 45000 : name === "groundwater" ? 22000 : 14000)]);
+          const data = name === "infrastructure"
+            ? await loadInfrastructure(url, signal)
+            : await fetch(url, {signal}).then(response => {
+                if (!response.ok) throw Error();
+                return response.json();
+              });
           if (controller.signal.aborted) return;
           if (name==="groundwater" && !Array.isArray(data.levels)) throw Error("Groundwater unavailable");
           if (["groundwater","infrastructure","measurements"].includes(name)) {
@@ -123,7 +131,7 @@ export function RiskMapWrapper() {
     }
     const timer=setTimeout(load, districtFilter ? 200 : 0);
     return () => {clearTimeout(timer);controller.abort();};
-  }, [categoryFilter, districtFilter, refresh]);
+  }, [categoryFilter, districtFilter, refresh, osm, osmUrl]);
 
   const pins = useMemo(() => {
     const all = [];
@@ -303,9 +311,10 @@ export function RiskMapWrapper() {
           aria-label={kn?"ನಕ್ಷೆಯ ಪದರ ಆಯ್ಕೆಮಾಡಿ":"Filter map layer or infrastructure category"}
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="rounded border border-[#C6D5E0] bg-white px-2.5 py-1.5"
+          className="max-w-full rounded border border-[#C6D5E0] bg-white px-2.5 py-1.5"
         >
           <option value="all">{kn?"ಎಲ್ಲ ಪದರಗಳು":"All layers"} {!loading && !error && pins.length>0 && "("+pins.length+")"}</option>
+          <option value="infrastructure">{kn?"ಎಲ್ಲ ನೀರಿನ ಮೂಲಸೌಕರ್ಯಗಳು":"All water infrastructure"}</option>
           <option value="groundwater">{kn?"CGWB ಅಂತರ್ಜಲ ಮಟ್ಟ":"CGWB groundwater levels"}</option>
           <option value="esp32">ESP32 · {kn?"ನೇರ ಮಾಹಿತಿ ಇಲ್ಲ":"No live feed"}</option>
           <option value="gov"><Label>Official Gov Stations</Label></option>
@@ -319,11 +328,18 @@ export function RiskMapWrapper() {
 
         <input
           aria-label={kn?"ಜಿಲ್ಲೆ":"District filter"} placeholder={kn?"ಜಿಲ್ಲೆಯ ಹೆಸರು":"Filter by district"}
+          list="map-districts"
           value={districtFilter}
           onChange={(e) => setDistrictFilter(e.target.value)}
-          className="rounded border border-[#C6D5E0] bg-white px-2.5 py-1.5 min-w-[220px]"
+          className="rounded border border-[#C6D5E0] bg-white px-2.5 py-1.5 min-w-0 max-w-full w-[220px]"
         />
 
+        <datalist id="map-districts">
+          {districtNames.map(name => <option key={name} value={name} />)}
+        </datalist>
+        {osm && !loading && osmInfra.length > 0 && <strong role="status" className="text-[#16583f]">
+          {kn ? "ನಕ್ಷೆಯಲ್ಲಿರುವ ಮೂಲಸೌಕರ್ಯಗಳು" : "Infrastructure mapped"} · {osmInfra.length.toLocaleString("en-IN")}
+        </strong>}
         <span className="ml-auto text-[#3D566B]">
           Map data: <strong>&copy; OpenStreetMap contributors</strong> (ODbL)
         </span>

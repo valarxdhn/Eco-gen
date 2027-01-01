@@ -2,9 +2,10 @@
 import {Label,useLanguage} from "@/context/LanguageContext";
 import {isReleased} from "@/lib/citizenAvailability";
 
+import { ObservationChart } from "./ObservationChart";
 import { useState } from "react";
 import {
-  Bar, BarChart, CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis,
+  Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { canonicalDistrict } from "@/lib/karnatakaScope";
 import { displayCount, panel, SourceNote } from "./ReleaseLayout";
@@ -15,30 +16,6 @@ const datePoint = (date, value) => ({ time: Date.parse(`${date.slice(0, 10)}T00:
 const districtLabel = (station) => canonicalDistrict(station?.district) || "District unavailable";
 
 const selectClass = "eco-select";
-
-function ObservationChart({ points, unit, title }) {
-  const kn=useLanguage().lang==="kn";
-  const dateLabel = value => new Date(value).toLocaleDateString(kn?"kn-IN":"en-IN",{month:"short",year:"numeric",day:"numeric",timeZone:"UTC"});
-  const day=kn?"ಅಳತೆಯ ದಿನಾಂಕ":"Observation date";
-  return (
-    <figure className="eco-figure">
-      <figcaption className="mb-2 font-semibold">{title}{unit ? ` (${unit})` : ""}</figcaption>
-      {points.length === 0 ? <p className="text-sm"><Label>No reported values for this selection.</Label></p> : (
-        <div className="h-64" role="group" aria-label={title}>
-          <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-            <ScatterChart margin={{ right: 16 }}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="time" name={day} type="number" domain={["dataMin - 86400000", "dataMax + 86400000"]} tickFormatter={dateLabel} minTickGap={35} />
-              <YAxis dataKey="value" name={kn?"ಅಳತೆ":"Reading"} unit={` ${unit}`} type="number" domain={["auto", "auto"]} width={76} />
-              <Tooltip wrapperClassName="eco-chart-tooltip" formatter={(value, name) => name === day ? dateLabel(value) : `${value} ${unit}`} />
-              <Scatter data={points} fill="#246b57" />
-            </ScatterChart>
-          </ResponsiveContainer>
-        </div>
-      )}
-    </figure>
-  );
-}
 
 function annualStationMeans(rows, month) {
   const years = new Map();
@@ -118,7 +95,7 @@ function GroundwaterCharts({ data, type, stationId, onStationChange }) {
               {[...levelStations].map(([key, s]) => <option value={key} key={key}>{s.station_name} · {districtLabel(s)}</option>)}
             </select>
           </label>
-          <ObservationChart title={kn?"ಅಂತರ್ಜಲ ಮಟ್ಟದ ಬದಲಾವಣೆ":"Groundwater level trend"} unit="m" points={districtLevels.filter((row) => row.station.id === activeLevelStation)
+          <ObservationChart key={activeLevelStation} station={levelStations.get(activeLevelStation)?.station_name} parameter="Groundwater level" title={kn?"ಅಂತರ್ಜಲ ಮಟ್ಟದ ಬದಲಾವಣೆ":"Groundwater level trend"} unit="m" points={districtLevels.filter((row) => row.station.id === activeLevelStation)
             .map((row) => datePoint(row.observed_at, row.measured_value))} />
         </div>}
         {showQuality && <div className="min-w-0">
@@ -136,7 +113,7 @@ function GroundwaterCharts({ data, type, stationId, onStationChange }) {
               </select>
             </label>
           </div>
-          <ObservationChart title={kn?"ಅಂತರ್ಜಲದ ರಾಸಾಯನಿಕ ಅಳತೆಗಳು":"Groundwater chemistry trend"} unit={choices.get(selected)} points={points} />
+          <ObservationChart key={activeQualityStation+selected} station={qualityStations.get(activeQualityStation)?.station_name} parameter={selected ? JSON.parse(selected)[0] : ""} title={kn?"ಅಂತರ್ಜಲದ ರಾಸಾಯನಿಕ ಅಳತೆಗಳು":"Groundwater chemistry trend"} unit={choices.get(selected)} points={points} />
         </div>}
         {showLevels && <figure className="eco-figure">
           <figcaption className="font-semibold"><Label>Historical groundwater levels by district and month</Label></figcaption>

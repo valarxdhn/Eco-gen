@@ -18,6 +18,10 @@ export function DistrictAnalytics({ districts,initial,meta }) {
     return ()=>clearTimeout(timer);
   },[initial]);
   const selected=districts.find(row=>row.name===name);
+  const [other,setOther]=useState("");
+  const second=districts.find(row=>row.name===other && other!==name);
+  const pair=selected && second ? [selected,second] : [];
+  const scale=Math.max(1,...pair.flatMap(row=>[row.planned,row.achieved]).filter(Number.isFinite));
   const [order, setOrder] = useState("name");
   const rows = [...districts].sort((a, b) => order === "name"
     ? a.name.localeCompare(b.name)
@@ -26,6 +30,7 @@ export function DistrictAnalytics({ districts,initial,meta }) {
     <label className="eco-field">{t("District","ಜಿಲ್ಲೆ")}
       <select className="eco-select" value={name} onChange={e=>{
         const next=districts.find(row=>row.name===e.target.value);
+        setOther("");
         setName(next?.name || "");
         window.history.replaceState(null,"",next?"/analytics?district="+next.id:"/analytics?district=");
       }}>
@@ -33,6 +38,26 @@ export function DistrictAnalytics({ districts,initial,meta }) {
         {districts.map(row=><option key={row.name}>{row.name}</option>)}
       </select>
     </label>
+    {selected && <section className="eco-figure my-4 space-y-3">
+      <label className="eco-field">{t("Compare test activity with","ಪರೀಕ್ಷೆಗಳ ಸಂಖ್ಯೆಯನ್ನು ಹೋಲಿಸಿ")}
+        <select className="eco-select" value={second?.name || ""} onChange={e=>setOther(e.target.value)}>
+          <option value="">{t("Choose another district","ಇನ್ನೊಂದು ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ")}</option>
+          {districts.filter(row=>row.name!==name).map(row=><option key={row.id}>{row.name}</option>)}
+        </select>
+      </label>
+      {second && <div className="district-pair space-y-4" aria-live="polite">
+        {pair.map(row=><div key={row.id}><strong>{row.name}</strong>
+          {["planned","achieved"].map(key=><div key={key} className="mt-2">
+            <div className="flex justify-between gap-2 text-sm"><span>{key==="planned"?t("Planned","ಯೋಜಿತ ಪರೀಕ್ಷೆಗಳು"):t("Achieved","ನಡೆಸಿದ ಪರೀಕ್ಷೆಗಳು")}</span>
+              <b>{Number.isFinite(row[key])?displayCount(row[key]):t("Unavailable","ಲಭ್ಯವಿಲ್ಲ")}</b></div>
+            {Number.isFinite(row[key]) && <div aria-hidden="true" className="h-3 rounded-full bg-slate-100">
+              <div className="h-full rounded-full" style={{width:100*row[key]/scale+"%",background:key==="planned"?"#508198":"#146246"}}/>
+            </div>}
+          </div>)}
+        </div>)}
+        <p className="text-sm">{t("These counts show testing activity. They cannot tell you which district has safer water.","ಈ ಸಂಖ್ಯೆಗಳು ಪರೀಕ್ಷೆಗಳ ಪ್ರಮಾಣವನ್ನು ತೋರಿಸುತ್ತವೆ. ಯಾವ ಜಿಲ್ಲೆಯ ನೀರು ಹೆಚ್ಚು ಸುರಕ್ಷಿತ ಎಂದು ಇವುಗಳಿಂದ ತಿಳಿಯುವುದಿಲ್ಲ.")}</p>
+      </div>}
+    </section>}
     {selected ? <DistrictOverview key={selected.id} row={selected} meta={meta} kn={lang==="kn"}/> :
       <p className="my-3">{t("Choose a district to see test activity, published samples and laboratory listings.","ಪರೀಕ್ಷೆಗಳ ವಿವರ, ಪ್ರಕಟಿತ ಮಾದರಿಗಳು ಮತ್ತು ಪ್ರಯೋಗಾಲಯಗಳ ಪಟ್ಟಿಗಾಗಿ ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.")}</p>}
     <details><summary className="cursor-pointer py-3">{t("Compare all districts","ಎಲ್ಲ ಜಿಲ್ಲೆಗಳನ್ನು ಹೋಲಿಸಿ")}</summary>
